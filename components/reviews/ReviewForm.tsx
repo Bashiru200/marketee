@@ -4,14 +4,14 @@ import { Star, Loader2, LogIn, ImageIcon, X, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth'
 import Link from 'next/link'
+import { REVIEW_MEDIA_COUNT, REVIEW_MEDIA_LIMIT, reviewMediaExtensions } from '@/lib/reviewMedia'
+import { uploadReviewMedia } from '@/lib/uploadReviewMedia'
 
 interface Props {
   businessId:  string
   hasReviewed: boolean
   onSubmitted: () => void
 }
-
-const MAX_PHOTOS = 4
 
 export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Props) {
   const supabase = createClient()
@@ -31,78 +31,54 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
   // ── Add photos ────────────────────────────────────────────────────────
   function handleFiles(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? [])
-    const remaining = MAX_PHOTOS - photos.length
-    const toAdd = files.slice(0, remaining)
-    setPhotos(p => [...p, ...toAdd])
-    setPreviews(p => [...p, ...toAdd.map(f => URL.createObjectURL(f))])
     e.target.value = ''
-  }
-
-  function removePhoto(i: number) {
-    setPhotos(p => p.filter((_, idx) => idx !== i))
-    setPreviews(p => p.filter((_, idx) => idx !== i))
-  }
-
-  // ── Upload photos to Supabase Storage ─────────────────────────────────
-  async function uploadPhotos(reviewId: string): Promise<string[]> {
-    const urls: string[] = []
-    for (let i = 0; i < photos.length; i++) {
-      const file = photos[i]
-      const ext  = file.name.split('.').pop() ?? 'jpg'
-      const path = `reviews/${businessId}/${reviewId}-${i}.${ext}`
-      const { error } = await supabase.storage
-        .from('review-images')
-        .upload(path, file)
-      if (!error) {
-        const { data } = supabase.storage.from('review-images').getPublicUrl(path)
-        urls.push(data.publicUrl)
-      }
+    if (files.some(file => !Object.hasOwn(reviewMediaExtensions, file.type) || file.size > REVIEW_MEDIA_LIMIT)) {
+      setError('Choose a supported photo or video up to 20 MB per file.')
+      return
     }
-    return urls
+    setError('')
+    const selected = files.slice(0, REVIEW_MEDIA_COUNT - photos.length)
+    setPhotos(current => [...current, ...selected])
+    setPreviews(current => [...current, ...selected.map(file => URL.createObjectURL(file))])
   }
 
-  // ── Submit ────────────────────────────────────────────────────────────
+  function removePhoto(index: number) {
+    URL.revokeObjectURL(previews[index])
+    setPhotos(current => current.filter((_, i) => i !== index))
+    setPreviews(current => current.filter((_, i) => i !== index))
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!rating)       { setError('Please select a star rating'); return }
-    if (!body.trim())  { setError('Please write a review'); return }
-    setLoading(true); setError('')
+    if (!user || loading) return
+    if (!rating) { setError('Please select a star rating'); return }
+    if (!body.trim()) { setError('Please write a review'); return }
+    setLoading(true)
+    setError('')
 
-    // Insert review first to get the ID
-    const { data: inserted, error: insertError } = await supabase
-      .from('reviews')
-      .insert({
+    let attachments: Awaited<ReturnType<typeof uploadReviewMedia>> | undefined
+    try {
+      attachments = await uploadReviewMedia(supabase, user.id, photos)
+      const { error } = await supabase.from('reviews').insert({
         business_id: businessId,
-        user_id:     user!.id,
+        user_id: user.id,
         rating,
-        title:       title.trim() || null,
-        body:        body.trim(),
-        verified:    false,
-        helpful:     0,
-        images:      [],
+        title: title.trim() || null,
+        body: body.trim(),
+        verified: false,
+        helpful: 0,
+        images: attachments.urls,
       })
-      .select('id')
-      .single()
-
-    if (insertError) {
-      setError(insertError.code === '23505'
-        ? 'You have already reviewed this business.'
-        : insertError.message
-      )
+      if (error) {
+        throw new Error(error.code === '23505' ? 'You have already reviewed this business.' : error.message)
+      }
+    } catch (error) {
+      await attachments?.remove()
+      setError(error instanceof Error ? error.message : 'Couldn’t submit your review.')
       setLoading(false)
       return
     }
-
-    // Upload photos and attach to review
-    if (photos.length > 0 && inserted?.id) {
-      const imageUrls = await uploadPhotos(inserted.id)
-      if (imageUrls.length > 0) {
-        await supabase.from('reviews')
-          .update({ images: imageUrls })
-          .eq('id', inserted.id)
-      }
-    }
-
+    previews.forEach(url => URL.revokeObjectURL(url))
     setDone(true)
     setLoading(false)
     onSubmitted()
@@ -190,16 +166,20 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
       {/* Photo upload */}
       <div>
         <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
-          Add photos <span className="font-normal normal-case text-gray-400">(up to {MAX_PHOTOS})</span>
+          Add photos or videos <span className="font-normal normal-case text-gray-400">(up to {REVIEW_MEDIA_COUNT}, 20 MB each)</span>
         </label>
         <div className="flex flex-wrap gap-2">
           {/* Previews */}
           {previews.map((src, i) => (
             <div key={src} className="relative w-20 h-20 rounded-xl overflow-hidden group flex-shrink-0">
-              <img src={src} alt="" className="w-full h-full object-cover" />
+               {photos[i].type.startsWith('video/')
+                ? <video src={src} muted preload="metadata" className="w-full h-full object-cover" />
+                : <img src={src} alt="" className="w-full h-full object-cover" />}
               <button
                 type="button"
                 onClick={() => removePhoto(i)}
+                disabled={loading}
+                aria-label={`Remove attachment ${i + 1}`}
                 className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <X size={16} className="text-white" />
               </button>
@@ -207,20 +187,21 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
           ))}
 
           {/* Add more button */}
-          {photos.length < MAX_PHOTOS && (
+          {photos.length < REVIEW_MEDIA_COUNT && (
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
+              disabled={loading}
               className="w-20 h-20 rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center gap-1 hover:border-green-300 hover:bg-green-50 transition-colors flex-shrink-0">
               <ImageIcon size={18} className="text-gray-300" />
-              <span className="text-[10px] text-gray-400">Add photo</span>
+              <span className="text-[10px] text-gray-400">Add media</span>
             </button>
           )}
         </div>
-        <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={handleFiles} />
+        <input ref={fileRef} type="file" accept={Object.keys(reviewMediaExtensions).join(',')} disabled={loading} multiple className="hidden" onChange={handleFiles} />
         {photos.length > 0 && (
           <p className="text-xs text-gray-400 mt-1.5">
-            {photos.length} photo{photos.length !== 1 ? 's' : ''} selected · Click a photo to remove it
+            {photos.length} selected · Select an attachment to remove it
           </p>
         )}
       </div>

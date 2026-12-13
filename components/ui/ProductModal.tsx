@@ -9,6 +9,8 @@ import {
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth'
 import Link from 'next/link'
+import { REVIEW_MEDIA_COUNT, REVIEW_MEDIA_LIMIT, isReviewVideo, reviewMediaExtensions } from '@/lib/reviewMedia'
+import { uploadReviewMedia } from '@/lib/uploadReviewMedia'
 
 interface Product {
   id:            string
@@ -33,6 +35,7 @@ interface ProductReview {
   body:       string
   created_at: string
   user_id:    string
+  images:     string[] | null
   profiles:   { name: string | null } | null
 }
 
@@ -423,6 +426,7 @@ export default function ProductModal({ product, businessName, businessPhone, bus
   const [ratingSuccess,  setRatingSuccess]  = useState(false)
   const [reviews,        setReviews]        = useState<ProductReview[]>([])
   const [reviewsLoaded,  setReviewsLoaded]  = useState(false)
+  const [reviewFiles, setReviewFiles] = useState<File[]>([])
   const [reviewBody,     setReviewBody]     = useState('')
   const [reviewRating,   setReviewRating]   = useState(0)
   const [reviewHover,    setReviewHover]    = useState(0)
@@ -472,7 +476,7 @@ export default function ProductModal({ product, businessName, businessPhone, bus
     async function load() {
       const { data } = await supabase
         .from('product_reviews')
-        .select('id,rating,body,created_at,user_id,profiles(name)')
+        .select('id,rating,body,created_at,user_id,images,profiles(name)')
         .eq('product_id', product.id)
         .order('created_at', { ascending: false })
       if (controller.signal.aborted) return
@@ -532,20 +536,31 @@ export default function ProductModal({ product, businessName, businessPhone, bus
     e.preventDefault()
     if (!reviewRating) { setReviewError('Please select a rating'); return }
     if (!reviewBody.trim()) { setReviewError('Please write a review'); return }
-    setSubmitting(true); setReviewError('')
-    const { data, error } = await supabase.from('product_reviews').insert({
-      product_id: product.id,
-      user_id:    user!.id,
-      rating:     reviewRating,
-      body:       reviewBody.trim(),
-    }).select('id,rating,body,created_at,user_id,profiles(name)').single()
-    if (error) {
-      setReviewError(error.code === '23505' ? 'You have already reviewed this.' : error.message)
-      setSubmitting(false); return
+    if (!user || submitting) return
+    setSubmitting(true)
+    setReviewError('')
+
+    let attachments: Awaited<ReturnType<typeof uploadReviewMedia>> | undefined
+    try {
+      attachments = await uploadReviewMedia(supabase, user.id, reviewFiles)
+      const { data, error } = await supabase.from('product_reviews').insert({
+        product_id: product.id,
+        user_id: user.id,
+        rating: reviewRating,
+        body: reviewBody.trim(),
+        images: attachments.urls,
+      }).select('id,rating,body,created_at,user_id,images,profiles(name)').single()
+      if (error) throw new Error(error.code === '23505' ? 'You have already reviewed this.' : error.message)
+      setReviews(current => [data as ProductReview, ...current])
+      setHasReviewed(true)
+      setReviewDone(true)
+      setShowReviewForm(false)
+    } catch (error) {
+      await attachments?.remove()
+      setReviewError(error instanceof Error ? error.message : 'Couldn’t submit your review.')
+    } finally {
+      setSubmitting(false)
     }
-    setReviews(rs => [data as ProductReview, ...rs])
-    setHasReviewed(true); setReviewDone(true)
-    setShowReviewForm(false); setSubmitting(false)
   }
 
   // ── Share ─────────────────────────────────────────────────────────────
@@ -724,7 +739,7 @@ export default function ProductModal({ product, businessName, businessPhone, bus
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-bold text-gray-900">Reviews</h3>
                 {isLoggedIn && !hasReviewed && !reviewDone && (
-                  <button onClick={() => setShowReviewForm(v => !v)}
+                  <button disabled={submitting} onClick={() => { setShowReviewForm(v => !v); setReviewFiles([]) }}
                     className="text-xs font-semibold"
                     style={{ color: '#1D9E75' }}>
                     {showReviewForm ? 'Cancel' : '+ Write review'}
@@ -753,6 +768,26 @@ export default function ProductModal({ product, businessName, businessPhone, bus
                     placeholder="Write your review here…"
                     rows={3} maxLength={500}
                     className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent resize-none" />
+                  <label className="block text-xs font-medium text-gray-700">
+                    Add photos or videos (up to {REVIEW_MEDIA_COUNT}, 20 MB each)
+                    <input type="file" multiple disabled={submitting} accept={Object.keys(reviewMediaExtensions).join(',')}
+                      className="mt-2 block w-full text-xs"
+                      onChange={event => {
+                        const files = Array.from(event.target.files ?? [])
+                        if (files.length > REVIEW_MEDIA_COUNT || files.some(file =>
+                          !Object.hasOwn(reviewMediaExtensions, file.type) || file.size > REVIEW_MEDIA_LIMIT
+                        )) {
+                          event.target.value = ''
+                          setReviewFiles([])
+                          setReviewError('Choose up to four supported photos or videos, 20 MB each.')
+                          return
+                        }
+                        setReviewFiles(files)
+                        setReviewError('')
+                      }} />
+                  </label>
+                  {reviewFiles.length > 0 && <button type="reset" disabled={submitting} onClick={() => setReviewFiles([])}
+                    className="text-xs font-medium text-gray-600">Clear attachments</button>}
                   {reviewError && (
                     <p className="text-xs text-red-500 bg-red-50 px-3 py-2 rounded-lg">{reviewError}</p>
                   )}
@@ -809,6 +844,13 @@ export default function ProductModal({ product, businessName, businessPhone, bus
                         </div>
                       </div>
                       <p className="text-sm text-gray-600 leading-relaxed">{r.body}</p>
+                      {!!r.images?.length && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {r.images.map(url => isReviewVideo(url)
+                            ? <video key={url} src={url} controls playsInline preload="metadata" className="w-56 max-w-full rounded-xl bg-black" />
+                            : <img key={url} src={url} alt="Review photo" className="h-20 w-20 rounded-xl object-cover" />)}
+                        </div>
+                      )}
                       <p className="text-xs text-gray-400 mt-1.5">
                         {new Date(r.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}
                       </p>

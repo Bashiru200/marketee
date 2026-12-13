@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { ThumbsUp, BadgeCheck, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Star } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { isReviewVideo } from '@/lib/reviewMedia'
 import { useAuth } from '@/lib/auth'
 
 interface Review {
@@ -41,7 +42,8 @@ export default function ReviewCard({ review: r, businessName, isOwner, onReply }
 
   // Photo lightbox
   const [lightbox, setLightbox] = useState<number | null>(null)
-  const photos = (r.images ?? []).filter(Boolean)
+  const media = (r.images ?? []).filter(Boolean)
+  const photos = media.filter(url => !isReviewVideo(url))
 
   // Owner reply
   const [showReplyForm, setShowReplyForm] = useState(false)
@@ -113,13 +115,15 @@ export default function ReviewCard({ review: r, businessName, isOwner, onReply }
         )}
 
         {/* Review photos */}
-        {photos.length > 0 && (
+        {media.length > 0 && (
           <div className="flex gap-2 flex-wrap mb-3">
-            {photos.map((url, i) => (
+            {media.map(url => isReviewVideo(url) ? (
+              <video key={url} src={url} controls playsInline preload="metadata" className="w-56 max-w-full rounded-xl bg-black" />
+            ) : (
               <button key={url} type="button"
-                onClick={() => setLightbox(i)}
+                onClick={() => setLightbox(photos.indexOf(url))}
                 className="w-20 h-20 rounded-xl overflow-hidden border border-gray-100 flex-shrink-0 hover:opacity-90 transition-opacity">
-                <img src={url} alt={`Photo ${i + 1}`} className="w-full h-full object-cover" />
+                <img src={url} alt="Review photo" className="w-full h-full object-cover" />
               </button>
             ))}
           </div>

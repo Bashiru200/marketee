@@ -14,10 +14,25 @@ interface Props {
   businessId:   string
   businessName: string
   businessPhone?: string | null
+  businessEmail?: string | null
   onClose:      () => void
 }
 
 const inputCls = "w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none focus:ring-2 focus:border-transparent transition-all"
+
+async function requestClaimCode(method: 'POST' | 'PATCH', payload: object) {
+  try {
+    const response = await fetch('/api/claim-otp', {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    const data = await response.json()
+    return { ok: response.ok, error: data.error as string | undefined, destination: data.destination as string | undefined }
+  } catch {
+    return { ok: false, error: 'Couldn’t reach the verification service. Please try again.' }
+  }
+}
 
 function ClaimBackdrop({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
   return (
@@ -52,7 +67,7 @@ function ClaimModalHeader({ title, subtitle, onClose }: { title: string; subtitl
 }
 
 export default function ClaimBusinessModal({
-  businessId, businessName, businessPhone, onClose,
+  businessId, businessName, businessPhone, businessEmail, onClose,
 }: Props) {
   const supabase = createClient()
   const { user, profile, isLoggedIn, isOwner } = useAuth()
@@ -62,7 +77,8 @@ export default function ClaimBusinessModal({
   const [declared,    setDeclared]    = useState(false)
   const [loading,     setLoading]     = useState(false)
   const [error,       setError]       = useState('')
-  const [maskedPhone, setMaskedPhone] = useState('')
+  const [destination, setDestination] = useState('')
+  const [channel, setChannel] = useState<'sms' | 'email'>(businessPhone ? 'sms' : 'email')
 
   // OTP stage
   const [otp,          setOtp]          = useState('')
@@ -96,21 +112,15 @@ export default function ClaimBusinessModal({
       return
     }
 
-    // Request OTP to be sent to business phone
-    const res = await fetch('/api/claim-otp', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ businessId, userId: user!.id }),
-    })
-    const data = await res.json()
+    const result = await requestClaimCode('POST', { businessId, channel })
 
-    if (!res.ok) {
-      setError(data.error ?? 'Failed to send verification code.')
+    if (!result.ok) {
+      setError(result.error ?? 'Failed to send verification code.')
       setLoading(false)
       return
     }
 
-    setMaskedPhone(data.maskedPhone ?? '')
+    setDestination(result.destination ?? '')
     setLoading(false)
     setStage('otp')
     startResendCooldown()
@@ -122,15 +132,10 @@ export default function ClaimBusinessModal({
     if (otp.length !== 6) { setOtpError('Enter the 6-digit code.'); return }
     setOtpLoading(true); setOtpError('')
 
-    const res = await fetch('/api/claim-otp', {
-      method:  'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ businessId, userId: user!.id, otp }),
-    })
-    const data = await res.json()
+    const result = await requestClaimCode('PATCH', { businessId, otp })
 
-    if (!res.ok) {
-      setOtpError(data.error ?? 'Incorrect code.')
+    if (!result.ok) {
+      setOtpError(result.error ?? 'Incorrect code.')
       setOtpLoading(false)
       return
     }
@@ -143,7 +148,6 @@ export default function ClaimBusinessModal({
         user_id:      user!.id,
         message:      message.trim() || null,
         status:       'pending',
-        phone_verified: true,
       })
 
     if (insertError) {
@@ -171,19 +175,14 @@ export default function ClaimBusinessModal({
     if (resendCooldown > 0) return
     setResending(true); setOtpError('')
 
-    const res = await fetch('/api/claim-otp', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ businessId, userId: user!.id }),
-    })
-
+    const result = await requestClaimCode('POST', { businessId, channel })
     setResending(false)
-    if (res.ok) {
+    if (result.ok) {
+      setDestination(result.destination ?? '')
       startResendCooldown()
       setOtp('')
     } else {
-      const data = await res.json()
-      setOtpError(data.error ?? 'Failed to resend code.')
+      setOtpError(result.error ?? 'Failed to resend code.')
     }
   }
 
@@ -194,19 +193,14 @@ export default function ClaimBusinessModal({
         <Building2 size={36} className="mx-auto mb-4" style={{ color:'#1D9E75' }} />
         <h3 className="text-lg font-bold text-gray-900 mb-2">Claim this business in about 2 minutes</h3>
         <p className="text-sm text-gray-500 mb-6">
-          Create a free owner account, verify by phone, and start managing how customers discover your business.
+          Create a free owner account, verify using the listed phone or email, and start managing how customers discover your business.
         </p>
-        {businessPhone && (
-          <p className="mb-4 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-500">
-            Verification will use the listed business phone.
-          </p>
-        )}
         <Link href={`/auth/signup?role=owner&claimBusinessId=${businessId}`}
           className="flex items-center justify-center gap-2 text-sm font-semibold text-white py-2.5 rounded-xl mb-2"
           style={{ background:'#1D9E75' }} onClick={onClose}>
           Create owner account <ArrowRight size={14} />
         </Link>
-        <Link href="/auth/login"
+        <Link href={{ pathname: '/auth/login', query: { next: `/businesses/${businessId}?claim=1` } }}
           className="block text-sm font-medium text-gray-600 py-2 hover:text-green-700 transition-colors"
           onClick={onClose}>
           Sign in
@@ -238,7 +232,7 @@ export default function ClaimBusinessModal({
         </div>
         <h3 className="text-xl font-bold text-gray-900 mb-2">Claim submitted!</h3>
         <p className="text-sm text-gray-500 mb-1 leading-relaxed">
-          Your phone verification was successful. We&apos;ll review your claim for
+          Your contact verification was successful. We&apos;ll review your claim for
         </p>
         <p className="text-sm font-semibold text-gray-900 mb-4">{businessName}</p>
         <p className="text-xs text-gray-400 mb-6 leading-relaxed">
@@ -257,8 +251,8 @@ export default function ClaimBusinessModal({
   if (stage === 'otp') return (
     <ClaimBackdrop onClose={onClose}>
       <ClaimModalHeader
-        title="Phone verification"
-        subtitle="Step 2 of 2 — quick phone check"
+        title={channel === 'email' ? 'Email verification' : 'SMS verification'}
+        subtitle="Step 2 of 2"
         onClose={onClose}
       />
       <div className="p-6">
@@ -267,10 +261,10 @@ export default function ClaimBusinessModal({
           <Phone size={16} style={{ color:'#085041' }} className="flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-semibold text-gray-900 mb-1">
-              Check the business phone
+              Check the business {channel === 'email' ? 'inbox' : 'phone'}
             </p>
             <p className="text-xs text-gray-600 leading-relaxed">
-              We sent a 6-digit code to <strong>{maskedPhone || 'the phone number on this listing'}</strong>.
+              We sent a 6-digit code to <strong>{destination}</strong>.
               No payment is required to claim. You can upgrade later when you want more promotional tools.
             </p>
           </div>
@@ -359,7 +353,7 @@ export default function ClaimBusinessModal({
           </div>
           <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
             <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">Step 2</p>
-            <p className="mt-1 text-xs text-gray-600">Enter the SMS code sent to the listed phone.</p>
+            <p className="mt-1 text-xs text-gray-600">Enter the code sent to the listed contact.</p>
           </div>
         </div>
 
@@ -367,9 +361,8 @@ export default function ClaimBusinessModal({
         <div className="flex items-start gap-3 p-4 rounded-xl mb-5" style={{ background:'#FEF3C7' }}>
           <Shield size={15} style={{ color:'#D97706' }} className="flex-shrink-0 mt-0.5" />
           <p className="text-xs text-amber-800 leading-relaxed">
-            To prevent fraud, we&apos;ll send a verification code to the phone number
-            listed for this business. You must have access to that phone to complete your claim.
-            If this number is outdated, contact support for manual review.
+            We&apos;ll send a verification code to a contact listed for this business.
+            If you can&apos;t access the listed contacts, contact support for manual review.
           </p>
         </div>
 
@@ -381,7 +374,14 @@ export default function ClaimBusinessModal({
         )}
 
         <form onSubmit={handleSubmitClaim} className="space-y-4">
-          {/* Optional message */}
+          <fieldset>
+            <legend className="mb-2 text-sm font-semibold text-gray-900">Send verification code by</legend>
+            <div className="flex gap-4 text-sm text-gray-700">
+              {businessPhone && <label><input type="radio" name="claim-channel" checked={channel === 'sms'} onChange={() => setChannel('sms')} /> SMS</label>}
+              {businessEmail && <label><input type="radio" name="claim-channel" checked={channel === 'email'} onChange={() => setChannel('email')} /> Email</label>}
+              {!businessPhone && !businessEmail && <p>No verification contact is listed.</p>}
+            </div>
+          </fieldset>
           <div>
             <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
               Your role or connection <span className="font-normal normal-case">(optional)</span>
@@ -416,7 +416,7 @@ export default function ClaimBusinessModal({
 
           <button
             type="submit"
-            disabled={loading || !declared}
+            disabled={loading || !declared || (!businessPhone && !businessEmail)}
             className="w-full flex items-center justify-center gap-2 py-2.5 text-white rounded-xl text-sm font-semibold disabled:opacity-50"
             style={{ background:'#1D9E75' }}
           >
@@ -427,7 +427,7 @@ export default function ClaimBusinessModal({
           </button>
 
           <p className="text-xs text-gray-400 text-center leading-relaxed">
-            A 6-digit code will be sent to the phone number on this listing.
+            A 6-digit code will be sent to the contact you select.
             You must enter it to complete your claim. No payment is required.
           </p>
         </form>

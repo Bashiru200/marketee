@@ -73,6 +73,16 @@ export default function LoginPage() {
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
 
+  function ownerDestination() {
+    const params = new URLSearchParams(window.location.search)
+    const next = params.get('next')
+    if (next && /^\/(?:businesses\/new|dashboard\?business=[\w-]+|businesses\/[\w-]+\?claim=1)$/.test(next)) return next
+    const business = params.get('business')
+    return params.get('redirectTo') === '/dashboard' && business && /^[\w-]+$/.test(business)
+      ? `/dashboard?business=${business}`
+      : null
+  }
+
   const [mode, setMode] =
     useState<LoginMode>('password')
 
@@ -229,7 +239,7 @@ export default function LoginPage() {
             ? '/admin'
             : '/search'
 
-      router.replace(destination)
+      router.replace(ownerDestination() ?? destination)
       router.refresh()
     } catch (loginError) {
       setError(getFriendlyAuthError(loginError))
@@ -257,6 +267,8 @@ export default function LoginPage() {
         'intent',
         'login',
       )
+      const next = ownerDestination()
+      if (next) callbackUrl.searchParams.set('next', next)
 
       const { error: oauthError } =
         await supabase.auth.signInWithOAuth({
@@ -307,6 +319,8 @@ export default function LoginPage() {
         'intent',
         'login',
       )
+      const next = ownerDestination()
+      if (next) callbackUrl.searchParams.set('next', next)
 
       const { error: otpError } =
         await supabase.auth.signInWithOtp({

@@ -19,6 +19,8 @@ import SaveButton    from '@/components/ui/SaveButton'
 import ProductModal      from '@/components/ui/ProductModal'
 import GoogleMapsHours    from '@/components/ui/GoogleMapsHours'
 import LeadEnquiryForm    from '@/components/ui/LeadEnquiryForm'
+import BusinessOffers from './BusinessOffers'
+import type { BusinessOffer } from '@/lib/businessOffers'
 import ClaimBusinessModal  from '@/components/ui/ClaimBusinessModal'
 import { TrackedLink, ViewTracker } from '@/components/ui/TrackedAction'
 import { useEventTracking } from '@/lib/hooks/useEventTracking'
@@ -164,11 +166,13 @@ export default function BusinessDetailClient({
   initialBusiness = null,
   initialReviews = [],
   initialProducts = [],
+  offers = [],
 }: {
   id: string
   initialBusiness?: any | null
   initialReviews?: any[]
   initialProducts?: any[]
+  offers?: BusinessOffer[]
 }) {
   const supabase = createClient()
   const searchParams = useSearchParams()
@@ -458,6 +462,8 @@ export default function BusinessDetailClient({
         </div>
       )}
 
+      <BusinessOffers offers={offers} />
+
       {/* ── PRODUCTS ── */}
       <div className="mt-6">
         <h2 className="font-bold text-lg mb-4 text-gray-900">Products & Menu</h2>
@@ -645,6 +651,7 @@ export default function BusinessDetailClient({
           businessId={id}
           businessName={biz.name}
           businessPhone={biz.phone}
+          businessEmail={biz.email}
           onClose={() => setShowClaim(false)}
         />
       )}

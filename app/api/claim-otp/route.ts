@@ -1,9 +1,12 @@
 // app/api/claim-otp/route.ts
-// Sends and verifies a 6-digit OTP via Twilio SMS to the business phone number.
+// Sends and verifies a code using the contact details on an unclaimed listing.
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import twilio from 'twilio'
+import { randomInt } from 'node:crypto'
+import { Resend } from 'resend'
+import { claimVerificationEmail } from '@/lib/emailTemplates'
 import { createClient as createServerClient } from '@/lib/supabase/server'
 import { getClientIp, LIMITS, rateLimitResponse } from '@/lib/rateLimit'
 
@@ -40,38 +43,30 @@ export async function POST(req: NextRequest) {
     const userLimit = LIMITS.claimOtp(user.id)
     if (!userLimit.success) return rateLimitResponse(userLimit.resetAt)
 
-    const { businessId } = await req.json()
+    const { businessId, channel = 'sms' } = await req.json()
     const userId = user.id
 
-    if (!businessId) {
+    if (!businessId || !['sms', 'email'].includes(channel)) {
       return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
     }
 
-    // Get the business phone number
-    const { data: biz, error: bizErr } = await supabase
+    const { data: biz } = await supabase
       .from('businesses')
-      .select('phone, name')
+      .select('phone, email, name')
       .eq('id', businessId)
+      .is('owner_id', null)
       .single()
 
-    if (bizErr || !biz?.phone) {
-      return NextResponse.json(
-        { error: 'This business has no phone number on file. Contact support to claim this listing.' },
-        { status: 404 }
-      )
+    const email = biz?.email?.trim()
+    const destination = channel === 'email'
+      ? (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null)
+      : (biz?.phone ? normalisePhone(biz.phone) : null)
+
+    if (!biz || !destination) {
+      return NextResponse.json({ error: 'This verification method is unavailable for this listing.' }, { status: 422 })
     }
 
-    // Normalise phone — Twilio requires E.164 format e.g. +17135551234
-    const normalised = normalisePhone(biz.phone)
-    if (!normalised) {
-      return NextResponse.json(
-        { error: 'The phone number on this listing is not valid. Contact support.' },
-        { status: 422 }
-      )
-    }
-
-    // Generate 6-digit OTP
-    const otp = String(Math.floor(100000 + Math.random() * 900000))
+    const otp = String(randomInt(100000, 1000000))
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString()
 
     // Store OTP (upsert — one active OTP per business/user pair)
@@ -81,6 +76,7 @@ export async function POST(req: NextRequest) {
         business_id: businessId,
         user_id:     userId,
         otp_code:    otp,
+        channel,
         expires_at:  expiresAt,
         verified:    false,
         attempts:    0,
@@ -91,19 +87,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Failed to create verification. Try again.' }, { status: 500 })
     }
 
-    // Send SMS via Twilio
-    const client = getTwilio()
-
-    await client.messages.create({
-      to:   normalised,
-      from: process.env.TWILIO_PHONE_NUMBER!,
-      body: `Your Markeetee business claim code for "${biz.name}" is: ${otp}\n\nThis code expires in 10 minutes. If you did not request this, ignore this message.`,
-    })
+    if (channel === 'email') {
+      const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
+        from: process.env.EMAIL_FROM!,
+        to: destination,
+        ...claimVerificationEmail(biz.name, otp),
+      })
+      if (error) throw new Error('Email delivery failed')
+    } else {
+      await getTwilio().messages.create({
+        to: destination,
+        from: process.env.TWILIO_PHONE_NUMBER!,
+        body: `Your Markeetee business claim code for "${biz.name}" is: ${otp}\n\nThis code expires in 10 minutes.`,
+      })
+    }
 
     return NextResponse.json({
-      ok:           true,
-      maskedPhone:  maskPhone(normalised),
-      businessName: biz.name,
+      ok: true,
+      destination: channel === 'email' ? destination.replace(/^(.).*@/, '$1***@') : maskPhone(destination),
     })
   } catch (err) {
     console.error('[claim-otp/send]', err)
@@ -127,7 +128,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'SMS service unavailable. Try again later.' }, { status: 503 })
     }
 
-    return NextResponse.json({ error: 'Failed to send SMS. Try again.' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to send the verification code. Try again.' }, { status: 500 })
   }
 }
 
@@ -150,7 +151,7 @@ export async function PATCH(req: NextRequest) {
     const { businessId, otp } = await req.json()
     const userId = user.id
 
-    if (!businessId || !otp) {
+    if (!businessId || typeof otp !== 'string' || !/^\d{6}$/.test(otp)) {
       return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
     }
 
@@ -168,50 +169,36 @@ export async function PATCH(req: NextRequest) {
       )
     }
 
-    // Brute-force protection — max 5 attempts
+    if (new Date(record.expires_at) <= new Date()) {
+      return NextResponse.json({ error: 'Code has expired. Please request a new one.' }, { status: 410 })
+    }
+
+    const matches = safeCompare(record.otp_code, otp)
+    if (record.verified && matches) return NextResponse.json({ ok: true, verified: true })
+
     const attempts = record.attempts ?? 0
     if (attempts >= 5) {
-      return NextResponse.json(
-        { error: 'Too many incorrect attempts. Please request a new code.' },
-        { status: 429 }
-      )
+      return NextResponse.json({ error: 'Too many incorrect attempts. Please request a new code.' }, { status: 429 })
     }
 
-    // Increment attempt count before checking (fail-safe)
-    await supabase.from('claim_otps')
-      .update({ attempts: attempts + 1 })
+    const { data: updated } = await supabase.from('claim_otps')
+      .update({ attempts: attempts + 1, verified: matches })
       .eq('business_id', businessId)
-      .eq('user_id',     userId)
+      .eq('user_id', userId)
+      .eq('otp_code', record.otp_code)
+      .eq('expires_at', record.expires_at)
+      .eq('attempts', attempts)
+      .eq('verified', false)
+      .select('business_id')
+      .maybeSingle()
 
-    // Check expiry
-    if (new Date(record.expires_at) < new Date()) {
-      return NextResponse.json(
-        { error: 'Code has expired. Please request a new one.' },
-        { status: 410 }
-      )
+    if (!updated) {
+      return NextResponse.json({ error: 'The verification changed. Try again.' }, { status: 409 })
     }
 
-    // Check if already used
-    if (record.verified) {
-      return NextResponse.json(
-        { error: 'This code has already been used.' },
-        { status: 409 }
-      )
+    if (!matches) {
+      return NextResponse.json({ error: `Incorrect code. Attempts remaining: ${4 - attempts}.` }, { status: 422 })
     }
-
-    // Constant-time string comparison to prevent timing attacks
-    if (!safeCompare(record.otp_code, otp.trim())) {
-      return NextResponse.json(
-        { error: `Incorrect code. ${4 - attempts} attempt${4 - attempts !== 1 ? 's' : ''} remaining.` },
-        { status: 422 }
-      )
-    }
-
-    // ✅ OTP is valid — mark as verified
-    await supabase.from('claim_otps')
-      .update({ verified: true, attempts: 0 })
-      .eq('business_id', businessId)
-      .eq('user_id',     userId)
 
     return NextResponse.json({ ok: true, verified: true })
   } catch (err) {
@@ -228,10 +215,9 @@ export async function PATCH(req: NextRequest) {
  */
 function normalisePhone(raw: string): string | null {
   const digits = raw.replace(/\D/g, '')
+  if (raw.trim().startsWith('+')) return /^[1-9]\d{7,14}$/.test(digits) ? `+${digits}` : null
   if (digits.length === 10) return `+1${digits}`          // US number
   if (digits.length === 11 && digits.startsWith('1')) return `+${digits}`
-  if (digits.length > 10 && raw.startsWith('+')) return `+${digits}`
-  if (digits.length >= 10) return `+${digits}`
   return null
 }
 

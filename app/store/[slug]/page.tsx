@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { getCurrentBusinessOffers } from '@/lib/businessOffers'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import BusinessDetailClient from '@/components/businesses/BusinessDetailClient'
@@ -79,9 +80,11 @@ export default async function StorePage({ params }: Props) {
     notFound()
   }
 
+  const offers = await getCurrentBusinessOffers(await createClient(), biz.id)
+
   return (
     <div className="min-h-screen bg-[#FBF7EF]">
-      <BusinessDetailClient id={biz.id} />
+      <BusinessDetailClient id={biz.id} offers={offers} />
     </div>
   )
 }

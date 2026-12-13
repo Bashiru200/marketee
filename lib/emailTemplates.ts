@@ -1165,3 +1165,27 @@ ${preheader(`${businessName} sent you a message on Markeetee.`)}
 
   return { subject, html }
 }
+
+export function claimVerificationEmail(businessName: string, code: string) {
+  const subject = 'Verify your Markeetee business claim'
+  return {
+    subject,
+    html: wrap({
+      subject,
+      headline: 'Verify your business claim',
+      body: `<p>Enter this code to verify your claim for <strong>${escapeHtml(businessName)}</strong>.</p>
+        ${infoBox(`<strong style="font-size:24px;letter-spacing:0.2em;">${escapeHtml(code)}</strong>`)}
+        <p>This code expires in 10 minutes. If you didn’t request it, you can ignore this email.</p>`,
+    }),
+  }
+}
+
+export function authVerificationEmail(subject: string, message: string, action?: string) {
+  const placeholderUrl = 'https://example.invalid/auth-confirmation'
+  return wrap({
+    subject,
+    headline: subject,
+    body: `<p>${escapeHtml(message)}</p>${action ? '' : infoBox('<strong style="font-size:24px;letter-spacing:0.2em;">{{ .Token }}</strong>')}`,
+    cta: action ? { label: action, url: placeholderUrl } : undefined,
+  }).replace(placeholderUrl, '{{ .ConfirmationURL }}')
+}
