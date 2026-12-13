@@ -172,3 +172,31 @@ Before production:
 - Resend provider errors: verify `RESEND_API_KEY`, `EMAIL_FROM`, and sender domain verification.
 - Google Maps not rendering: verify the browser key and allowed referrers.
 - Stripe checkout or portal errors: verify Stripe secret keys, price IDs, customer mapping, and webhook secret.
+
+### Import unclaimed businesses by city
+
+The OpenStreetMap importer scans configured US city boundaries for food-service listings with explicit African cuisine tags and food shops with matching market names. It requires a public phone number or email for the claim flow. Imported records appear as active, unclaimed listings. The importer does not infer ownership or background, and coverage depends on OpenStreetMap tags.
+
+Copy `scripts/osm-cities.example.json` to a city configuration file for the cities you want to scan. Each entry needs the city name as shown on OpenStreetMap, its two-letter state code, and the numeric relation ID of the municipal boundary. Use Node 24 or later with the repository dependencies installed.
+
+Preview the configured cities:
+
+```sh
+node scripts/import-osm-businesses.mts --cities scripts/osm-cities.example.json
+```
+
+After applying `20261212000400_osm_business_import.sql` and deploying the listing attribution, publish with the target project's `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in a server-only environment file:
+
+```sh
+node --env-file=.env.local scripts/import-osm-businesses.mts --cities scripts/osm-cities.example.json --publish
+```
+
+For continuous imports, schedule the publish command on a server with the repository checkout and access to those secrets. For example, this crontab entry runs weekly at 04:00 on Monday in the scheduler's timezone:
+
+```cron
+0 4 * * 1 cd /path/to/marketee && /path/to/node --env-file=/path/to/importer.env scripts/import-osm-businesses.mts --cities /path/to/cities.json --publish
+```
+
+Each run reports candidate and publication counts per city and exits nonzero on errors. Repeat runs skip previously handled OpenStreetMap IDs, including listings that were removed, and check for matching directory listings before inserting. Existing listing details are preserved. The site's existing Algolia insert webhook can index new records where configured.
+
+OpenStreetMap data is available under the [Open Database License](https://www.openstreetmap.org/copyright). Imported listings link to the original record and attribution. Use `OVERPASS_URL` to point scheduled jobs at an Overpass instance suited to your workload.

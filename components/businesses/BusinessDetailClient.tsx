@@ -570,6 +570,12 @@ export default function BusinessDetailClient({
       {/* ── CONTACT ── */}
       <div className="mt-6 bg-white p-6 rounded-2xl border border-gray-100">
         <h2 className="font-bold text-lg mb-4 text-gray-900">Contact & Location</h2>
+        {biz.osm_source_id && (
+          <p className="mb-4 text-xs text-gray-500">
+            Listing data © <a href="https://www.openstreetmap.org/copyright" className="underline">OpenStreetMap contributors</a>
+            {' · '}<a href={`https://www.openstreetmap.org/${biz.osm_source_id}`} className="underline">View source</a>
+          </p>
+        )}
         <div className="space-y-3 text-sm">
           {biz.phone && (
             <TrackedLink businessId={biz.id} type="call" href={`tel:${biz.phone}`} city={biz.city} category={biz.category} className="flex items-center gap-3 text-gray-600 hover:text-green-700 transition-colors">
