@@ -159,8 +159,8 @@ function AdminSidebar({
 
       <aside
         className={`
-          fixed lg:sticky top-0 left-0 z-50 lg:z-0
-          h-screen lg:h-[calc(100vh-2rem)]
+          fixed lg:sticky top-0 lg:top-[81px] left-0 z-50 lg:z-0
+          h-dvh lg:h-[calc(100dvh-97px)] overflow-y-auto pb-24 lg:pb-5 shrink-0
           w-72 bg-white border-r lg:border border-gray-100 lg:rounded-3xl
           p-5 transition-transform duration-300
           ${open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
@@ -195,6 +195,7 @@ function AdminSidebar({
                 type="button"
                 onClick={() => {
                   setActiveTab(id)
+                  window.scrollTo(0, 0)
                   onClose()
                 }}
                 className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all"
@@ -328,12 +329,12 @@ export default function AdminPage() {
   }
 
   const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
     return businesses.filter((b) => {
-      const q = query.toLowerCase()
       const plan = normalizePlan(b.plan)
 
       const matchQuery =
-        !query ||
+        !q ||
         b.name.toLowerCase().includes(q) ||
         (b.city ?? '').toLowerCase().includes(q) ||
         (b.profiles?.email ?? '').toLowerCase().includes(q) ||
@@ -520,6 +521,15 @@ export default function AdminPage() {
     setDeleting(null)
   }
 
+  const section = NAV_TABS.find(tab => tab.id === activeTab)?.label
+
+  function updateFilters(search: string, tab: FilterTab) {
+    setQuery(search)
+    setFilterTab(tab)
+    setSelected(new Set())
+    setBulkAction('')
+  }
+
   if (authLoading || loading) {
     return (
       <div className="min-h-screen bg-[#FBF7EF] px-4 py-8">
@@ -539,16 +549,17 @@ export default function AdminPage() {
         </div>
       )}
 
-      <div className="lg:hidden sticky top-0 z-30 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
+      <div className="lg:hidden sticky top-[65px] h-16 z-30 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
         <button
           type="button"
+          aria-label="Open admin navigation"
           onClick={() => setSidebarOpen(true)}
           className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center"
         >
           <Menu size={20} />
         </button>
 
-        <p className="font-bold text-gray-900">Admin Dashboard</p>
+        <p className="font-bold text-gray-900">{section}</p>
 
         <Link href="/" className="text-xs font-semibold text-gray-500">
           Site
@@ -566,14 +577,14 @@ export default function AdminPage() {
         />
 
         <main className="flex-1 min-w-0">
-          <div className="hidden lg:flex items-center justify-between mb-8">
+          <div className="hidden lg:flex sticky top-[65px] z-30 h-20 bg-[#FBF7EF] border-b border-gray-200 items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: '#085041' }}>
                 <Shield size={20} className="text-white" />
               </div>
 
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Admin dashboard</h1>
+                <h1 className="text-2xl font-bold text-gray-900">{section}</h1>
                 <p className="text-sm text-gray-400">
                   {isSuperAdmin ? 'Super admin · Full access' : 'Admin · Limited access'}
                 </p>
@@ -615,109 +626,118 @@ export default function AdminPage() {
           {activeTab === 'agents' && <AdminAgent />}
 
           {activeTab === 'businesses' && (
-            <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-              {selected.size > 0 && (
-                <div className="flex items-center gap-3 px-4 py-3 border-b border-amber-200" style={{ background: '#FFFBEB' }}>
-                  <span className="text-sm font-semibold text-amber-800">
-                    {selected.size} selected
-                  </span>
+            <div className="bg-white rounded-2xl border border-gray-100 overflow-clip">
+              <div className="lg:sticky lg:top-[145px] z-20 bg-white">
+                {selected.size > 0 && (
+                  <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-amber-200" style={{ background: '#FFFBEB' }}>
+                    <span className="text-sm font-semibold text-amber-800">
+                      {selected.size} selected
+                    </span>
 
-                  <select
-                    value={bulkAction}
-                    onChange={(e) => setBulkAction(e.target.value)}
-                    className="text-sm border border-amber-300 rounded-lg px-3 py-1.5 bg-white focus:outline-none"
-                  >
-                    <option value="">Choose action...</option>
-                    <option value="verify">Verify all</option>
-                    <option value="unverify">Unverify all</option>
-                    <option value="growth">Set to Growth</option>
-                    <option value="pro_store">Set to Pro Store</option>
-                    <option value="starter">Move to Starter</option>
-                    <option value="delete">Delete all</option>
-                  </select>
-
-                  {bulkAction && (
-                    <button
-                      type="button"
-                      onClick={() => bulkAction === 'delete' ? setConfirmBulk(true) : executeBulkAction()}
-                      disabled={bulkLoading}
-                      className="flex items-center gap-1.5 text-sm font-semibold text-white px-4 py-1.5 rounded-lg disabled:opacity-60"
-                      style={{ background: bulkAction === 'delete' ? '#EF4444' : '#1D9E75' }}
+                    <select
+                      value={bulkAction}
+                      onChange={(e) => setBulkAction(e.target.value)}
+                      className="text-sm border border-amber-300 rounded-lg px-3 py-1.5 bg-white focus:outline-none"
                     >
-                      {bulkLoading ? (
-                        <>
-                          <Loader2 size={13} className="animate-spin" />
-                          Running...
-                        </>
-                      ) : (
-                        `Apply to ${selected.size}`
-                      )}
+                      <option value="">Choose action...</option>
+                      <option value="verify">Verify all</option>
+                      <option value="unverify">Unverify all</option>
+                      <option value="growth">Set to Growth</option>
+                      <option value="pro_store">Set to Pro Store</option>
+                      <option value="starter">Move to Starter</option>
+                      <option value="delete">Delete all</option>
+                    </select>
+
+                    {bulkAction && (
+                      <button
+                        type="button"
+                        onClick={() => bulkAction === 'delete' ? setConfirmBulk(true) : executeBulkAction()}
+                        disabled={bulkLoading}
+                        className="flex items-center gap-1.5 text-sm font-semibold text-white px-4 py-1.5 rounded-lg disabled:opacity-60"
+                        style={{ background: bulkAction === 'delete' ? '#EF4444' : '#1D9E75' }}
+                      >
+                        {bulkLoading ? (
+                          <>
+                            <Loader2 size={13} className="animate-spin" />
+                            Running...
+                          </>
+                        ) : (
+                          `Apply to ${selected.size}`
+                        )}
+                      </button>
+                    )}
+
+                    <button type="button" onClick={() => setSelected(new Set())} className="text-xs text-amber-600 hover:text-amber-800 ml-auto">
+                      Clear selection
                     </button>
-                  )}
+                  </div>
+                )}
 
-                  <button type="button" onClick={() => setSelected(new Set())} className="text-xs text-amber-600 hover:text-amber-800 ml-auto">
-                    Clear selection
-                  </button>
+                <div className="p-4 border-b border-gray-100 flex flex-col xl:flex-row gap-3">
+                  <div className="flex items-center gap-2 flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
+                    <Search size={14} className="text-gray-400 flex-shrink-0" />
+
+                    <input
+                      aria-label="Search businesses by name, city, owner or email"
+                      value={query}
+                      onChange={(e) => updateFilters(e.target.value, filterTab)}
+                      placeholder="Search by name, city, or owner email..."
+                      className="min-w-0 flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400"
+                    />
+
+                    {query && (
+                      <button type="button" aria-label="Clear search" onClick={() => updateFilters('', filterTab)}>
+                        <X size={13} className="text-gray-400" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex gap-1 min-w-0 bg-gray-100 rounded-xl p-1 overflow-x-auto">
+                    {FILTER_TABS.map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        aria-pressed={filterTab === tab.id}
+                        onClick={() => updateFilters(query, tab.id)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
+                        style={filterTab === tab.id ? { background: '#1D9E75', color: 'white' } : { color: '#6B7280' }}
+                      >
+                        {tab.label}
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${filterTab === tab.id ? 'bg-white/20 text-white' : 'bg-white text-gray-500'}`}>
+                          {tab.count}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              )}
 
-              <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row gap-3">
-                <div className="flex items-center gap-2 flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
-                  <Search size={14} className="text-gray-400 flex-shrink-0" />
+                {filtered.length > 0 && (
+                  <div className="flex items-center gap-3 px-4 py-2.5 bg-gray-50 border-b border-gray-100">
+                    <input
+                      type="checkbox"
+                      checked={selected.size === filtered.length && filtered.length > 0}
+                      onChange={toggleSelectAll}
+                      className="rounded accent-green-600 cursor-pointer"
+                    />
 
-                  <input
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search by name, city, or owner email..."
-                    className="flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400"
-                  />
+                    <span className="text-xs text-gray-500">
+                      {selected.size > 0
+                        ? `${selected.size} of ${filtered.length} selected`
+                        : `Select all ${filtered.length} businesses`}
+                    </span>
+                  </div>
+                )}
 
-                  {query && (
-                    <button type="button" onClick={() => setQuery('')}>
-                      <X size={13} className="text-gray-400" />
-                    </button>
-                  )}
-                </div>
-
-                <div className="flex gap-1 bg-gray-100 rounded-xl p-1 overflow-x-auto">
-                  {FILTER_TABS.map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setFilterTab(tab.id)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
-                      style={filterTab === tab.id ? { background: '#1D9E75', color: 'white' } : { color: '#6B7280' }}
-                    >
-                      {tab.label}
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${filterTab === tab.id ? 'bg-white/20 text-white' : 'bg-white text-gray-500'}`}>
-                        {tab.count}
-                      </span>
-                    </button>
-                  ))}
-                </div>
               </div>
-
-              {filtered.length > 0 && (
-                <div className="flex items-center gap-3 px-4 py-2.5 bg-gray-50 border-b border-gray-100">
-                  <input
-                    type="checkbox"
-                    checked={selected.size === filtered.length && filtered.length > 0}
-                    onChange={toggleSelectAll}
-                    className="rounded accent-green-600 cursor-pointer"
-                  />
-
-                  <span className="text-xs text-gray-500">
-                    {selected.size > 0
-                      ? `${selected.size} of ${filtered.length} selected`
-                      : `Select all ${filtered.length} businesses`}
-                  </span>
-                </div>
-              )}
-
               {filtered.length === 0 ? (
                 <div className="text-center py-16 text-gray-400">
                   <Building2 size={32} className="mx-auto mb-3 opacity-30" />
                   <p className="text-sm">No businesses found</p>
+                  {(query || filterTab !== 'all') && (
+                    <button type="button" className="mt-3 text-sm font-semibold text-green-800" onClick={() => updateFilters('', 'all')}>
+                      Reset search and filters
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="divide-y divide-gray-50">

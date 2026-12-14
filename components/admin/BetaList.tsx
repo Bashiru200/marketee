@@ -238,9 +238,9 @@ export default function BetaList() {
               </p>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-gray-100 overflow-clip">
               <table className="w-full text-sm">
-                <thead>
+                <thead className="sticky top-[129px] lg:top-[145px] z-10">
                   <tr style={{ background: '#f9fafb' }}>
                     <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Email</th>
                     <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide hidden sm:table-cell">Source</th>
