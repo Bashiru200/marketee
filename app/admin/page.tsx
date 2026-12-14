@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { defaults, groupContacts, contactsCSV, eligibleContacts, loadDirectory } from '@/lib/businessContacts'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -30,8 +31,6 @@ import AdminAgent from '@/components/admin/AdminAgent'
 
 type Plan = 'starter' | 'growth' | 'pro_store'
 type OldPlan = 'free' | 'premium' | 'storefront'
-type FilterTab = 'all' | 'unverified' | 'verified' | 'growth' | 'pro_store'
-
 type ActiveTab =
   | 'businesses'
   | 'users'
@@ -64,7 +63,9 @@ interface Business {
   plan: Plan | OldPlan | null
   slug: string | null
   created_at: string
-  owner_id: string
+  phone: string | null
+  sms: string
+  owner_id: string | null
   profiles: { name: string | null; email: string | null } | null
 }
 
@@ -232,16 +233,13 @@ export default function AdminPage() {
   } = useAuth()
 
   const [businesses, setBusinesses] = useState<Business[]>([])
-  const [stats, setStats] = useState<Stats>({
-    totalBusinesses: 0,
-    verifiedCount: 0,
-    growthCount: 0,
-    proStoreCount: 0,
-  })
-
+  const allowed = isAdmin && (isSuperAdmin || hasPermission('manage_businesses'))
+  const [filters, setFilters] = useState(defaults)
+  const [page, setPage] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
-  const [filterTab, setFilterTab] = useState<FilterTab>('all')
   const [activeTab, setActiveTab] = useState<ActiveTab>('businesses')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [updating, setUpdating] = useState<string | null>(null)
@@ -249,7 +247,7 @@ export default function AdminPage() {
   const [confirmDel, setConfirmDel] = useState<string | null>(null)
   const [planModal, setPlanModal] = useState<Business | null>(null)
   const [toast, setToast] = useState<string | null>(null)
-  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [selection, setSelected] = useState<Set<string>>(new Set())
   const [bulkAction, setBulkAction] = useState('')
   const [bulkLoading, setBulkLoading] = useState(false)
   const [confirmBulk, setConfirmBulk] = useState(false)
@@ -267,8 +265,9 @@ export default function AdminPage() {
       return
     }
 
-    loadAll()
-  }, [authLoading, isLoggedIn, isAdmin])
+    if (allowed) loadAll()
+
+  }, [authLoading, isLoggedIn, isAdmin, allowed, router])
 
   function showToast(message: string) {
     setToast(message)
@@ -281,93 +280,63 @@ export default function AdminPage() {
     return hasPermission(tab.permission)
   }
 
-  function computeStats(rows: Business[]) {
-    setStats({
-      totalBusinesses: rows.length,
-      verifiedCount: rows.filter((b) => b.verified).length,
-      growthCount: rows.filter((b) => normalizePlan(b.plan) === 'growth').length,
-      proStoreCount: rows.filter((b) => normalizePlan(b.plan) === 'pro_store').length,
-    })
-  }
+  const stats = useMemo<Stats>(() => ({
+    totalBusinesses: businesses.length,
+    verifiedCount: businesses.filter(b => b.verified).length,
+    growthCount: businesses.filter(b => normalizePlan(b.plan) === 'growth').length,
+    proStoreCount: businesses.filter(b => normalizePlan(b.plan) === 'pro_store').length,
+  }), [businesses])
 
   async function loadAll() {
     setLoading(true)
-
-    const { data, error } = await supabase
-      .from('businesses')
-      .select(`
-        id,
-        name,
-        category,
-        city,
-        state,
-        country,
-        cover_image,
-        rating,
-        review_count,
-        verified,
-        premium,
-        featured,
-        plan,
-        slug,
-        created_at,
-        owner_id,
-        profiles(name,email)
-      `)
-      .order('created_at', { ascending: false })
-
-    if (error) {
-      showToast(`Error loading businesses: ${error.message}`)
+    try {
+      setBusinesses(await loadDirectory<Business>())
+      setFailed(false)
+    } catch {
+      setFailed(true)
+    } finally {
       setLoading(false)
-      return
     }
-
-    const rows = (data ?? []) as unknown as Business[]
-    setBusinesses(rows)
-    computeStats(rows)
-    setLoading(false)
   }
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return businesses.filter((b) => {
-      const plan = normalizePlan(b.plan)
+  const groups = useMemo(() => groupContacts(businesses, filters, query, b => normalizePlan(b.plan)),
+    [businesses, filters, query])
+  const filtered = groups[filters.phone as keyof typeof groups]
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / 50) - 1))
+  const selected = new Set(filtered.filter(b => selection.has(b.id)).map(b => b.id))
+  const targets = eligibleContacts(filtered.filter(b => !selected.size || selected.has(b.id)))
 
-      const matchQuery =
-        !q ||
-        b.name.toLowerCase().includes(q) ||
-        (b.city ?? '').toLowerCase().includes(q) ||
-        (b.profiles?.email ?? '').toLowerCase().includes(q) ||
-        (b.profiles?.name ?? '').toLowerCase().includes(q)
-
-      const matchTab =
-        filterTab === 'all'
-          ? true
-          : filterTab === 'unverified'
-            ? !b.verified
-            : filterTab === 'verified'
-              ? b.verified
-              : filterTab === 'growth'
-                ? plan === 'growth'
-                : filterTab === 'pro_store'
-                  ? plan === 'pro_store'
-                  : true
-
-      return matchQuery && matchTab
-    })
-  }, [businesses, query, filterTab])
-
-  const FILTER_TABS: { id: FilterTab; label: string; count: number }[] = [
-    { id: 'all', label: 'All', count: businesses.length },
-    { id: 'unverified', label: 'Unverified', count: businesses.filter((b) => !b.verified).length },
-    { id: 'verified', label: 'Verified', count: businesses.filter((b) => b.verified).length },
-    { id: 'growth', label: 'Growth', count: stats.growthCount },
-    { id: 'pro_store', label: 'Pro Store', count: stats.proStoreCount },
-  ]
+  async function exportContacts(csv: boolean) {
+    setBusy(true)
+    try {
+      const fresh = await loadDirectory<Business>()
+      setBusinesses(fresh)
+      const requested = new Map(targets.map(b => [b.id, b]))
+      const rows = eligibleContacts(fresh.filter(b => {
+        const old = requested.get(b.id)
+        return old && old.phone === b.phone && old.owner_id === b.owner_id
+      }))
+      if (!rows.length) return showToast('No eligible contacts remain')
+      if (csv) {
+        const link = document.createElement('a')
+        link.href = URL.createObjectURL(new Blob([contactsCSV(rows, window.location.origin)], { type: 'text/csv;charset=utf-8' }))
+        link.download = 'sms-contacts.csv'
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+      } else {
+        await navigator.clipboard.writeText(rows.map(b => b.phone).join('\n'))
+      }
+      showToast((csv ? 'Exported ' : 'Copied ') + rows.length + ' eligible numbers')
+    } catch {
+      showToast('Export failed. Check access and clipboard permissions.')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   function toggleSelect(id: string) {
-    setSelected((prev) => {
-      const next = new Set(prev)
+    setSelected(() => {
+      const next = new Set(selected)
       if (next.has(id)) next.delete(id)
       else next.add(id)
       return next
@@ -387,51 +356,64 @@ export default function AdminPage() {
 
     try {
       if (bulkAction === 'verify') {
-        const { error } = await supabase.from('businesses').update({ verified: true }).in('id', ids)
-        if (error) throw error
-        setBusinesses((rows) => rows.map((b) => (ids.includes(b.id) ? { ...b, verified: true } : b)))
+        for (let i = 0; i < ids.length; i += 100) {
+          const { error } = await supabase.from('businesses').update({ verified: true }).in('id', ids.slice(i, i + 100))
+          if (error) throw error
+        }
+        setBusinesses((rows) => rows.map((b) => (selected.has(b.id) ? { ...b, verified: true } : b)))
         await log({ action: 'verify_business', entityType: 'business', entityName: `Bulk: ${ids.length}`, details: { count: ids.length } })
         showToast(`${ids.length} businesses verified`)
       }
 
       if (bulkAction === 'unverify') {
-        const { error } = await supabase.from('businesses').update({ verified: false }).in('id', ids)
-        if (error) throw error
-        setBusinesses((rows) => rows.map((b) => (ids.includes(b.id) ? { ...b, verified: false } : b)))
+        for (let i = 0; i < ids.length; i += 100) {
+          const { error } = await supabase.from('businesses').update({ verified: false }).in('id', ids.slice(i, i + 100))
+          if (error) throw error
+        }
+        setBusinesses((rows) => rows.map((b) => (selected.has(b.id) ? { ...b, verified: false } : b)))
         showToast(`${ids.length} businesses unverified`)
       }
 
       if (bulkAction === 'growth') {
-        const { error } = await supabase.from('businesses').update({ plan: 'growth', premium: true, featured: true }).in('id', ids)
-        if (error) throw error
-        setBusinesses((rows) => rows.map((b) => ids.includes(b.id) ? { ...b, plan: 'growth', premium: true, featured: true } : b))
+        for (let i = 0; i < ids.length; i += 100) {
+          const { error } = await supabase.from('businesses').update({ plan: 'growth', premium: true, featured: true }).in('id', ids.slice(i, i + 100))
+          if (error) throw error
+        }
+        setBusinesses((rows) => rows.map((b) => selected.has(b.id) ? { ...b, plan: 'growth', premium: true, featured: true } : b))
         await log({ action: 'set_plan', entityType: 'plan', entityName: `Bulk: ${ids.length}`, details: { to: 'growth', count: ids.length } })
         showToast(`${ids.length} businesses set to Growth`)
       }
 
       if (bulkAction === 'starter') {
-        const { error } = await supabase.from('businesses').update({ plan: 'starter', premium: false, featured: false }).in('id', ids)
-        if (error) throw error
-        setBusinesses((rows) => rows.map((b) => ids.includes(b.id) ? { ...b, plan: 'starter', premium: false, featured: false } : b))
+        for (let i = 0; i < ids.length; i += 100) {
+          const { error } = await supabase.from('businesses').update({ plan: 'starter', premium: false, featured: false }).in('id', ids.slice(i, i + 100))
+          if (error) throw error
+        }
+        setBusinesses((rows) => rows.map((b) => selected.has(b.id) ? { ...b, plan: 'starter', premium: false, featured: false } : b))
         showToast(`${ids.length} businesses moved to Starter`)
       }
 
       if (bulkAction === 'pro_store') {
-        const { error } = await supabase.from('businesses').update({ plan: 'pro_store', premium: true, featured: true }).in('id', ids)
-        if (error) throw error
-        setBusinesses((rows) => rows.map((b) => ids.includes(b.id) ? { ...b, plan: 'pro_store', premium: true, featured: true } : b))
+        for (let i = 0; i < ids.length; i += 100) {
+          const { error } = await supabase.from('businesses').update({ plan: 'pro_store', premium: true, featured: true }).in('id', ids.slice(i, i + 100))
+          if (error) throw error
+        }
+        setBusinesses((rows) => rows.map((b) => selected.has(b.id) ? { ...b, plan: 'pro_store', premium: true, featured: true } : b))
         await log({ action: 'set_plan', entityType: 'plan', entityName: `Bulk: ${ids.length}`, details: { to: 'pro_store', count: ids.length } })
         showToast(`${ids.length} businesses set to Pro Store`)
       }
 
       if (bulkAction === 'delete') {
-        const { error } = await supabase.from('businesses').delete().in('id', ids)
-        if (error) throw error
-        setBusinesses((rows) => rows.filter((b) => !ids.includes(b.id)))
+        for (let i = 0; i < ids.length; i += 100) {
+          const { error } = await supabase.from('businesses').delete().in('id', ids.slice(i, i + 100))
+          if (error) throw error
+        }
+        setBusinesses((rows) => rows.filter((b) => !selected.has(b.id)))
         await log({ action: 'delete_business', entityType: 'business', entityName: `Bulk: ${ids.length}`, details: { count: ids.length } })
         showToast(`${ids.length} businesses deleted`)
       }
     } catch (err) {
+      await loadAll()
       const message = err instanceof Error ? err.message : 'Bulk action failed'
       showToast(`Error: ${message}`)
     }
@@ -523,14 +505,15 @@ export default function AdminPage() {
 
   const section = NAV_TABS.find(tab => tab.id === activeTab)?.label
 
-  function updateFilters(search: string, tab: FilterTab) {
+  function updateFilters(search: string, next = filters) {
     setQuery(search)
-    setFilterTab(tab)
+    setFilters(next)
+    setPage(0)
     setSelected(new Set())
     setBulkAction('')
   }
 
-  if (authLoading || loading) {
+  if (authLoading || !isAdmin || (allowed && loading)) {
     return (
       <div className="min-h-screen bg-[#FBF7EF] px-4 py-8">
         <div className="max-w-7xl mx-auto flex items-center gap-3 text-gray-500">
@@ -611,6 +594,7 @@ export default function AdminPage() {
             ))}
           </div>
 
+          {activeTab === 'businesses' && !allowed && <p>Select an authorised section from the admin menu.</p>}
           {activeTab === 'users' && <UserManagement />}
           {activeTab === 'reviews' && <ReviewModeration />}
           {activeTab === 'analytics' && <PlatformAnalytics />}
@@ -625,9 +609,9 @@ export default function AdminPage() {
           {activeTab === 'beta' && <BetaList />}
           {activeTab === 'agents' && <AdminAgent />}
 
-          {activeTab === 'businesses' && (
+          {activeTab === 'businesses' && allowed && (
             <div className="bg-white rounded-2xl border border-gray-100 overflow-clip">
-              <div className="lg:sticky lg:top-[145px] z-20 bg-white">
+              <div className="sticky top-[129px] lg:top-[145px] max-h-[45dvh] overflow-y-auto z-20 bg-white">
                 {selected.size > 0 && (
                   <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-amber-200" style={{ background: '#FFFBEB' }}>
                     <span className="text-sm font-semibold text-amber-800">
@@ -678,44 +662,53 @@ export default function AdminPage() {
                     <Search size={14} className="text-gray-400 flex-shrink-0" />
 
                     <input
-                      aria-label="Search businesses by name, city, owner or email"
+                      aria-label="Search businesses by name, phone, city, owner or email"
                       value={query}
-                      onChange={(e) => updateFilters(e.target.value, filterTab)}
-                      placeholder="Search by name, city, or owner email..."
+                      onChange={(e) => updateFilters(e.target.value)}
+                      placeholder="Name, phone, city or owner…"
                       className="min-w-0 flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400"
                     />
 
                     {query && (
-                      <button type="button" aria-label="Clear search" onClick={() => updateFilters('', filterTab)}>
+                      <button type="button" aria-label="Clear search" onClick={() => updateFilters('')}>
                         <X size={13} className="text-gray-400" />
                       </button>
                     )}
                   </div>
 
-                  <div className="flex gap-1 min-w-0 bg-gray-100 rounded-xl p-1 overflow-x-auto">
-                    {FILTER_TABS.map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        aria-pressed={filterTab === tab.id}
-                        onClick={() => updateFilters(query, tab.id)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
-                        style={filterTab === tab.id ? { background: '#1D9E75', color: 'white' } : { color: '#6B7280' }}
-                      >
-                        {tab.label}
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${filterTab === tab.id ? 'bg-white/20 text-white' : 'bg-white text-gray-500'}`}>
-                          {tab.count}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+                  <input aria-label="Location" placeholder="City, state or country" value={filters.location}
+                    onChange={e => updateFilters(query, { ...filters, location: e.target.value })}
+                    className="min-w-0 rounded-xl border border-gray-200 px-3 py-2 text-sm" />
                 </div>
-
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 p-3 text-xs">
+                  {Object.entries({
+                    phone: Object.keys(groups),
+                    sms: ['All SMS statuses', 'Eligible', 'No consent', 'Opted out'],
+                    verification: ['All verification', 'Verified', 'Unverified'],
+                    plan: ['All plans', 'Starter', 'Growth', 'Pro Store'],
+                  }).map(([key, options]) => (
+                    <select key={key} aria-label={key} className="min-w-0 rounded-lg border border-gray-200 p-2 bg-white"
+                      value={filters[key as keyof typeof filters]}
+                      onChange={e => updateFilters(query, { ...filters, [key]: e.target.value })}>
+                      {options.map(option => <option key={option} value={option}>
+                        {option}{key === 'phone' ? ' (' + groups[option as keyof typeof groups].length + ')' : ''}
+                      </option>)}
+                    </select>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-3 px-4 pb-3 text-xs font-semibold text-green-800">
+                  <button disabled={busy || !targets.length} className="disabled:opacity-50" onClick={() => exportContacts(false)}>Copy Phone Numbers</button>
+                  <button disabled={busy || !targets.length} className="disabled:opacity-50" onClick={() => exportContacts(true)}>Export CSV</button>
+                  <span role="status">{busy ? 'Checking consent…' : targets.length + ' SMS eligible · ' + (selected.size ? 'selection' : 'all matches')}</span>
+                  <button className="ml-auto" onClick={() => updateFilters('', defaults)}>Reset filters</button>
+                </div>
+                {failed && <button className="p-4 text-red-700" onClick={loadAll}>Loading failed. Retry</button>}
+                {businesses.some(b => b.sms === 'Unavailable') && <p className="px-4 pb-2 text-xs text-amber-800">SMS preferences unavailable. Affected numbers excluded.</p>}
                 {filtered.length > 0 && (
                   <div className="flex items-center gap-3 px-4 py-2.5 bg-gray-50 border-b border-gray-100">
                     <input
                       type="checkbox"
-                      checked={selected.size === filtered.length && filtered.length > 0}
+                      aria-label="Select all matches" checked={selected.size === filtered.length && filtered.length > 0}
                       onChange={toggleSelectAll}
                       className="rounded accent-green-600 cursor-pointer"
                     />
@@ -733,23 +726,23 @@ export default function AdminPage() {
                 <div className="text-center py-16 text-gray-400">
                   <Building2 size={32} className="mx-auto mb-3 opacity-30" />
                   <p className="text-sm">No businesses found</p>
-                  {(query || filterTab !== 'all') && (
-                    <button type="button" className="mt-3 text-sm font-semibold text-green-800" onClick={() => updateFilters('', 'all')}>
+                  {(query || filters !== defaults) && (
+                    <button type="button" className="mt-3 text-sm font-semibold text-green-800" onClick={() => updateFilters('', defaults)}>
                       Reset search and filters
                     </button>
                   )}
                 </div>
               ) : (
                 <div className="divide-y divide-gray-50">
-                  {filtered.map((business) => {
+                  {filtered.slice(currentPage * 50, currentPage * 50 + 50).map((business) => {
                     const plan = normalizePlan(business.plan)
                     const config = PLAN_CONFIG[plan]
 
                     return (
-                      <div key={business.id} className="flex items-center gap-4 p-4 hover:bg-gray-50 transition-colors" style={{ background: selected.has(business.id) ? '#f0faf6' : undefined }}>
+                      <div key={business.id} className="flex flex-wrap items-center gap-3 p-4 hover:bg-gray-50 transition-colors" style={{ background: selected.has(business.id) ? '#f0faf6' : undefined }}>
                         <input
                           type="checkbox"
-                          checked={selected.has(business.id)}
+                          aria-label={`Select ${business.name}`} checked={selected.has(business.id)}
                           onChange={() => toggleSelect(business.id)}
                           onClick={(e) => e.stopPropagation()}
                           className="rounded accent-green-600 cursor-pointer flex-shrink-0"
@@ -784,6 +777,10 @@ export default function AdminPage() {
                             {business.profiles?.email ? ` (${business.profiles.email})` : ''}
                           </p>
 
+                          <p className="text-xs text-green-800 mt-1">
+                            {business.phone || 'No valid phone'} · {business.owner_id ? 'Claimed' : 'Unclaimed'}
+                            {business.phone && ' · SMS: ' + business.sms}
+                          </p>
                           <div className="flex items-center gap-2 mt-0.5">
                             <span className="text-xs text-gray-400">
                               ⭐ {business.rating > 0 ? business.rating.toFixed(1) : '—'}
@@ -801,7 +798,7 @@ export default function AdminPage() {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5 flex-shrink-0">
+                        <div className="flex items-center gap-1.5 w-full sm:w-auto justify-end">
                           <Link href={`/businesses/${business.id}`} target="_blank" title="View listing" className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:border-green-300 hover:text-green-600 transition-colors">
                             <Eye size={14} />
                           </Link>
@@ -859,7 +856,12 @@ export default function AdminPage() {
 
               <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
                 <p className="text-xs text-gray-400">
-                  Showing {filtered.length} of {businesses.length} businesses
+                  {filtered.length} matches of {businesses.length} businesses
+                  {filtered.length > 50 && <>
+                    <button className="mx-3 text-green-800 disabled:opacity-40" disabled={!currentPage} onClick={() => setPage(currentPage - 1)}>Previous</button>
+                    {currentPage + 1} / {Math.ceil(filtered.length / 50)}
+                    <button className="mx-3 text-green-800 disabled:opacity-40" disabled={(currentPage + 1) * 50 >= filtered.length} onClick={() => setPage(currentPage + 1)}>Next</button>
+                  </>}
                 </p>
               </div>
             </div>
