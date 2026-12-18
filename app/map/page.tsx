@@ -4,7 +4,7 @@ import { AFRICAN_FLAGS } from '@/lib/africanFlags'
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import type { ElementType } from 'react'
 import {
-  APIProvider, Map, AdvancedMarker, useMap, useMapsLibrary
+  APIProvider, Map as GoogleMap, AdvancedMarker, useMap, useMapsLibrary
 } from '@vis.gl/react-google-maps'
 import {
   Search, X, MapPin, Loader2, Navigation, Clock, Globe2,
@@ -121,6 +121,23 @@ function LocationSearch({ onPlace }: { onPlace: (lat: number, lng: number) => vo
 }
 
 // ── Map bounds fitter ─────────────────────────────────────────────────────
+// Group pins in fixed Web Mercator cells so clusters stay stable while panning.
+function groupPins(rows: BusinessRow[], zoom: number) {
+  if (zoom >= 16) return rows.map(row => [row])
+  const cells = new Map<string, BusinessRow[]>()
+  const scale = 256 * 2 ** Math.floor(zoom) / 64
+  for (const row of rows) {
+    const x = Math.floor((row.lng / 360 + 0.5) * scale)
+    const sin = Math.max(-0.9999, Math.min(0.9999, Math.sin(row.lat * Math.PI / 180)))
+    const y = Math.floor((0.5 - Math.atanh(sin) / (2 * Math.PI)) * scale)
+    const key = x + ',' + y
+    const group = cells.get(key)
+    if (group) group.push(row)
+    else cells.set(key, [row])
+  }
+  return [...cells.values()]
+}
+
 function CameraController({ center, zoom }: { center: { lat: number; lng: number }; zoom: number }) {
   const map = useMap()
 
@@ -135,8 +152,10 @@ function CameraController({ center, zoom }: { center: { lat: number; lng: number
 
 function BoundsFitter({ businesses, trigger }: { businesses: BusinessRow[]; trigger: number }) {
   const map = useMap()
+  const lastFit = useRef<number | null>(null)
   useEffect(() => {
-    if (!map || businesses.length === 0) return
+    if (!map || businesses.length === 0 || lastFit.current === trigger) return
+    lastFit.current = trigger
     if (businesses.length === 1) {
       map.panTo({ lat: businesses[0].lat, lng: businesses[0].lng })
       map.setZoom(14)
@@ -161,9 +180,28 @@ export default function MapPage() {
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null)
   const [locating,     setLocating]     = useState(false)
   const [showList,     setShowList]     = useState(false)
+  const [locationZoom, setLocationZoom] = useState<number | null>(null)
+  const [area, setArea] = useState<google.maps.LatLngBounds | null>(null)
+  const [moved, setMoved] = useState(false)
+  const [zoomLevel, setZoomLevel] = useState(DEFAULT_ZOOM)
+  const mapRef = useRef<google.maps.Map | null>(null)
+  const locateLabel = locationZoom === 11 ? 'Zoom to my neighborhood' : 'Zoom to my city'
+
+  function resetView() {
+    setLocationZoom(null)
+    setArea(null)
+    setMoved(false)
+  }
   const [fitTrigger,   setFitTrigger]   = useState(0)
   const [mapCenter,    setMapCenter]    = useState(DEFAULT_CENTER)
   const [mapZoom,      setMapZoom]      = useState(DEFAULT_ZOOM)
+  const [isDarkMode,   setIsDarkMode]   = useState(false)
+
+  const brightGreen = isDarkMode ? '#34F5A6' : '#1D9E75'
+  const deepGreen = isDarkMode ? '#9FE1CB' : '#085041'
+  const darkGreen = isDarkMode ? '#10B981' : '#085041'
+  const selectedPinBg = isDarkMode ? '#34F5A6' : '#085041'
+  const selectedPinBorder = isDarkMode ? '#0F6E56' : '#053528'
 
   useEffect(() => {
     async function load() {
@@ -179,8 +217,20 @@ export default function MapPage() {
     load()
   }, [supabase])
 
+  useEffect(() => {
+    const updateMode = () => {
+      setIsDarkMode(document.documentElement.classList.contains('dark'))
+    }
+
+    updateMode()
+    const observer = new MutationObserver(updateMode)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
+
   // ── Filtered businesses ────────────────────────────────────────────────
-  const filtered = businesses.filter(b => {
+  const candidates = area ? businesses.filter(b => area.contains(b)) : businesses
+  const filtered = candidates.filter(b => {
     const q = search.toLowerCase()
     const matchSearch = !search
       || b.name.toLowerCase().includes(q)
@@ -203,23 +253,10 @@ export default function MapPage() {
 
   // ── Category click — zoom to user location nearby results ─────────────
   function handleCategoryClick(catId: string) {
-    setCategory(catId)
+    resetView()
+    setCategory(catId === category ? 'all' : catId)
     setSelectedId(null)
-
-    // If same category — deselect (toggle off)
-    if (catId === category) {
-      setCategory('all')
-      return
-    }
-
-    // If we have user location — zoom to show nearby filtered results
-    if (userLocation) {
-      setTimeout(() => setFitTrigger(t => t + 1), 50)
-    } else {
-      // No user location — prompt them to share location for best results
-      // Still fit bounds to all filtered results
-      setTimeout(() => setFitTrigger(t => t + 1), 50)
-    }
+    setFitTrigger(t => t + 1)
   }
 
   // ── Locate me ─────────────────────────────────────────────────────────
@@ -231,10 +268,14 @@ export default function MapPage() {
         const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude }
         setUserLocation(loc)
         setMapCenter(loc)
-        setMapZoom(13)
+        const zoom = locationZoom === 11 ? 15 : 11
+        setLocationZoom(zoom)
+        setArea(null)
+        setMoved(false)
+        setSelectedId(null)
+        setShowList(false)
+        setMapZoom(zoom)
         setLocating(false)
-        // After locating, fit nearby businesses
-        setTimeout(() => setFitTrigger(t => t + 1), 300)
       },
       () => setLocating(false),
       { enableHighAccuracy: true }
@@ -242,12 +283,16 @@ export default function MapPage() {
   }
 
   function handlePinClick(b: BusinessRow) {
+    setLocationZoom(null)
     setSelectedId(b.id === selectedId ? null : b.id)
     setMapCenter({ lat: b.lat - 0.003, lng: b.lng })
-    setMapZoom(15)
+    setMapZoom(16)
   }
 
   const handlePlace = useCallback((lat: number, lng: number) => {
+    setLocationZoom(null)
+    setArea(null)
+    setMoved(false)
     setUserLocation({ lat, lng })
     setMapCenter({ lat, lng })
     setMapZoom(13)
@@ -264,7 +309,20 @@ export default function MapPage() {
       <div className="relative w-full overflow-hidden bg-gray-100" style={{ height:'calc(100dvh - 4rem)' }}>
 
         {/* ── FULL SCREEN MAP ── */}
-        <Map
+        <GoogleMap
+          onIdle={({ map }) => {
+            const zoom = map.getZoom() ?? DEFAULT_ZOOM
+            if (mapRef.current && zoom !== zoomLevel && zoom !== locationZoom) {
+              setLocationZoom(null)
+              setMoved(true)
+            }
+            mapRef.current = map
+            setZoomLevel(zoom)
+          }}
+          onDragend={() => {
+            setLocationZoom(null)
+            setMoved(true)
+          }}
           defaultCenter={DEFAULT_CENTER}
           defaultZoom={DEFAULT_ZOOM}
           gestureHandling="greedy"
@@ -275,7 +333,7 @@ export default function MapPage() {
           onClick={() => setSelectedId(null)}>
 
           <CameraController center={mapCenter} zoom={mapZoom} />
-          <BoundsFitter businesses={sorted} trigger={fitTrigger} />
+          {!locationZoom && !area && <BoundsFitter businesses={sorted} trigger={fitTrigger} />}
 
           {/* User location pulse dot */}
           {userLocation && (
@@ -290,7 +348,29 @@ export default function MapPage() {
           )}
 
           {/* Business pins */}
-          {sorted.map(b => {
+          {groupPins(sorted, zoomLevel).map(group => {
+            const b = group[0]
+            if (group.length > 1) {
+              const position = {
+                lat: group.reduce((sum, row) => sum + row.lat, 0) / group.length,
+                lng: group.reduce((sum, row) => sum + row.lng, 0) / group.length,
+              }
+              return (
+                <AdvancedMarker key={'cluster-' + b.id} position={position} zIndex={5}
+                  title={group.length + ' businesses. Zoom in'}
+                  onClick={() => {
+                    setLocationZoom(null)
+                    setSelectedId(null)
+                    setMapCenter(position)
+                    setMapZoom(Math.min(16, Math.floor(zoomLevel) + 2))
+                    setMoved(true)
+                  }}>
+                  <div className="flex h-11 min-w-11 items-center justify-center rounded-full border-[3px] border-white bg-[#085041] px-2 text-sm font-bold text-white shadow-lg">
+                    {group.length}
+                  </div>
+                </AdvancedMarker>
+              )
+            }
             const isSelected = selectedId === b.id
             const meta = getCategoryMeta(b.category)
             const Icon = meta.icon
@@ -320,23 +400,23 @@ export default function MapPage() {
                     height: isSelected ? 44 : 38,
                     borderRadius: '16px 16px 16px 4px',
                     transform: 'rotate(-45deg)',
-                    background: isSelected ? '#085041' : meta.bg,
-                    border: `2.5px solid ${isSelected ? '#053528' : meta.border}`,
+                    background: isSelected ? selectedPinBg : meta.bg,
+                    border: `2.5px solid ${isSelected ? selectedPinBorder : meta.border}`,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}>
-                    <span style={{ transform:'rotate(45deg)', lineHeight:1, color: isSelected ? '#ffffff' : meta.color }}>
+                    <span style={{ transform:'rotate(45deg)', lineHeight:1, color: isSelected ? (isDarkMode ? '#053528' : '#ffffff') : meta.color }}>
                       <Icon size={isSelected ? 21 : 18} strokeWidth={2.5} />
                     </span>
                   </div>
                   <div style={{
                     width:6, height:6, marginTop:2, borderRadius:'50%',
-                    background: isSelected ? '#085041' : meta.color,
+                    background: isSelected ? selectedPinBg : meta.color,
                   }} />
                 </div>
               </AdvancedMarker>
             )
           })}
-        </Map>
+        </GoogleMap>
 
         {/* ── FLOATING SEARCH BAR ── */}
         <div className="absolute left-0 right-0 top-3 z-30 px-3 sm:left-1/2 sm:right-auto sm:top-4 sm:w-full sm:max-w-2xl sm:-translate-x-1/2 sm:px-4">
@@ -345,12 +425,12 @@ export default function MapPage() {
               <Search size={15} className="text-gray-400 flex-shrink-0" />
               <input
                 value={search}
-                onChange={e => { setSearch(e.target.value); setTimeout(() => setFitTrigger(t => t+1), 100) }}
+                onChange={e => { resetView(); setSearch(e.target.value); setTimeout(() => setFitTrigger(t => t+1), 100) }}
                 placeholder="Search African businesses…"
                 className="flex-1 text-sm bg-transparent outline-none text-gray-800 placeholder-gray-400 font-medium min-w-0"
               />
               {search && (
-                <button onClick={() => { setSearch(''); setTimeout(() => setFitTrigger(t => t+1), 100) }}>
+                <button onClick={() => { resetView(); setSearch(''); setTimeout(() => setFitTrigger(t => t+1), 100) }}>
                   <X size={14} className="text-gray-400" />
                 </button>
               )}
@@ -368,7 +448,7 @@ export default function MapPage() {
               const isActive  = category === catId
               const catCount  = catId === 'all'
                 ? filtered.length
-                : businesses.filter(b => b.category === catId &&
+                : candidates.filter(b => b.category === catId &&
                     (!search || b.name.toLowerCase().includes(search.toLowerCase()) ||
                      (b.city ?? '').toLowerCase().includes(search.toLowerCase()))
                   ).length
@@ -378,7 +458,7 @@ export default function MapPage() {
                   onClick={() => handleCategoryClick(catId)}
                   className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all shadow-sm"
                   style={isActive
-                    ? { background:meta.color, color:'white', boxShadow:`0 2px 10px ${meta.color}40` }
+                    ? { background: catId === 'all' ? darkGreen : meta.color, color:'white', boxShadow:`0 2px 10px ${(catId === 'all' ? brightGreen : meta.color)}55` }
                     : { background:'rgba(255,255,255,0.95)', color:'#374151', backdropFilter:'blur(12px)', border:`1px solid ${meta.border}` }
                   }>
                   <Icon size={14} style={{ color: isActive ? 'white' : meta.color }} />
@@ -395,7 +475,7 @@ export default function MapPage() {
                   {/* X to clear — only show on active non-all category */}
                   {isActive && catId !== 'all' && (
                     <span
-                      onClick={e => { e.stopPropagation(); setCategory('all'); setFitTrigger(t => t+1) }}
+                      onClick={e => { e.stopPropagation(); resetView(); setCategory('all'); setFitTrigger(t => t+1) }}
                       className="ml-0.5 opacity-70 hover:opacity-100 cursor-pointer"
                       style={{ fontSize:12 }}>
                       ✕
@@ -407,13 +487,27 @@ export default function MapPage() {
           </div>
         </div>
 
+        {moved && (
+          <button className="absolute top-40 sm:top-32 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-semibold text-[#085041] shadow-lg whitespace-nowrap"
+            onClick={() => {
+              const bounds = mapRef.current?.getBounds()
+              if (!bounds) return
+              setArea(bounds)
+              setMoved(false)
+              setSelectedId(null)
+              setShowList(false)
+            }}>
+            <Search size={15} /> Search this area
+          </button>
+        )}
+
         {/* ── LOCATE ME ── */}
-        <button onClick={locateMe} disabled={locating}
+        <button aria-label={locateLabel} title={locateLabel} onClick={locateMe} disabled={locating}
           className="absolute z-30 w-12 h-12 bg-white/96 backdrop-blur-xl rounded-2xl shadow-lg border border-white/60 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
-          style={{ bottom: selected ? '14rem' : '9rem', right:'1rem' }}>
+          style={{ bottom: selected ? '14rem' : '9rem', right:'1rem', background: locationZoom ? '#007AFF' : 'white' }}>
           {locating
             ? <Loader2 size={18} className="animate-spin text-gray-500" />
-            : <Navigation size={18} style={{ color:'#007AFF' }} />
+            : <Navigation size={18} style={{ color: locationZoom ? 'white' : '#526070' }} />
           }
         </button>
 
@@ -430,12 +524,12 @@ export default function MapPage() {
                 })()
               )}
               <span>
-                {sorted.length} {sorted.length === 1 ? 'business' : 'businesses'}
+                {area && 'In area · '}{sorted.length} {sorted.length === 1 ? 'business' : 'businesses'}
                 {nearbyCount !== null && category !== 'all' && ` · ${nearbyCount} nearby`}
               </span>
-              {(category !== 'all' || search) && (
+              {(category !== 'all' || search || area) && (
                 <button
-                  onClick={() => { setCategory('all'); setSearch(''); setFitTrigger(t => t+1) }}
+                  onClick={() => { resetView(); setCategory('all'); setSearch(''); setFitTrigger(t => t+1) }}
                   className="ml-1 text-gray-400 hover:text-gray-600">
                   <X size={12} />
                 </button>
@@ -466,9 +560,9 @@ export default function MapPage() {
                     <div className="text-center py-10">
                       <p className="text-3xl mb-2">🔍</p>
                       <p className="text-sm text-gray-500">No businesses found</p>
-                      <button onClick={() => { setCategory('all'); setSearch('') }}
+                      <button onClick={() => { resetView(); setCategory('all'); setSearch('') }}
                         className="mt-3 text-sm font-semibold px-4 py-2 rounded-xl"
-                        style={{ background:'#1D9E75', color:'white' }}>
+                        style={{ background:brightGreen, color:isDarkMode ? '#053528' : 'white' }}>
                         Clear filters
                       </button>
                     </div>
@@ -483,7 +577,7 @@ export default function MapPage() {
                             onClick={() => { handlePinClick(b); setShowList(false) }}
                             className="flex gap-3 p-3 rounded-2xl text-left transition-all border"
                             style={selectedId === b.id
-                              ? { background:'#f0faf6', borderColor:'#1D9E75' }
+                              ? { background:isDarkMode ? '#0F2D24' : '#f0faf6', borderColor:brightGreen }
                               : { background:'white', borderColor:'#F3F4F6' }
                             }>
                             <div className="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 bg-gray-100">
@@ -590,7 +684,7 @@ export default function MapPage() {
                   <div className="flex items-center gap-1.5 mb-3">
                     <Clock size={11} className="text-gray-400" />
                     <span className="text-xs font-semibold"
-                      style={{ color: hoursStatus.status === 'open' || hoursStatus.status === 'closing_soon' ? '#1D9E75' : '#EF4444' }}>
+                      style={{ color: hoursStatus.status === 'open' || hoursStatus.status === 'closing_soon' ? brightGreen : '#EF4444' }}>
                       {hoursStatus.label}
                     </span>
                   </div>
@@ -599,13 +693,13 @@ export default function MapPage() {
                 <div className="flex gap-2">
                   <Link href={`/businesses/${selected.id}`}
                     className="flex-1 text-center text-sm font-semibold text-white py-2.5 rounded-2xl hover:opacity-90"
-                    style={{ background:'#1D9E75' }}>
+                    style={{ background:brightGreen, color:isDarkMode ? '#053528' : 'white' }}>
                     View
                   </Link>
                   {selected.phone && (
                     <a href={`tel:${selected.phone}`}
                       className="flex-1 text-center text-sm font-semibold py-2.5 rounded-2xl border-2"
-                      style={{ borderColor:'#1D9E75', color:'#1D9E75' }}>
+                      style={{ borderColor:brightGreen, color:deepGreen }}>
                       Call
                     </a>
                   )}
