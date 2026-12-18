@@ -19,19 +19,6 @@ const GOOGLE_MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!
 const DEFAULT_CENTER  = { lat: 39.5, lng: -98.35 }
 const DEFAULT_ZOOM    = 4
 
-// ── Apple Maps style ──────────────────────────────────────────────────────
-const MAP_STYLE = [
-  { featureType:'all',              elementType:'labels.text.fill',   stylers:[{ color:'#6b6b6b' }] },
-  { featureType:'all',              elementType:'labels.text.stroke', stylers:[{ color:'#ffffff' }, { weight:2 }] },
-  { featureType:'road',             elementType:'geometry',           stylers:[{ color:'#ffffff' }] },
-  { featureType:'road.highway',     elementType:'geometry',           stylers:[{ color:'#f5f5f5' }] },
-  { featureType:'water',            elementType:'geometry',           stylers:[{ color:'#c9e8f5' }] },
-  { featureType:'landscape',        elementType:'geometry',           stylers:[{ color:'#f0f0f0' }] },
-  { featureType:'landscape.natural',elementType:'geometry',           stylers:[{ color:'#e8f0e8' }] },
-  { featureType:'poi.park',         elementType:'geometry',           stylers:[{ color:'#d4e8d4' }] },
-  { featureType:'poi',              elementType:'labels',             stylers:[{ visibility:'off' }] },
-  { featureType:'transit',          elementType:'labels',             stylers:[{ visibility:'off' }] },
-]
 
 const CATEGORY_META: Record<string, {
   label: string
@@ -96,20 +83,24 @@ function LocationSearch({ onPlace }: { onPlace: (lat: number, lng: number) => vo
     const ac = new placesLib.Autocomplete(inputRef.current, {
       types: ['(cities)'], componentRestrictions: { country:'us' },
     })
-    ac.addListener('place_changed', () => {
+    const listener = ac.addListener('place_changed', () => {
       const p = ac.getPlace()
       if (p.geometry?.location) {
         onPlace(p.geometry.location.lat(), p.geometry.location.lng())
         setValue(p.name ?? '')
       }
     })
+    return () => listener.remove()
   }, [placesLib, onPlace])
 
   return (
     <div className="flex min-w-0 items-center gap-1 border-t border-gray-100 pt-2 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-      <MapPin size={13} className="text-gray-400 flex-shrink-0" />
+      <button type="button" aria-label="Search by city" onClick={() => inputRef.current?.focus()}
+        className="flex h-6 w-7 shrink-0 items-center justify-center text-gray-500">
+        <MapPin size={16} />
+      </button>
       <input ref={inputRef} value={value} onChange={e => setValue(e.target.value)}
-        placeholder="Location…"
+        aria-label="City" placeholder="Location…"
         className="w-full min-w-0 text-sm bg-transparent outline-none text-gray-700 placeholder-gray-400 sm:w-28" />
       {value && (
         <button onClick={() => setValue('')}>
@@ -188,10 +179,12 @@ export default function MapPage() {
   const locateLabel = locationZoom === 11 ? 'Zoom to my neighborhood' : 'Zoom to my city'
 
   function resetView() {
+    setAutoFit(true)
     setLocationZoom(null)
     setArea(null)
     setMoved(false)
   }
+  const [autoFit, setAutoFit] = useState(true)
   const [fitTrigger,   setFitTrigger]   = useState(0)
   const [mapCenter,    setMapCenter]    = useState(DEFAULT_CENTER)
   const [mapZoom,      setMapZoom]      = useState(DEFAULT_ZOOM)
@@ -260,15 +253,30 @@ export default function MapPage() {
   }
 
   // ── Locate me ─────────────────────────────────────────────────────────
+  const [locationError, setLocationError] = useState('')
   function locateMe() {
-    if (!navigator.geolocation) return
+    setLocationError('')
+    if (locationZoom && userLocation) {
+      const zoom = locationZoom === 11 ? 15 : 11
+      setMapCenter({ ...userLocation })
+      setLocationZoom(zoom)
+      setMapZoom(zoom)
+      setMoved(false)
+      setShowList(false)
+      return
+    }
+    if (!navigator.geolocation) {
+      setLocationError('Location unavailable. Search by city instead.')
+      return
+    }
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
       pos => {
         const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude }
+        setAutoFit(false)
         setUserLocation(loc)
         setMapCenter(loc)
-        const zoom = locationZoom === 11 ? 15 : 11
+        const zoom = 11
         setLocationZoom(zoom)
         setArea(null)
         setMoved(false)
@@ -277,13 +285,19 @@ export default function MapPage() {
         setMapZoom(zoom)
         setLocating(false)
       },
-      () => setLocating(false),
-      { enableHighAccuracy: true }
+      error => {
+        setLocating(false)
+        setLocationError(error.code === 1
+          ? 'Allow location access or search by city.'
+          : 'Location unavailable. Try again or search by city.')
+      },
+      { timeout: 10000, maximumAge: 60000 }
     )
   }
 
   function handlePinClick(b: BusinessRow) {
     setLocationZoom(null)
+    setAutoFit(false)
     setSelectedId(b.id === selectedId ? null : b.id)
     setMapCenter({ lat: b.lat - 0.003, lng: b.lng })
     setMapZoom(16)
@@ -293,10 +307,13 @@ export default function MapPage() {
     setLocationZoom(null)
     setArea(null)
     setMoved(false)
+    setAutoFit(false)
     setUserLocation({ lat, lng })
     setMapCenter({ lat, lng })
     setMapZoom(13)
-    setTimeout(() => setFitTrigger(t => t + 1), 300)
+    setSelectedId(null)
+    setShowList(false)
+    setLocationError('')
   }, [])
 
   // Nearby count (within 10 miles of user)
@@ -320,6 +337,7 @@ export default function MapPage() {
             setZoomLevel(zoom)
           }}
           onDragend={() => {
+            setAutoFit(false)
             setLocationZoom(null)
             setMoved(true)
           }}
@@ -328,12 +346,11 @@ export default function MapPage() {
           gestureHandling="greedy"
           disableDefaultUI
           mapId="markeetee-map"
-          styles={MAP_STYLE}
           className="w-full h-full"
           onClick={() => setSelectedId(null)}>
 
           <CameraController center={mapCenter} zoom={mapZoom} />
-          {!locationZoom && !area && <BoundsFitter businesses={sorted} trigger={fitTrigger} />}
+          {autoFit && !area && <BoundsFitter businesses={sorted} trigger={fitTrigger} />}
 
           {/* User location pulse dot */}
           {userLocation && (
@@ -361,6 +378,7 @@ export default function MapPage() {
                   onClick={() => {
                     setLocationZoom(null)
                     setSelectedId(null)
+                    setAutoFit(false)
                     setMapCenter(position)
                     setMapZoom(Math.min(16, Math.floor(zoomLevel) + 2))
                     setMoved(true)
@@ -425,12 +443,12 @@ export default function MapPage() {
               <Search size={15} className="text-gray-400 flex-shrink-0" />
               <input
                 value={search}
-                onChange={e => { resetView(); setSearch(e.target.value); setTimeout(() => setFitTrigger(t => t+1), 100) }}
+                onChange={e => { resetView(); setSearch(e.target.value); setFitTrigger(t => t+1) }}
                 placeholder="Search African businesses…"
                 className="flex-1 text-sm bg-transparent outline-none text-gray-800 placeholder-gray-400 font-medium min-w-0"
               />
               {search && (
-                <button onClick={() => { resetView(); setSearch(''); setTimeout(() => setFitTrigger(t => t+1), 100) }}>
+                <button onClick={() => { resetView(); setSearch(''); setFitTrigger(t => t+1) }}>
                   <X size={14} className="text-gray-400" />
                 </button>
               )}
@@ -492,6 +510,7 @@ export default function MapPage() {
             onClick={() => {
               const bounds = mapRef.current?.getBounds()
               if (!bounds) return
+              setAutoFit(false)
               setArea(bounds)
               setMoved(false)
               setSelectedId(null)
@@ -501,9 +520,15 @@ export default function MapPage() {
           </button>
         )}
 
+        {locationError && (
+          <button onClick={() => setLocationError('')} className="absolute top-40 sm:top-32 right-3 z-50 rounded-xl bg-white p-3 text-sm text-gray-800 shadow-lg">
+            <span role="status">{locationError}</span> ×
+          </button>
+        )}
+
         {/* ── LOCATE ME ── */}
         <button aria-label={locateLabel} title={locateLabel} onClick={locateMe} disabled={locating}
-          className="absolute z-30 w-12 h-12 bg-white/96 backdrop-blur-xl rounded-2xl shadow-lg border border-white/60 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+          className="absolute z-50 w-12 h-12 bg-white/96 backdrop-blur-xl rounded-2xl shadow-lg border border-white/60 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
           style={{ bottom: selected ? '14rem' : '9rem', right:'1rem', background: locationZoom ? '#007AFF' : 'white' }}>
           {locating
             ? <Loader2 size={18} className="animate-spin text-gray-500" />
