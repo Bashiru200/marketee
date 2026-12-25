@@ -1,5 +1,6 @@
 'use client'
 
+import ImportRuns from '@/components/admin/ImportRuns'
 import { useEffect, useMemo, useState } from 'react'
 import { defaults, groupContacts, contactsCSV, eligibleContacts, loadDirectory } from '@/lib/businessContacts'
 import { useRouter } from 'next/navigation'
@@ -35,6 +36,7 @@ type ActiveTab =
   | 'businesses'
   | 'users'
   | 'reviews'
+  | 'imports'
   | 'analytics'
   | 'revenue'
   | 'audit'
@@ -115,6 +117,7 @@ const NAV_TABS: {
   permission: AdminPermission | '__super_admin__'
 }[] = [
   { id: 'businesses', label: 'Businesses', icon: Building2, permission: 'manage_businesses' },
+  { id: 'imports', label: 'Imports', icon: ClipboardList, permission: 'manage_businesses' },
   { id: 'users', label: 'Users', icon: Users, permission: 'manage_users' },
   { id: 'reviews', label: 'Reviews', icon: MessageSquare, permission: 'moderate_reviews' },
   { id: 'analytics', label: 'Analytics', icon: TrendingUp, permission: 'view_analytics' },
@@ -598,6 +601,7 @@ export default function AdminPage() {
           {activeTab === 'users' && <UserManagement />}
           {activeTab === 'reviews' && <ReviewModeration />}
           {activeTab === 'analytics' && <PlatformAnalytics />}
+          {activeTab === 'imports' && <ImportRuns />}
           {activeTab === 'revenue' && <RevenueDashboard />}
           {activeTab === 'audit' && <AuditLog />}
           {activeTab === 'admins' && isSuperAdmin && <AdminManagement />}

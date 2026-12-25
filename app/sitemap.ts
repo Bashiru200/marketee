@@ -1,3 +1,4 @@
+import { cuisines, cuisineSlug } from '@/lib/cuisines'
 // app/sitemap.ts
 import type { MetadataRoute } from 'next'
 import { createClient } from '@/lib/supabase/server'
@@ -45,12 +46,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const supabase = await createClient()
 
-    const { data: businesses } = await supabase
+    const fetchPage = (offset: number) => supabase
       .from('businesses')
-      .select('id, created_at, city, category')
+      .select('id, created_at, city, category, name, description, subcategory, tags')
       .eq('status', 'active')
 
-    const businessRows = businesses ?? []
+      .order('id')
+      .range(offset, offset + 499)
+
+    const businessRows = []
+    for (let offset = 0; ; offset += 500) {
+      const { data, error } = await fetchPage(offset)
+      if (error || !data) break
+      businessRows.push(...data)
+      if (data.length < 500) break
+    }
 
     const businessPages: MetadataRoute.Sitemap = businessRows.map((business) => ({
       url: `${APP_URL}/businesses/${business.id}`,
@@ -76,6 +86,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     businessRows.forEach((business) => {
       if (!business.city || !business.category) return
 
+      if (business.category === 'restaurant') {
+        const text = [business.name, business.description, business.subcategory].join(' ').toLowerCase()
+        for (const name of cuisines) {
+          if (text.includes(name.toLowerCase()) || business.tags?.includes(name) || business.tags?.includes(name.toLowerCase())) {
+            cityCategoryCombos.add(`${cityNameToSlug(business.city)}/${cuisineSlug(name)}`)
+          }
+        }
+      }
       const categorySlug = CATEGORY_SLUG_BY_DB_CATEGORY[business.category]
       if (!categorySlug) return
 

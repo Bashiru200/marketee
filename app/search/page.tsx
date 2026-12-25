@@ -1,3 +1,4 @@
+import { businessKeywordFilters } from '@/lib/businessKeywords'
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
@@ -53,9 +54,7 @@ async function SearchContent({ searchParams }: SearchPageProps) {
       verified, premium, featured, plan, created_at, logo_url, images
     `, { count: 'exact' })
 
-  if (params.q?.trim()) {
-    query = query.ilike('name', `%${params.q.trim()}%`)
-  }
+  for (const filter of businessKeywordFilters(params.q ?? '')) query = query.or(filter)
 
   if (params.city?.trim()) {
     const city = params.city.trim()

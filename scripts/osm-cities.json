@@ -1,3 +1,313 @@
 [
-  { "city": "Houston", "state": "TX", "relation": 2688911 }
+  {
+    "city": "Houston",
+    "state": "TX",
+    "relation": 2688911,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/texas/texas-latest.osm.pbf",
+    "addressCities": [
+      "Austin",
+      "San Antonio",
+      "Plano",
+      "Irving",
+      "Arlington",
+      "Garland",
+      "Richardson",
+      "Frisco",
+      "McKinney",
+      "Denton",
+      "Grand Prairie",
+      "Lewisville",
+      "Sugar Land",
+      "Katy",
+      "Pearland",
+      "Spring",
+      "Round Rock",
+      "Pflugerville",
+      "Mesquite",
+      "Carrollton",
+      "Stafford",
+      "Missouri City"
+    ]
+  },
+  {
+    "city": "Atlanta",
+    "state": "GA",
+    "relation": 119557,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/georgia/georgia-latest.osm.pbf",
+    "addressCities": [
+      "Savannah",
+      "Augusta",
+      "Decatur",
+      "Marietta",
+      "Smyrna",
+      "Clarkston",
+      "Duluth",
+      "Norcross",
+      "Tucker",
+      "Stone Mountain",
+      "Lawrenceville",
+      "Alpharetta",
+      "Roswell",
+      "Sandy Springs",
+      "College Park",
+      "East Point"
+    ]
+  },
+  {
+    "city": "New York",
+    "state": "NY",
+    "relation": 175905,
+    "extractUrl": "https://download.bbbike.org/osm/bbbike/NewYork/NewYork.osm.pbf"
+  },
+  {
+    "city": "Dallas",
+    "state": "TX",
+    "relation": 6571629,
+    "extractUrl": "https://download.bbbike.org/osm/bbbike/Dallas/Dallas.osm.pbf"
+  },
+  {
+    "city": "Minneapolis",
+    "state": "MN",
+    "relation": 136712,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/minnesota/minnesota-latest.osm.pbf",
+    "addressCities": [
+      "Brooklyn Park",
+      "Brooklyn Center",
+      "Bloomington",
+      "Richfield",
+      "Burnsville",
+      "Eagan",
+      "Maple Grove",
+      "Rochester",
+      "St. Cloud",
+      "Edina",
+      "Plymouth"
+    ]
+  },
+  {
+    "city": "Philadelphia",
+    "state": "PA",
+    "relation": 188022,
+    "extractUrl": "https://download.bbbike.org/osm/bbbike/Philadelphia/Philadelphia.osm.pbf"
+  },
+  {
+    "city": "Washington",
+    "state": "DC",
+    "relation": 5396194,
+    "extractUrl": "https://download.bbbike.org/osm/bbbike/WashingtonDC/WashingtonDC.osm.pbf"
+  },
+  {
+    "city": "Saint Paul",
+    "state": "MN",
+    "relation": 136612,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/minnesota/minnesota-latest.osm.pbf"
+  },
+  {
+    "city": "Fort Worth",
+    "state": "TX",
+    "relation": 115274,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/texas/texas-latest.osm.pbf"
+  },
+  {
+    "city": "Boston",
+    "state": "MA",
+    "relation": 2315704,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/massachusetts/massachusetts-latest.osm.pbf",
+    "addressCities": [
+      "Cambridge",
+      "Somerville",
+      "Worcester",
+      "Lowell",
+      "Lynn",
+      "Brockton",
+      "Quincy",
+      "Springfield",
+      "Malden",
+      "Everett",
+      "Medford"
+    ]
+  },
+  {
+    "city": "Los Angeles",
+    "state": "CA",
+    "relation": 207359,
+    "extractUrl": "https://download.bbbike.org/osm/bbbike/LosAngeles/LosAngeles.osm.pbf"
+  },
+  {
+    "city": "Seattle",
+    "state": "WA",
+    "relation": 237385,
+    "extractUrl": "https://download.bbbike.org/osm/bbbike/Seattle/Seattle.osm.pbf"
+  },
+  {
+    "city": "Columbus",
+    "state": "OH",
+    "relation": 182706,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/ohio/ohio-latest.osm.pbf",
+    "addressCities": [
+      "Cleveland",
+      "Cincinnati",
+      "Akron",
+      "Toledo",
+      "Dayton",
+      "Dublin",
+      "Westerville",
+      "Reynoldsburg",
+      "Gahanna",
+      "Hilliard"
+    ]
+  },
+  {
+    "city": "Chicago",
+    "state": "IL",
+    "relation": 122604,
+    "extractUrl": "https://download.bbbike.org/osm/bbbike/Chicago/Chicago.osm.pbf"
+  },
+  {
+    "city": "Baltimore",
+    "state": "MD",
+    "relation": 133345,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/maryland/maryland-latest.osm.pbf",
+    "addressCities": [
+      "Silver Spring",
+      "Rockville",
+      "Gaithersburg",
+      "Hyattsville",
+      "Laurel",
+      "College Park",
+      "Bowie",
+      "Columbia",
+      "Germantown",
+      "Takoma Park",
+      "Wheaton",
+      "Lanham",
+      "Greenbelt",
+      "Frederick"
+    ]
+  },
+  {
+    "city": "San Francisco",
+    "state": "CA",
+    "relation": 111968,
+    "extractUrl": "https://download.bbbike.org/osm/bbbike/SanFrancisco/SanFrancisco.osm.pbf"
+  },
+  {
+    "city": "Oakland",
+    "state": "CA",
+    "relation": 2833530,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/california/california-latest.osm.pbf",
+    "addressCities": [
+      "Sacramento",
+      "Fresno",
+      "Berkeley",
+      "Richmond",
+      "Hayward",
+      "Fremont",
+      "San Leandro",
+      "Antioch",
+      "Stockton",
+      "Long Beach",
+      "Inglewood",
+      "Anaheim",
+      "Riverside",
+      "San Bernardino",
+      "Pasadena",
+      "Santa Clara",
+      "Sunnyvale",
+      "Chula Vista",
+      "El Cajon",
+      "Vallejo"
+    ]
+  },
+  {
+    "city": "San Jose",
+    "state": "CA",
+    "relation": 112143,
+    "extractUrl": "https://download.bbbike.org/osm/bbbike/SanJose/SanJose.osm.pbf"
+  },
+  {
+    "city": "Denver",
+    "state": "CO",
+    "relation": 1411339,
+    "extractUrl": "https://download.bbbike.org/osm/bbbike/Denver/Denver.osm.pbf"
+  },
+  {
+    "city": "Miami",
+    "state": "FL",
+    "relation": 1216769,
+    "extractUrl": "https://download.bbbike.org/osm/bbbike/Miami/Miami.osm.pbf"
+  },
+  {
+    "city": "Fort Lauderdale",
+    "state": "FL",
+    "relation": 117955,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/florida/florida-latest.osm.pbf",
+    "addressCities": [
+      "Orlando",
+      "Jacksonville",
+      "Tampa",
+      "St. Petersburg",
+      "Miramar",
+      "Hollywood",
+      "Pembroke Pines",
+      "Lauderhill",
+      "Sunrise",
+      "West Palm Beach",
+      "Boca Raton",
+      "Tallahassee",
+      "Gainesville"
+    ]
+  },
+  {
+    "city": "Phoenix",
+    "state": "AZ",
+    "relation": 111257,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/arizona/arizona-latest.osm.pbf",
+    "addressCities": [
+      "Tempe",
+      "Mesa",
+      "Chandler",
+      "Scottsdale",
+      "Glendale",
+      "Tucson",
+      "Gilbert",
+      "Peoria"
+    ]
+  },
+  {
+    "city": "Charlotte",
+    "state": "NC",
+    "relation": 177415,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/north-carolina/north-carolina-latest.osm.pbf",
+    "addressCities": [
+      "Greensboro",
+      "Cary",
+      "Winston-Salem",
+      "High Point",
+      "Fayetteville",
+      "Concord",
+      "Matthews",
+      "Chapel Hill",
+      "Morrisville",
+      "Gastonia"
+    ]
+  },
+  {
+    "city": "Raleigh",
+    "state": "NC",
+    "relation": 179052,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/north-carolina/north-carolina-latest.osm.pbf"
+  },
+  {
+    "city": "Durham",
+    "state": "NC",
+    "relation": 179868,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/north-carolina/north-carolina-latest.osm.pbf"
+  },
+  {
+    "city": "San Diego",
+    "state": "CA",
+    "relation": 253832,
+    "extractUrl": "https://download.geofabrik.de/north-america/us/california/california-latest.osm.pbf"
+  }
 ]

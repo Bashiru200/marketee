@@ -1,3 +1,4 @@
+import { cuisines, cuisineSlug, cuisineFilter } from '@/lib/cuisines'
 // app/[city]/[category]/page.tsx
 // SEO landing page for city + category combos
 // Example URLs:
@@ -89,6 +90,15 @@ const CATEGORY_MAP: Record<string, {
   },
 }
 
+for (const name of cuisines) {
+  CATEGORY_MAP[cuisineSlug(name)] = {
+    ...CATEGORY_MAP.restaurants,
+    displayName: `${name} Restaurants`,
+    description: `Find restaurants serving ${name} cuisine`,
+    longSeoCopy: (place, count) => `Explore ${count} ${name} ${count === 1 ? 'restaurant' : 'restaurants'} in ${place}. Check available hours, contact details and directions before visiting.`,
+  }
+}
+
 function slugToCityName(slug: string): string {
   return slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
                         .replace('Winston Salem', 'Winston-Salem')
@@ -104,9 +114,9 @@ function locationLabel(cityName: string, state: string): string {
   return state === 'United States' ? `${cityName}, ${state}` : `${cityName}, ${state}`
 }
 
-async function getCityState(cityName: string, dbCategory: string) {
+async function getCityState(cityName: string, dbCategory: string, cuisine?: string) {
   const supabase = await createClient()
-  const { data } = await supabase
+  let query = supabase
     .from('businesses')
     .select('state')
     .ilike('city', cityName)
@@ -114,6 +124,8 @@ async function getCityState(cityName: string, dbCategory: string) {
     .eq('status', 'active')
     .limit(20)
 
+  if (cuisine) query = query.or(cuisineFilter(cuisine))
+  const { data } = await query
   return stateLabel((data ?? []).map((row) => row.state))
 }
 
@@ -122,11 +134,12 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { city, category } = await params
   const cityName = slugToCityName(city)
-  const catInfo  = CATEGORY_MAP[category]
+  const catInfo = Object.hasOwn(CATEGORY_MAP, category) ? CATEGORY_MAP[category] : undefined
+  const cuisine = cuisines.find(name => cuisineSlug(name) === category)
 
   if (!catInfo) return { title: 'Not found' }
 
-  const cityState = await getCityState(cityName, catInfo.dbCategory)
+  const cityState = await getCityState(cityName, catInfo.dbCategory, cuisine)
   const place = locationLabel(cityName, cityState)
 
   return {
@@ -149,13 +162,14 @@ export default async function CityCategoryPage(
 ) {
   const { city, category } = await params
   const cityName = slugToCityName(city)
-  const catInfo  = CATEGORY_MAP[category]
+  const catInfo = Object.hasOwn(CATEGORY_MAP, category) ? CATEGORY_MAP[category] : undefined
+  const cuisine = cuisines.find(name => cuisineSlug(name) === category)
 
   if (!catInfo) notFound()
 
   const supabase = await createClient()
 
-  const { data: businesses } = await supabase
+  let query = supabase
     .from('businesses')
     .select('id, name, category, description, street, city, state, zip, phone, email, website, cover_image, rating, review_count, verified, premium, featured, plan, country, hours_open, lat, lng, created_at')
     .ilike('city', cityName)
@@ -165,6 +179,8 @@ export default async function CityCategoryPage(
     .order('rating',          { ascending: false, nullsFirst: false })
     .limit(50)
 
+  if (cuisine) query = query.or(cuisineFilter(cuisine))
+  const { data: businesses } = await query
   if (!businesses || businesses.length === 0) notFound()
 
   const rankedBusinesses = rankBusinesses(businesses, {
@@ -220,7 +236,7 @@ export default async function CityCategoryPage(
     <main className="min-h-screen" style={{ background:'#F8FAF9' }}>
 
       <script type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
 
       {/* Breadcrumbs */}
       <nav className="max-w-5xl mx-auto px-4 pt-6 text-xs flex items-center gap-1 text-gray-500">

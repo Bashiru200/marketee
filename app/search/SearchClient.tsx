@@ -1,4 +1,6 @@
 'use client'
+import { cuisines } from '@/lib/cuisines'
+import { businessKeywordFilters } from '@/lib/businessKeywords'
 import { AFRICAN_FLAGS } from '@/lib/africanFlags'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import type { ElementType } from 'react'
@@ -390,7 +392,7 @@ export default function SearchClient({
       `, { count: 'exact' })
 
     // Filters
-    if (query.trim())   q = q.ilike('name',     `%${query.trim()}%`)
+    for (const filter of businessKeywordFilters(query)) q = q.or(filter)
     if (city.trim())    q = q.or(`city.ilike.%${city.trim()}%,state.ilike.%${city.trim()}%,zip.eq.${city.trim()}`)
     if (cat)            q = q.eq('category',     cat)
     if (country)        q = q.eq('country',      country)
@@ -569,11 +571,17 @@ export default function SearchClient({
         <div className="flex items-center gap-2 flex-1 bg-[#FFFDF8] dark:bg-[#101b17] border border-[#D9CBB4] dark:border-[#20362d] rounded-xl px-4 py-3 shadow-sm dark:shadow-black/15">
           <Search size={16} className="text-gray-400 dark:text-gray-500 flex-shrink-0" />
           <input
+            list="business-keywords"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder='Search businesses or products'
+            placeholder='Search by name, keyword, or product'
             className="flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400"
           />
+          <datalist id="business-keywords">
+            {[...cuisines.map(name => name + ' restaurant'), 'Jollof', 'Injera', 'Fufu', 'Hair braiding', 'Grocery', 'Catering'].map(term =>
+              <option key={term} value={term} />
+            )}
+          </datalist>
           {query && <button onClick={() => setQuery('')}><X size={14} className="text-gray-400 dark:text-gray-500" /></button>}
         </div>
         <div className="flex items-center gap-2 bg-[#FFFDF8] dark:bg-[#101b17] border border-[#D9CBB4] dark:border-[#20362d] rounded-xl px-4 py-3 shadow-sm dark:shadow-black/15 sm:w-52">

@@ -175,11 +175,11 @@ Before production:
 
 ### Import unclaimed businesses by city
 
-The OpenStreetMap importer scans configured US city boundaries for food-service listings with explicit African cuisine tags and food shops with matching market names. It requires a public phone number or email for the claim flow. Imported records appear as active, unclaimed listings. The importer does not infer ownership or background, and coverage depends on OpenStreetMap tags.
+The OpenStreetMap importer scans configured US city boundaries for food-service listings with African cuisine tags or matching restaurant names and food shops with matching market names. It requires a public phone number or email for the claim flow. Imported records appear as active, unclaimed listings. The importer does not infer ownership or background, and coverage depends on OpenStreetMap tags.
 
 Copy `scripts/osm-cities.example.json` to a city configuration file for the cities you want to scan. Each entry needs the city name as shown on OpenStreetMap, its two-letter state code, and the numeric relation ID of the municipal boundary. Use Node 24 or later with the repository dependencies installed.
 
-Preview the configured cities:
+Set `OVERPASS_URL` to an instance that permits your workload, or use downloaded OpenStreetMap extracts as shown below. Preview the configured cities:
 
 ```sh
 node scripts/import-osm-businesses.mts --cities scripts/osm-cities.example.json
@@ -191,12 +191,37 @@ After applying `20261212000400_osm_business_import.sql` and deploying the listin
 node --env-file=.env.local scripts/import-osm-businesses.mts --cities scripts/osm-cities.example.json --publish
 ```
 
-For continuous imports, schedule the publish command on a server with the repository checkout and access to those secrets. For example, this crontab entry runs weekly at 04:00 on Monday in the scheduler's timezone:
+For a recurring import, use the job wrapper below. It downloads current extracts from each city's `extractUrl`, keeps the last complete downloads in `.cache/osm-import/extracts`, and prevents overlapping runs. Install the Python extract dependencies in the scheduler's Python environment or in `.cache/osm-import/python`. Add boundary GeoJSON files to the extracts directory where needed.
+
+For example, this crontab entry runs at 04:00 on Monday, Wednesday, and Saturday in the scheduler's timezone:
 
 ```cron
-0 4 * * 1 cd /path/to/marketee && /path/to/node --env-file=/path/to/importer.env scripts/import-osm-businesses.mts --cities /path/to/cities.json --publish
+0 4 * * 1,3,6 NODE_BIN=/path/to/node /bin/bash /path/to/marketee/scripts/run-osm-import.sh
 ```
 
-Each run reports candidate and publication counts per city and exits nonzero on errors. Repeat runs skip previously handled OpenStreetMap IDs, including listings that were removed, and check for matching directory listings before inserting. Existing listing details are preserved. The site's existing Algolia insert webhook can index new records where configured.
+Watch the job with `tail -f .cache/osm-import/weekly.log` from the repository root.
 
-OpenStreetMap data is available under the [Open Database License](https://www.openstreetmap.org/copyright). Imported listings link to the original record and attribution. Use `OVERPASS_URL` to point scheduled jobs at an Overpass instance suited to your workload.
+Scheduled extracts cover 26 municipal boundaries plus 135 additional locations. For each statewide file, the designated entry also checks businesses outside its boundary against its `addressCities` list using both `addr:city` and the two-letter `addr:state`. Missing address tags can limit coverage. Overpass only covers the primary boundaries.
+
+Logs group candidate counts by city and report publication, combined duplicate skips and RPC errors per configured entry. Geometry, contact and location counters cover the input extract, so shared extracts can count the same exclusions more than once. Invalid business areas are skipped. Missing or invalid city boundaries still fail the job.
+
+To review a licensed partner or directory export, normalize it to a JSON array like the following example.
+
+```json
+[{"source":"Partner directory #42","city":"Clarkston","state":"GA","lat":33.8,"lon":-84.2,"tags":{"name":"Example Jollof","amenity":"restaurant","phone":"4045550100"}}]
+```
+
+Run `node scripts/import-osm-businesses.mts --cities scripts/osm-cities.json --review-leads /tmp/leads.json`. Review the filtered records in `/tmp/leads.json.review.json` for licensing, accuracy and existing directory matches. This local command rejects `--publish` and does not contact the database.
+
+Repeat runs skip previously handled OpenStreetMap IDs, including listings that were removed, and check for matching directory listings before inserting. Existing listing details are preserved. The site's existing Algolia insert webhook can index new records where configured.
+
+#### Run from downloaded extracts
+
+Install `osmium` and `shapely` in a Python environment with `python3` available. Download PBF files from [BBBike](https://download.bbbike.org/) or [Geofabrik](https://download.geofabrik.de/). In an extracts directory, name each file `<relation-id>.osm.pbf` or create a symbolic link with that name. Multiple cities can point to the same regional extract. If an extract clips the municipal boundary, place a complete GeoJSON polygon or multipolygon alongside it as `<relation-id>.geojson`. It must be a Feature with `name`, `osm_type: "relation"`, and a numeric `osm_id` in its properties.
+
+```sh
+node scripts/import-osm-businesses.mts --cities scripts/osm-cities.json --extracts /path/to/osm-extracts
+node --env-file=.env.local scripts/import-osm-businesses.mts --cities scripts/osm-cities.json --extracts /path/to/osm-extracts --publish
+```
+
+Refresh the extracts before subsequent imports when you need newer map data. OpenStreetMap data is available under the [Open Database License](https://www.openstreetmap.org/copyright). Imported listings link to the original record and attribution.
