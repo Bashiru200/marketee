@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import Loading from '@/app/account/onboarding/loading'
 import { useEffect, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -15,6 +16,8 @@ const INTERESTS = [
 ]
 
 function OnboardingContent() {
+  const ui = useTranslator()
+
   const router   = useRouter()
   const params   = useSearchParams()
   const supabase = createClient()
@@ -82,21 +85,21 @@ function OnboardingContent() {
 
   return (
     <div className="setup">
-      <aside><b className="text-2xl">Markeetee</b><h2 className="text-5xl leading-tight font-bold my-12">Make it yours in a minute.</h2><p>Choose your preferences to personalise your experience.</p></aside><div className="w-full max-w-[640px] mx-auto p-5 py-12">
+      <aside><b className="text-2xl">Markeetee</b><h2 className="text-5xl leading-tight font-bold my-12">{ui("Make it yours in a minute.")}</h2><p>{ui("Choose your preferences to personalise your experience.")}</p></aside><div className="w-full max-w-[640px] mx-auto p-5 py-12">
 
         <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: '#E1F5EE' }}>
           <User size={24} style={{ color: '#0F6E56' }} />
         </div>
         <h1 className="text-xl font-semibold text-gray-900 text-center mb-1">
-          {isWelcome ? 'Welcome to Markeetee!' : 'Update your preferences'}
+          {isWelcome ? ui('Welcome to Markeetee!') : ui('Update your preferences')}
         </h1>
         <p className="text-sm text-gray-500 text-center mb-6">
-          Just a couple quick things to personalise your experience
+          {ui("Just a couple quick things to personalise your experience")}
         </p>
 
         {/* Background toggle */}
         <div className="mb-4">
-          <label className={labelCls}>Background</label>
+          <label className={labelCls}>{ui("Background")}</label>
           <div className="grid grid-cols-2 gap-2">
             {[
               { value:'african',     label:'African / diaspora', icon:'🌍' },
@@ -110,7 +113,7 @@ function OnboardingContent() {
                   : { borderColor:'#E5E7EB', color:'#6B7280' }
                 }>
                 <span className="text-xl">{o.icon}</span>
-                <span className="text-xs leading-tight">{o.label}</span>
+                <span className="text-xs leading-tight">{ui(o.label)}</span>
               </button>
             ))}
           </div>
@@ -118,7 +121,7 @@ function OnboardingContent() {
 
         {/* Interests */}
         <div className="mb-4">
-          <label className={labelCls}>What are you looking for?</label>
+          <label className={labelCls}>{ui("What are you looking for?")}</label>
           <div className="flex flex-wrap gap-3">
             {INTERESTS.map(({ icon, label }) => {
               const active = interests.includes(label)
@@ -131,7 +134,7 @@ function OnboardingContent() {
                     color:       active ? 'white' : undefined,
                   }}>
                   <span>{active?'✓':icon}</span>
-                  <span className="text-xs">{label}</span>
+                  <span className="text-xs">{ui(label)}</span>
                 </button>
               )
             })}
@@ -140,11 +143,11 @@ function OnboardingContent() {
 
         {/* City — pre-filled from saved profile, not blank */}
         <div className="mb-6">
-          <label className={labelCls}>Your city</label>
+          <label className={labelCls}>{ui("Your city")}</label>
           <div className="relative">
             <MapPin size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             <input type="text" value={city} onChange={e => setCity(e.target.value)}
-              placeholder="e.g. Houston" className={`${inputCls} pl-9`} />
+              placeholder={ui("e.g. Houston")} className={`${inputCls} pl-9`} />
           </div>
         </div>
 
@@ -154,7 +157,7 @@ function OnboardingContent() {
           className="w-full py-2.5 text-white rounded-xl text-sm font-semibold disabled:opacity-60 transition-colors"
           style={{ background: '#1D9E75' }}
         >
-          {saving ? 'Saving…' : 'Start exploring'}
+          {saving ? ui('Saving…') : ui('Start exploring')}
         </button>
 
         {isWelcome && (
@@ -162,7 +165,7 @@ function OnboardingContent() {
             onClick={() => router.push('/search')}
             className="w-full py-2 text-xs text-gray-400 hover:text-gray-600 mt-2 transition-colors"
           >
-            Skip for now
+            {ui("Skip for now")}
           </button>
         )}
       </div>

@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useRef } from 'react'
 import { Star, Loader2, LogIn, ImageIcon, X, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -14,6 +15,8 @@ interface Props {
 }
 
 export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Props) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { user, isLoggedIn } = useAuth()
   const fileRef = useRef<HTMLInputElement>(null)
@@ -103,14 +106,14 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
     return (
       <div className="border border-gray-100 rounded-2xl p-6 text-center bg-gray-50">
         <LogIn size={24} className="mx-auto mb-3 text-gray-400" />
-        <p className="font-medium text-gray-700 mb-1">Sign in to leave a review</p>
-        <p className="text-sm text-gray-400 mb-4">Share your experience with the community</p>
+        <p className="font-medium text-gray-700 mb-1">{ui("Sign in to leave a review")}</p>
+        <p className="text-sm text-gray-400 mb-4">{ui("Share your experience with the community")}</p>
         <Link
           href="/auth/login"
           className="inline-block text-sm font-semibold text-white px-5 py-2 rounded-xl"
           style={{ background: '#1D9E75' }}
         >
-          Sign in
+          {ui("Sign in")}
         </Link>
       </div>
     )
@@ -119,8 +122,8 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
     return (
       <div className="border border-gray-100 rounded-2xl p-6 text-center bg-green-50">
         <p className="text-3xl mb-2">🎉</p>
-        <p className="font-semibold text-green-800 mb-1">Thank you for your review!</p>
-        <p className="text-sm text-gray-500">Your review helps the community find great African businesses.</p>
+        <p className="font-semibold text-green-800 mb-1">{ui("Thank you for your review!")}</p>
+        <p className="text-sm text-gray-500">{ui("Your review helps the community find great African businesses.")}</p>
       </div>
     )
 
@@ -128,19 +131,19 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
     return (
       <div className="border border-gray-100 rounded-2xl p-6 text-center bg-gray-50">
         <CheckCircle2 size={28} className="mx-auto mb-3" style={{ color: '#1D9E75' }} />
-        <p className="font-medium text-gray-700 mb-1">You&apos;ve already reviewed this business</p>
-        <p className="text-sm text-gray-400">Thank you for helping the community!</p>
+        <p className="font-medium text-gray-700 mb-1">{ui("You've already reviewed this business")}</p>
+        <p className="text-sm text-gray-400">{ui("Thank you for helping the community!")}</p>
       </div>
     )
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <h3 className="font-bold text-gray-900">How was your experience?</h3>
+      <h3 className="font-bold text-gray-900">{ui("How was your experience?")}</h3>
 
       {/* Star picker */}
       <div>
         <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
-          Your rating *
+          {ui("Your rating *")}
         </label>
         <div className="flex gap-1">
           {[1, 2, 3, 4, 5].map((i) => (
@@ -168,7 +171,7 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
         )}
       </div>
 
-      <p>What stood out?</p>
+      <p>{ui("What stood out?")}</p>
       <div className="chips">
         {['Quality', 'Friendly staff', 'Value', 'Cleanliness', 'Speed'].map((t) => (
           <button
@@ -177,20 +180,20 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
             aria-pressed={tags.includes(t)}
             onClick={() => tag(tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t])}
           >
-            {t}
+            {ui(t)}
           </button>
         ))}
       </div>
 
       <div>
         <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
-          Headline <span className="font-normal normal-case text-gray-400">(optional)</span>
+          {ui("Headline")} <span className="font-normal normal-case text-gray-400">{ui("(optional)")}</span>
         </label>
         <input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Summarise your experience"
+          placeholder={ui("Summarise your experience")}
           maxLength={100}
           className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all"
         />
@@ -199,12 +202,12 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
       {/* Body */}
       <div>
         <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
-          Your review *
+          {ui("Your review *")}
         </label>
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="Write your review here…"
+          placeholder={ui("Write your review here…")}
           rows={4}
           minLength={10}
           maxLength={1000}
@@ -216,8 +219,8 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
       {/* Photo upload */}
       <div>
         <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
-          Add photos or videos{' '}
-          <span className="font-normal normal-case text-gray-400">(up to {REVIEW_MEDIA_COUNT}, 20 MB each)</span>
+          {ui("Add photos or videos")}{' '}
+          <span className="font-normal normal-case text-gray-400">{ui("(up to")} {REVIEW_MEDIA_COUNT}{ui(", 20 MB each)")}</span>
         </label>
         <div className="flex flex-wrap gap-2">
           {/* Previews */}
@@ -249,7 +252,7 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
               className="w-20 h-20 rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center gap-1 hover:border-green-300 hover:bg-green-50 transition-colors flex-shrink-0"
             >
               <ImageIcon size={18} className="text-gray-300" />
-              <span className="text-[10px] text-gray-400">Add media</span>
+              <span className="text-[10px] text-gray-400">{ui("Add media")}</span>
             </button>
           )}
         </div>
@@ -264,12 +267,12 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
         />
         {photos.length > 0 && (
           <p className="text-xs text-gray-400 mt-1.5">
-            {photos.length} selected · Select an attachment to remove it
+            {photos.length} {ui("selected · Select an attachment to remove it")}
           </p>
         )}
       </div>
 
-      {error && <p className="text-sm text-red-500 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
+      {error && <p className="text-sm text-red-500 bg-red-50 px-3 py-2 rounded-lg">{ui(error)}</p>}
 
       <p role="status">{notice}</p>
       <div className="flex flex-wrap gap-4 items-center justify-end">
@@ -289,7 +292,7 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
             }
           }}
         >
-          Restore draft
+          {ui("Restore draft")}
         </button>
         <button
           type="button"
@@ -303,7 +306,7 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
             }
           }}
         >
-          Save draft
+          {ui("Save draft")}
         </button>
         <button
           type="submit"
@@ -313,7 +316,7 @@ export default function ReviewForm({ businessId, hasReviewed, onSubmitted }: Pro
         >
           {loading ? (
             <>
-              <Loader2 size={15} className="animate-spin" /> Submitting…
+              <Loader2 size={15} className="animate-spin" /> {ui("Submitting…")}
             </>
           ) : (
             'Post review'

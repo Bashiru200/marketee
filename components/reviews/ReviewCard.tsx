@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState } from 'react'
 import { ThumbsUp, BadgeCheck, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Star } from 'lucide-react'
@@ -29,6 +30,8 @@ interface Props {
 }
 
 export default function ReviewCard({ review: r, businessName, isOwner, onReply }: Props) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { user } = useAuth()
 
@@ -87,11 +90,11 @@ export default function ReviewCard({ review: r, businessName, isOwner, onReply }
               <div className="flex items-center gap-1.5">
                 <p className="text-sm font-semibold text-gray-900">{name}</p>
                 {r.verified && (
-                  <BadgeCheck size={14} style={{ color: '#1D9E75' }} aria-label="Verified customer" />
+                  <BadgeCheck size={14} style={{ color: '#1D9E75' }} aria-label={ui("Verified customer")} />
                 )}
               </div>
               <p className="text-xs text-gray-400">
-                {new Date(r.created_at).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' })}
+                {new Date(r.created_at).toLocaleDateString(ui.formatLocale, { year:'numeric', month:'short', day:'numeric' })}
               </p>
             </div>
           </div>
@@ -123,7 +126,7 @@ export default function ReviewCard({ review: r, businessName, isOwner, onReply }
               <button key={url} type="button"
                 onClick={() => setLightbox(photos.indexOf(url))}
                 className="w-20 h-20 rounded-xl overflow-hidden border border-gray-100 flex-shrink-0 hover:opacity-90 transition-opacity">
-                <img src={url} alt="Review photo" className="w-full h-full object-cover" />
+                <img src={url} alt={ui("Review photo")} className="w-full h-full object-cover" />
               </button>
             ))}
           </div>
@@ -137,7 +140,7 @@ export default function ReviewCard({ review: r, businessName, isOwner, onReply }
             className={`flex items-center gap-1.5 text-xs font-medium transition-colors disabled:opacity-40
               ${votedHelpful ? 'text-green-600' : 'text-gray-400 hover:text-gray-600'}`}>
             <ThumbsUp size={13} className={votedHelpful ? 'fill-current text-green-600' : ''} />
-            Helpful {helpfulCount > 0 && `(${helpfulCount})`}
+            {ui("Helpful")} {helpfulCount > 0 && `(${helpfulCount})`}
           </button>
 
           {/* Owner reply button */}
@@ -146,7 +149,7 @@ export default function ReviewCard({ review: r, businessName, isOwner, onReply }
               onClick={() => setShowReplyForm(v => !v)}
               className="text-xs font-medium transition-colors"
               style={{ color: '#1D9E75' }}>
-              {showReplyForm ? 'Cancel' : 'Reply'}
+              {showReplyForm ? ui('Cancel') : ui('Reply')}
             </button>
           )}
         </div>
@@ -157,7 +160,7 @@ export default function ReviewCard({ review: r, businessName, isOwner, onReply }
             <textarea
               value={replyText}
               onChange={e => setReplyText(e.target.value)}
-              placeholder="Write a reply to this review"
+              placeholder={ui("Write a reply to this review")}
               rows={2}
               className="flex-1 text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:border-transparent resize-none transition-all"
             />
@@ -166,7 +169,7 @@ export default function ReviewCard({ review: r, businessName, isOwner, onReply }
               disabled={replying || !replyText.trim()}
               className="self-end flex items-center gap-1 text-xs font-semibold text-white px-3 py-2 rounded-xl disabled:opacity-50 flex-shrink-0"
               style={{ background: '#1D9E75' }}>
-              {replying ? '…' : 'Post'}
+              {replying ? '…' : ui('Post')}
             </button>
           </div>
         )}
@@ -180,11 +183,11 @@ export default function ReviewCard({ review: r, businessName, isOwner, onReply }
                 {(businessName ?? 'B')[0]}
               </div>
               <span className="text-xs font-semibold text-gray-700">
-                {businessName ?? 'Business owner'} · Owner
+                {businessName ?? ui('Business owner')} {ui("· Owner")}
               </span>
               {r.reply_at && (
                 <span className="text-xs text-gray-400">
-                  · {new Date(r.reply_at).toLocaleDateString('en-US', { month:'short', day:'numeric' })}
+                  · {new Date(r.reply_at).toLocaleDateString(ui.formatLocale, { month:'short', day:'numeric' })}
                 </span>
               )}
             </div>

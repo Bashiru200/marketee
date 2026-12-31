@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import {
   X, ChevronLeft, ChevronRight, Star,
@@ -49,6 +50,8 @@ interface Props {
 
 // ── Fullscreen photo zoom overlay ─────────────────────────────────────────
 function FullscreenPhoto({ src, onClose }: { src: string; onClose: () => void }) {
+  const ui = useTranslator()
+
   const [scale,    setScale]    = useState(1)
   const [origin,   setOrigin]   = useState('center center')
   const lastTap    = useRef(0)
@@ -100,7 +103,7 @@ function FullscreenPhoto({ src, onClose }: { src: string; onClose: () => void })
       </button>
       {scale === 1 && (
         <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/50 text-xs">
-          Double-tap to zoom
+          {ui("Double-tap to zoom")}
         </p>
       )}
     </div>
@@ -122,6 +125,8 @@ function PhotoGallery({
   onClose:     () => void
   onShare:     () => void
 }) {
+  const ui = useTranslator()
+
   const [slide,       setSlide]       = useState(0)
   const [dragging,    setDragging]    = useState(false)
   const [dragX,       setDragX]       = useState(0)
@@ -157,7 +162,7 @@ function PhotoGallery({
         {!available && (
           <div className="absolute inset-x-0 top-0 py-2 text-center text-xs font-bold text-white"
             style={{ background: '#EF4444' }}>
-            Out of stock
+            {ui("Out of stock")}
           </div>
         )}
         <button onClick={onClose}
@@ -261,7 +266,7 @@ function PhotoGallery({
         {!available && (
           <div className="absolute inset-x-0 top-0 py-1.5 text-center text-xs font-bold text-white z-10 pointer-events-none"
             style={{ background: 'rgba(239,68,68,0.92)', backdropFilter: 'blur(2px)' }}>
-            Out of stock — tap WhatsApp to ask about availability
+            {ui("Out of stock — tap WhatsApp to ask about availability")}
           </div>
         )}
 
@@ -353,8 +358,10 @@ function PhotoGallery({
 
 // ── Review skeleton ───────────────────────────────────────────────────────
 function ReviewSkeleton() {
+  const ui = useTranslator()
+
   return (
-    <div role="status" aria-label="Loading reviews" className="space-y-3">
+    <div role="status" aria-label={ui("Loading reviews")} className="space-y-3">
       {[1, 2].map(i => (
         <div key={i} className="p-4 rounded-xl border border-gray-100">
           <div className="flex items-center justify-between mb-3">
@@ -376,6 +383,8 @@ function ReviewSkeleton() {
 
 // ── Main ProductModal ─────────────────────────────────────────────────────
 export default function ProductModal({ product, businessName, businessPhone, businessId, onClose }: Props) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { user, isLoggedIn } = useAuth()
 
@@ -638,7 +647,7 @@ export default function ProductModal({ product, businessName, businessPhone, bus
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
                 <h2 className="text-xl font-bold text-gray-900 leading-tight">{product.name}</h2>
-                <p className="text-sm text-gray-400 mt-0.5">by {businessName}</p>
+                <p className="text-sm text-gray-400 mt-0.5">{ui("by")} {businessName}</p>
               </div>
               <div className="text-right flex-shrink-0">
                 {product.sale_active && product.sale_price ? (
@@ -649,7 +658,7 @@ export default function ProductModal({ product, businessName, businessPhone, bus
                     </p>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
                       style={{ background: '#FEF3C7', color: '#92400E' }}>
-                      {discount}% OFF
+                      {discount}{ui("% OFF")}
                     </span>
                   </>
                 ) : (
@@ -690,13 +699,13 @@ export default function ProductModal({ product, businessName, businessPhone, bus
             <div className="p-4 rounded-2xl" style={{ background: '#f9fafb' }}>
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                  {userRating ? 'Your rating' : 'Rate this product'}
+                  {userRating ? ui('Your rating') : ui('Rate this product')}
                 </p>
                 {/* Rating confirmation */}
                 {ratingSuccess && (
                   <span className="flex items-center gap-1 text-xs font-medium"
                     style={{ color: '#1D9E75' }}>
-                    <CheckCircle2 size={13} /> Saved!
+                    <CheckCircle2 size={13} /> {ui("Saved!")}
                   </span>
                 )}
               </div>
@@ -717,25 +726,25 @@ export default function ProductModal({ product, businessName, businessPhone, bus
             </div>
 
             {waUrl&&<div className="space-y-5">
-              {product.available&&<div><strong>Quantity</strong><div className="flex items-center gap-5 rounded-full border w-fit mt-2">
-                <button className="p-3" aria-label="Decrease quantity" disabled={quantity<=1} onClick={()=>setQuantity(quantity-1)}>−</button>
+              {product.available&&<div><strong>{ui("Quantity")}</strong><div className="flex items-center gap-5 rounded-full border w-fit mt-2">
+                <button className="p-3" aria-label={ui("Decrease quantity")} disabled={quantity<=1} onClick={()=>setQuantity(quantity-1)}>−</button>
                 <output>{quantity}</output>
-                <button className="p-3" aria-label="Increase quantity" disabled={quantity>=99} onClick={()=>setQuantity(quantity+1)}>+</button>
+                <button className="p-3" aria-label={ui("Increase quantity")} disabled={quantity>=99} onClick={()=>setQuantity(quantity+1)}>+</button>
               </div></div>}
               <a href={waUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 font-bold text-white py-4 rounded-full bg-[#099f79]">
-                <MessageCircle size={16}/>{product.available?'Ask about pickup on WhatsApp':'Ask about availability'}
+                <MessageCircle size={16}/>{product.available?ui('Ask about pickup on WhatsApp'):ui('Ask about availability')}
               </a>
             </div>}
 
             {/* Reviews */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-bold text-gray-900">Reviews</h3>
+                <h3 className="font-bold text-gray-900">{ui("Reviews")}</h3>
                 {isLoggedIn && !hasReviewed && !reviewDone && (
                   <button disabled={submitting} onClick={() => { setShowReviewForm(v => !v); setReviewFiles([]) }}
                     className="text-xs font-semibold"
                     style={{ color: '#1D9E75' }}>
-                    {showReviewForm ? 'Cancel' : '+ Write review'}
+                    {showReviewForm ? ui('Cancel') : ui('+ Write review')}
                   </button>
                 )}
               </div>
@@ -758,11 +767,11 @@ export default function ProductModal({ product, businessName, businessPhone, bus
                     ))}
                   </div>
                   <textarea value={reviewBody} onChange={e => setReviewBody(e.target.value)}
-                    placeholder="Write your review here…"
+                    placeholder={ui("Write your review here…")}
                     rows={3} maxLength={500}
                     className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent resize-none" />
                   <label className="block text-xs font-medium text-gray-700">
-                    Add photos or videos (up to {REVIEW_MEDIA_COUNT}, 20 MB each)
+                    {ui("Add photos or videos (up to")} {REVIEW_MEDIA_COUNT}{ui(", 20 MB each)")}
                     <input type="file" multiple disabled={submitting} accept={Object.keys(reviewMediaExtensions).join(',')}
                       className="mt-2 block w-full text-xs"
                       onChange={event => {
@@ -780,7 +789,7 @@ export default function ProductModal({ product, businessName, businessPhone, bus
                       }} />
                   </label>
                   {reviewFiles.length > 0 && <button type="reset" disabled={submitting} onClick={() => setReviewFiles([])}
-                    className="text-xs font-medium text-gray-600">Clear attachments</button>}
+                    className="text-xs font-medium text-gray-600">{ui("Clear attachments")}</button>}
                   {reviewError && (
                     <p className="text-xs text-red-500 bg-red-50 px-3 py-2 rounded-lg">{reviewError}</p>
                   )}
@@ -788,17 +797,17 @@ export default function ProductModal({ product, businessName, businessPhone, bus
                     className="w-full flex items-center justify-center gap-2 py-2.5 text-white rounded-xl text-sm font-semibold disabled:opacity-40"
                     style={{ background: '#1D9E75' }}>
                     {submitting
-                      ? <><Loader2 size={13} className="animate-spin" /> Submitting…</>
-                      : <><Send size={13} /> Submit review</>}
+                      ? <><Loader2 size={13} className="animate-spin" /> {ui("Submitting…")}</>
+                      : <><Send size={13} /> {ui("Submit review")}</>}
                   </button>
                 </form>
               )}
 
               {!isLoggedIn && (
                 <div className="mb-4 p-3 rounded-xl bg-gray-50 text-center">
-                  <p className="text-xs text-gray-500 mb-1">Sign in to leave a review</p>
+                  <p className="text-xs text-gray-500 mb-1">{ui("Sign in to leave a review")}</p>
                   <Link href="/auth/login" className="text-xs font-semibold" style={{ color: '#1D9E75' }}>
-                    Sign in <LogIn size={11} className="inline" />
+                    {ui("Sign in")} <LogIn size={11} className="inline" />
                   </Link>
                 </div>
               )}
@@ -806,7 +815,7 @@ export default function ProductModal({ product, businessName, businessPhone, bus
               {reviewDone && (
                 <div className="mb-4 p-3 rounded-xl text-center" style={{ background: '#f0faf6' }}>
                   <CheckCircle2 size={18} className="mx-auto mb-1" style={{ color: '#1D9E75' }} />
-                  <p className="text-xs font-medium" style={{ color: '#085041' }}>Thanks for your review!</p>
+                  <p className="text-xs font-medium" style={{ color: '#085041' }}>{ui("Thanks for your review!")}</p>
                 </div>
               )}
 
@@ -814,7 +823,7 @@ export default function ProductModal({ product, businessName, businessPhone, bus
               {!reviewsLoaded ? (
                 <ReviewSkeleton />
               ) : reviews.length === 0 ? (
-                <p className="text-sm text-gray-400 text-center py-4">No reviews yet — be the first!</p>
+                <p className="text-sm text-gray-400 text-center py-4">{ui("No reviews yet — be the first!")}</p>
               ) : (
                 <div className="space-y-3">
                   {reviews.map(r => (
@@ -826,7 +835,7 @@ export default function ProductModal({ product, businessName, businessPhone, bus
                             {(r.profiles?.name ?? 'A')[0].toUpperCase()}
                           </div>
                           <span className="text-sm font-medium text-gray-900">
-                            {r.profiles?.name ?? 'Anonymous'}
+                            {r.profiles?.name ?? ui('Anonymous')}
                           </span>
                         </div>
                         <div className="flex gap-0.5">
@@ -841,11 +850,11 @@ export default function ProductModal({ product, businessName, businessPhone, bus
                         <div className="mt-2 flex flex-wrap gap-2">
                           {r.images.map(url => isReviewVideo(url)
                             ? <video key={url} src={url} controls playsInline preload="metadata" className="w-56 max-w-full rounded-xl bg-black" />
-                            : <img key={url} src={url} alt="Review photo" className="h-20 w-20 rounded-xl object-cover" />)}
+                            : <img key={url} src={url} alt={ui("Review photo")} className="h-20 w-20 rounded-xl object-cover" />)}
                         </div>
                       )}
                       <p className="text-xs text-gray-400 mt-1.5">
-                        {new Date(r.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}
+                        {new Date(r.created_at).toLocaleDateString(ui.formatLocale, { month:'short', day:'numeric', year:'numeric' })}
                       </p>
                     </div>
                   ))}

@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useState } from 'react'
 import {
   Zap, RefreshCw, Loader2, Shield,
@@ -138,6 +139,8 @@ const FLAG_GROUPS: { label: string; keys: string[] }[] = [
 ]
 
 export default function FeatureFlagsManager() {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { user } = useAuth()
   const { log }  = useAuditLog()
@@ -234,19 +237,19 @@ export default function FeatureFlagsManager() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-semibold text-gray-900">Feature flags</h3>
+          <h3 className="font-semibold text-gray-900">{ui("Feature flags")}</h3>
           <p className="text-sm text-gray-400 mt-0.5">
-            <span className="font-medium text-green-600">{enabledCount} enabled</span>
+            <span className="font-medium text-green-600">{enabledCount} {ui("enabled")}</span>
             {' · '}
-            <span className="font-medium text-gray-500">{disabledCount} disabled</span>
-            {' · Changes take effect immediately for all users'}
+            <span className="font-medium text-gray-500">{disabledCount} {ui("disabled")}</span>
+            {ui(' · Changes take effect immediately for all users')}
           </p>
         </div>
         <button
           onClick={loadFlags}
           className="flex items-center gap-1.5 text-sm text-gray-500 border border-gray-200 px-3 py-2 rounded-xl hover:bg-gray-50 transition-colors"
         >
-          <RefreshCw size={13} /> Refresh
+          <RefreshCw size={13} /> {ui("Refresh")}
         </button>
       </div>
 
@@ -255,8 +258,7 @@ export default function FeatureFlagsManager() {
         style={{ background: '#FFFBEB', borderColor: '#FDE68A' }}>
         <Shield size={15} style={{ color: '#D97706', flexShrink: 0, marginTop: 1 }} />
         <p className="text-sm" style={{ color: '#92400E' }}>
-          <strong>Caution:</strong> Disabling a feature removes it immediately for all users including paying subscribers.
-          Always test in staging before disabling live features.
+          <strong>{ui("Caution:")}</strong> {ui("Disabling a feature removes it immediately for all users including paying subscribers. Always test in staging before disabling live features.")}
         </p>
       </div>
 
@@ -271,7 +273,7 @@ export default function FeatureFlagsManager() {
         return (
           <div key={group.label} className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100">
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">{group.label}</p>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">{ui(group.label)}</p>
             </div>
             <div className="divide-y divide-gray-50">
               {groupFlags.map(flag => {
@@ -300,7 +302,7 @@ export default function FeatureFlagsManager() {
                           <p className="text-xs text-gray-400 mt-0.5">{flag.description}</p>
                         )}
                         <p className="text-[11px] text-gray-300 mt-1">
-                          Last updated {new Date(flag.updated_at).toLocaleDateString('en-US', {
+                          {ui("Last updated")} {new Date(flag.updated_at).toLocaleDateString(ui.formatLocale, {
                             month: 'short', day: 'numeric', year: 'numeric',
                             hour: '2-digit', minute: '2-digit',
                           })}
@@ -311,7 +313,7 @@ export default function FeatureFlagsManager() {
                     {/* Toggle switch */}
                     <div className="flex items-center gap-3 flex-shrink-0 ml-4">
                       <span className={`text-xs font-medium ${flag.enabled ? 'text-green-600' : 'text-gray-400'}`}>
-                        {flag.enabled ? 'On' : 'Off'}
+                        {flag.enabled ? ui('On') : ui('Off')}
                       </span>
                       <button
                         type="button"
@@ -346,7 +348,7 @@ export default function FeatureFlagsManager() {
         return (
           <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100">
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Other</p>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">{ui("Other")}</p>
             </div>
             <div className="divide-y divide-gray-50">
               {ungrouped.map(flag => {

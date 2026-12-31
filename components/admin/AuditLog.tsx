@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useState } from 'react'
 import {
   ClipboardList, Search, X, Filter,
@@ -63,6 +64,8 @@ function timeAgo(date: string) {
 }
 
 export default function AuditLog() {
+  const ui = useTranslator()
+
   const supabase = createClient()
 
   const [entries,  setEntries]  = useState<AuditEntry[]>([])
@@ -160,7 +163,7 @@ export default function AuditLog() {
         <div className="flex items-center gap-2 flex-1 bg-white border border-gray-200 rounded-xl px-3 py-2">
           <Search size={14} className="text-gray-400 flex-shrink-0" />
           <input value={query} onChange={e => setQuery(e.target.value)}
-            placeholder="Search by action, entity or admin"
+            placeholder={ui("Search by action, entity or admin")}
             className="flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400" />
           {query && <button onClick={() => setQuery('')}><X size={13} className="text-gray-400" /></button>}
         </div>
@@ -171,14 +174,14 @@ export default function AuditLog() {
               style={filter === f.id
                 ? { background:'#085041', color:'white' }
                 : { color:'#6B7280' }}>
-              {f.label}
+              {ui(f.label)}
             </button>
           ))}
         </div>
         <button onClick={refresh} disabled={loading}
           className="flex items-center gap-1.5 px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50">
           <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-          Refresh
+          {ui("Refresh")}
         </button>
       </div>
 
@@ -186,9 +189,9 @@ export default function AuditLog() {
       {grouped.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-100 text-center py-16">
           <ClipboardList size={32} className="mx-auto mb-3 text-gray-200" />
-          <p className="text-sm text-gray-400">No audit log entries yet</p>
+          <p className="text-sm text-gray-400">{ui("No audit log entries yet")}</p>
           <p className="text-xs text-gray-400 mt-1">
-            Actions you take in the admin dashboard will appear here
+            {ui("Actions you take in the admin dashboard will appear here")}
           </p>
         </div>
       ) : (
@@ -200,7 +203,7 @@ export default function AuditLog() {
                 <Clock size={12} className="text-gray-400" />
                 <p className="text-xs font-semibold text-gray-500">{date}</p>
                 <span className="text-xs text-gray-400 ml-auto">
-                  {dayEntries.length} action{dayEntries.length !== 1 ? 's' : ''}
+                  {dayEntries.length} {ui("action")}{dayEntries.length !== 1 ? 's' : ''}
                 </span>
               </div>
 
@@ -224,10 +227,10 @@ export default function AuditLog() {
                         {/* Content */}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-medium text-gray-900">{meta.label}</span>
+                            <span className="text-sm font-medium text-gray-900">{ui(meta.label)}</span>
                             {e.entity_name && (
                               <>
-                                <span className="text-xs text-gray-400">on</span>
+                                <span className="text-xs text-gray-400">{ui("on")}</span>
                                 <span className="text-sm font-semibold text-gray-700 flex items-center gap-1">
                                   <EntityIcon size={11} className="text-gray-400" />
                                   {e.entity_name}
@@ -253,7 +256,7 @@ export default function AuditLog() {
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-xs text-gray-400">System</span>
+                              <span className="text-xs text-gray-400">{ui("System")}</span>
                             )}
                             <span className="text-gray-300 text-xs">·</span>
                             <span className="text-xs text-gray-400">{timeAgo(e.created_at)}</span>
@@ -266,7 +269,7 @@ export default function AuditLog() {
                             onClick={() => setExpanded(isExpanded ? null : e.id)}
                             className="flex items-center gap-1 text-xs text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
                           >
-                            Details
+                            {ui("Details")}
                             {isExpanded
                               ? <ChevronUp  size={12} />
                               : <ChevronDown size={12} />
@@ -278,7 +281,7 @@ export default function AuditLog() {
                       {/* Expanded details */}
                       {isExpanded && e.details && (
                         <div className="mx-4 mb-4 bg-gray-50 rounded-xl p-4">
-                          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Details</p>
+                          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">{ui("Details")}</p>
                           <div className="space-y-1">
                             {Object.entries(e.details).map(([key, val]) => (
                               <div key={key} className="flex items-start gap-3">
@@ -292,7 +295,7 @@ export default function AuditLog() {
                             ))}
                           </div>
                           <p className="text-xs text-gray-400 mt-3 font-mono">
-                            ID: {e.entity_id ?? '—'}
+                            {ui("ID:")} {e.entity_id ?? '—'}
                           </p>
                         </div>
                       )}
@@ -311,7 +314,7 @@ export default function AuditLog() {
                 disabled={loading}
                 className="text-sm font-medium px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50 text-gray-600"
               >
-                {loading ? 'Loading…' : 'Load more'}
+                {loading ? ui('Loading…') : ui('Load more')}
               </button>
             </div>
           )}
@@ -319,7 +322,7 @@ export default function AuditLog() {
       )}
 
       <p className="text-xs text-gray-400 text-center">
-        Showing {filtered.length} entries · Paginated at {PAGE_SIZE} per page
+        {ui("Showing")} {filtered.length} {ui("entries · Paginated at")} {PAGE_SIZE} {ui("per page")}
       </p>
     </div>
   )

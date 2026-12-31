@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { algoliasearch } from 'algoliasearch'
@@ -44,6 +45,8 @@ interface Hit {
 }
 
 export default function AlgoliaSearchBar() {
+  const ui = useTranslator()
+
   const router     = useRouter()
   const [query,    setQuery]    = useState('')
   const [loc,      setLocation] = useState('')
@@ -136,7 +139,7 @@ export default function AlgoliaSearchBar() {
             onChange={e => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
             onFocus={() => hits.length > 0 && setOpen(true)}
-            placeholder='Search businesses, products, services…'
+            placeholder={ui("Search businesses, products, services…")}
             className="flex-1 text-sm text-gray-800 outline-none bg-transparent placeholder-gray-400 min-w-0"
           />
           {query && (
@@ -154,7 +157,7 @@ export default function AlgoliaSearchBar() {
           className="flex-shrink-0 text-sm font-semibold text-white px-5 self-stretch flex items-center hover:opacity-90 transition-opacity"
           style={{ background: '#1D9E75' }}
         >
-          Search
+          {ui("Search")}
         </Link>
       </div>
 
@@ -200,7 +203,7 @@ export default function AlgoliaSearchBar() {
           </div>
           <div className="px-4 py-2.5 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
             <p className="text-xs text-gray-400">
-              {hits.length} result{hits.length !== 1 ? 's' : ''}
+              {hits.length} {ui("result")}{hits.length !== 1 ? 's' : ''}
               {query    && ` for "${query}"`}
 
             </p>
@@ -210,7 +213,7 @@ export default function AlgoliaSearchBar() {
               className="text-xs font-medium hover:underline"
               style={{ color: '#1D9E75' }}
             >
-              See all results →
+              {ui("See all results →")}
             </Link>
           </div>
         </div>
@@ -220,10 +223,10 @@ export default function AlgoliaSearchBar() {
       {open && query && hits.length === 0 && !loading && (
         <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-gray-100 px-4 py-6 text-center z-50">
           <p className="text-sm text-gray-500 mb-1">
-            No results
+            {ui("No results")}
             {query    && ` for "${query}"`}
           </p>
-          <p className="text-xs text-gray-400">Try a different keyword or location</p>
+          <p className="text-xs text-gray-400">{ui("Try a different keyword or location")}</p>
         </div>
       )}
     </div>

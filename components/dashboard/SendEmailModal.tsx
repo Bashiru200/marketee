@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useRef } from 'react'
 import {
   Mail, Send, Loader2, CheckCircle2, AlertTriangle, X,
@@ -174,6 +175,8 @@ export default function SendEmailModal({
   businessCategory, businessSubcategory,
   startOpen = false, onSent, onClose, triggerLabel = 'Send email',
 }: Props) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { user } = useAuth()
 
@@ -337,8 +340,8 @@ export default function SendEmailModal({
               <Mail size={17} style={{ color:'#085041' }} />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-gray-900">Send email</h3>
-              <p className="text-xs text-gray-400 truncate">To: {recipientName} · {recipientEmail}</p>
+              <h3 className="font-bold text-gray-900">{ui("Send email")}</h3>
+              <p className="text-xs text-gray-400 truncate">{ui("To:")} {recipientName} · {recipientEmail}</p>
             </div>
           </div>
           <button onClick={reset} className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -352,14 +355,14 @@ export default function SendEmailModal({
               style={{ background:'#E1F5EE' }}>
               <CheckCircle2 size={28} style={{ color:'#1D9E75' }} />
             </div>
-            <h4 className="font-bold text-xl text-gray-900 mb-2">Email sent!</h4>
+            <h4 className="font-bold text-xl text-gray-900 mb-2">{ui("Email sent!")}</h4>
             <p className="text-sm text-gray-500 mb-6">
-              Your message was delivered to {recipientName}
+              {ui("Your message was delivered to")} {recipientName}
             </p>
             <button onClick={reset}
               className="px-6 py-2.5 rounded-xl text-sm font-semibold text-white"
               style={{ background:'#1D9E75' }}>
-              Done
+              {ui("Done")}
             </button>
           </div>
         ) : (
@@ -370,7 +373,7 @@ export default function SendEmailModal({
               <div>
                 <div className="flex items-center justify-between gap-3 mb-2">
                   <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                    Professional templates
+                    {ui("Professional templates")}
                   </label>
                   {(businessSubcategory || businessCategory) && (
                     <span className="text-[10px] font-semibold px-2 py-1 rounded-full"
@@ -387,7 +390,7 @@ export default function SendEmailModal({
                       onClick={() => applyPreset(preset)}
                       className="text-left rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-xs font-semibold text-gray-700 transition-colors hover:border-green-300 hover:bg-green-50/40 focus:outline-none focus:ring-2 focus:ring-green-600"
                     >
-                      {preset.label}
+                      {ui(preset.label)}
                     </button>
                   ))}
                 </div>
@@ -396,10 +399,10 @@ export default function SendEmailModal({
               {/* Subject */}
               <div>
                 <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
-                  Subject *
+                  {ui("Subject *")}
                 </label>
                 <input value={subject} onChange={e => setSubject(e.target.value)}
-                  placeholder="e.g. Special offer just for you"
+                  placeholder={ui("e.g. Special offer just for you")}
                   required maxLength={150}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent" />
               </div>
@@ -413,17 +416,17 @@ export default function SendEmailModal({
                   <div className="flex items-center gap-1">
                     <button type="button" onClick={() => wrap('**', '**')}
                       className="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center"
-                      title="Bold">
+                      title={ui("Bold")}>
                       <Bold size={13} className="text-gray-500" />
                     </button>
                     <button type="button" onClick={() => wrap('_', '_')}
                       className="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center"
-                      title="Italic">
+                      title={ui("Italic")}>
                       <Italic size={13} className="text-gray-500" />
                     </button>
                     <button type="button" onClick={() => wrap('\n• ', '')}
                       className="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center"
-                      title="List item">
+                      title={ui("List item")}>
                       <List size={13} className="text-gray-500" />
                     </button>
                   </div>
@@ -433,7 +436,7 @@ export default function SendEmailModal({
                   required rows={8}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent resize-none" />
                 <p className="text-[10px] text-gray-400 mt-1">
-                  Supports **bold**, _italic_, and • bullets · {body.length} chars
+                  {ui("Supports **bold**, _italic_, and • bullets ·")} {body.length} {ui("chars")}
                 </p>
               </div>
 
@@ -464,11 +467,11 @@ export default function SendEmailModal({
                       className="hidden" />
                     {uploading ? (
                       <><Loader2 size={14} className="animate-spin text-gray-400" />
-                        <span className="text-sm text-gray-500">Uploading…</span></>
+                        <span className="text-sm text-gray-500">{ui("Uploading…")}</span></>
                     ) : (
                       <><ImageIcon size={14} className="text-gray-400" />
-                        <span className="text-sm text-gray-500">Click to add photos</span>
-                        <span className="text-xs text-gray-300">(max 5MB each)</span></>
+                        <span className="text-sm text-gray-500">{ui("Click to add photos")}</span>
+                        <span className="text-xs text-gray-300">{ui("(max 5MB each)")}</span></>
                     )}
                   </label>
                 )}
@@ -478,19 +481,19 @@ export default function SendEmailModal({
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                    <LinkIcon size={11} className="inline mr-1" /> Link buttons ({links.length}/3)
+                    <LinkIcon size={11} className="inline mr-1" /> {ui("Link buttons (")}{links.length}/3)
                   </label>
                   {links.length < 3 && (
                     <button type="button" onClick={addLink}
                       className="text-xs font-semibold flex items-center gap-1"
                       style={{ color:'#1D9E75' }}>
-                      <Plus size={11} /> Add link
+                      <Plus size={11} /> {ui("Add link")}
                     </button>
                   )}
                 </div>
 
                 {links.length === 0 ? (
-                  <p className="text-xs text-gray-400 italic">Add clickable buttons like &quot;View menu&quot; or &quot;Book now&quot;</p>
+                  <p className="text-xs text-gray-400 italic">{ui("Add clickable buttons like \"View menu\" or \"Book now\"")}</p>
                 ) : (
                   <div className="space-y-2">
                     {links.map((link, i) => (
@@ -498,7 +501,7 @@ export default function SendEmailModal({
                         <div className="flex-1 grid grid-cols-2 gap-2">
                           <input value={link.label}
                             onChange={e => updateLink(i, 'label', e.target.value)}
-                            placeholder="Button label"
+                            placeholder={ui("Button label")}
                             maxLength={30}
                             className="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:border-transparent" />
                           <input value={link.url}
@@ -519,7 +522,7 @@ export default function SendEmailModal({
 
               {error && (
                 <div className="flex items-center gap-2 px-4 py-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-100">
-                  <AlertTriangle size={14} /> {error}
+                  <AlertTriangle size={14} /> {ui(error)}
                 </div>
               )}
             </div>
@@ -527,20 +530,20 @@ export default function SendEmailModal({
             {/* Footer */}
             <div className="border-t border-gray-100 p-6 flex items-center justify-between flex-wrap gap-3">
               <p className="text-xs text-gray-400 flex items-center gap-1">
-                <ExternalLink size={11} /> Sent from <strong className="ml-1">{businessName}</strong>
+                <ExternalLink size={11} /> {ui("Sent from")} <strong className="ml-1">{businessName}</strong>
               </p>
               <div className="flex gap-2">
                 <button type="button" onClick={reset}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-50">
-                  Cancel
+                  {ui("Cancel")}
                 </button>
                 <button type="submit"
                   disabled={sending || !subject.trim() || !body.trim() || uploading}
                   className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90"
                   style={{ background:'#1D9E75' }}>
                   {sending
-                    ? <><Loader2 size={14} className="animate-spin" /> Sending…</>
-                    : <><Send size={14} /> Send email</>}
+                    ? <><Loader2 size={14} className="animate-spin" /> {ui("Sending…")}</>
+                    : <><Send size={14} /> {ui("Send email")}</>}
                 </button>
               </div>
             </div>

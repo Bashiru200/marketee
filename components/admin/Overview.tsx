@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -27,6 +28,8 @@ function weekDates() {
 }
 
 function Trend({dates,counts,views}:{dates:Date[];counts:number[];views:number[]|null}) {
+  const ui = useTranslator()
+
   const max = Math.max(1,...counts,...(views ?? []))
   const power = 10 ** Math.floor(Math.log10(max))
   const ceiling = Math.max(5,Math.ceil(max/power)*power)
@@ -35,13 +38,13 @@ function Trend({dates,counts,views}:{dates:Date[];counts:number[];views:number[]
   const series = [{label:'New listings',values:counts,color:'#193b30'}]
   if (views) series.unshift({label:'Views',values:views,color:'#099f79'})
   return <section className="bg-white p-5 lg:p-6 min-w-0">
-    <h2 className="text-xl font-bold">{views ? 'Page views and new listings' : 'New listings'}</h2>
-    <p className="mt-1 text-[#50645a]">Last 8 weeks</p>
+    <h2 className="text-xl font-bold">{views ? ui('Page views and new listings') : ui('New listings')}</h2>
+    <p className="mt-1 text-[#50645a]">{ui("Last 8 weeks")}</p>
     <div className="flex justify-center gap-6 text-sm mt-5">
-      {series.map(row => <span className="flex items-center gap-2" key={row.label}><i className="size-3 rounded-full" style={{background:row.color}}/>{row.label}</span>)}
+      {series.map(row => <span className="flex items-center gap-2" key={row.label}><i className="size-3 rounded-full" style={{background:row.color}}/>{ui(row.label)}</span>)}
     </div>
     <div className="overflow-x-auto">
-      <svg viewBox="0 0 630 276" className="min-w-[490px] w-full" role="img" aria-label="Weekly activity" fontSize="13" fill="currentColor">
+      <svg viewBox="0 0 630 276" className="min-w-[490px] w-full" role="img" aria-label={ui("Weekly activity")} fontSize="13" fill="currentColor">
         {Array.from({length:6},(_,i) => <g key={i}>
           <line x1="48" x2="624" y1={y(ceiling*i/5)} y2={y(ceiling*i/5)} stroke="#cbd8d2"/>
           <text x="43" textAnchor="end" y={y(ceiling*i/5)+4}>{Intl.NumberFormat('en',{notation:'compact'}).format(ceiling*i/5)}</text>
@@ -57,6 +60,8 @@ function Trend({dates,counts,views}:{dates:Date[];counts:number[];views:number[]
 }
 
 export default function Overview({businesses,analytics,moderate,review,listings,flagged}:Props) {
+  const ui = useTranslator()
+
   const [dates] = useState(weekDates)
   const [claims,setClaims] = useState<Claim[]>([])
   const [pending,setPending] = useState<number|null>()
@@ -113,20 +118,20 @@ export default function Overview({businesses,analytics,moderate,review,listings,
     ...(moderate ? [{label:'Flagged reviews',value:flags,hint:'Review queue',action:flagged}] : []),
   ]
   return <div className="space-y-6">
-    <p className="text-[#50645a]">{new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · Here’s what needs your attention today.</p>
+    <p className="text-[#50645a]">{new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} {ui("· Here’s what needs your attention today.")}</p>
     <div className={`grid grid-cols-2 gap-3 xl:gap-6 ${moderate ? 'xl:grid-cols-4' : 'lg:grid-cols-3'}`}>
       {metrics.map(({label,value,hint,action},i) => <button key={label} onClick={action} className="text-left bg-white p-4 xl:p-6 hover:shadow-sm">
-        <span className="text-[#50645a]">{label}</span>
+        <span className="text-[#50645a]">{ui(label)}</span>
         <strong className="block text-3xl xl:text-[42px] tracking-tight my-3">{value?.toLocaleString() ?? '—'}</strong>
-        <span className={`text-sm font-semibold ${i===2?'text-amber-700':i===3?'text-red-700':'text-[#007358]'}`}>{value===null?'Unavailable':hint}</span>
+        <span className={`text-sm font-semibold ${i===2?'text-amber-700':i===3?'text-red-700':'text-[#007358]'}`}>{value===null?ui('Unavailable'):ui(hint)}</span>
       </button>)}
     </div>
     <div className="grid xl:grid-cols-[1.9fr_1fr] gap-6">
       <Trend counts={counts} dates={dates} views={views ?? null}/>
       <section className="bg-white p-6">
-        <h2 className="text-xl font-bold">Listings by category</h2>
+        <h2 className="text-xl font-bold">{ui("Listings by category")}</h2>
         <div className="grid gap-2 my-5 text-sm">
-          {!categories.length && 'No listings yet'}
+          {!categories.length && ui('No listings yet')}
           {categories.map(row=><div key={row.name} className="flex gap-2 items-center capitalize">
             <i className="size-3 rounded-full" style={{background:row.color}}/>{row.name}
             <span className="ml-auto">{row.percent.toFixed(1)}%</span>
@@ -135,20 +140,20 @@ export default function Overview({businesses,analytics,moderate,review,listings,
         {!!categories.length && <div aria-hidden className="size-32 mx-auto rounded-full grid place-items-center" style={{background:'conic-gradient('+categories.map(c=>c.stop).join(',')+')'}}><div className="size-16 rounded-full bg-white"/></div>}
       </section>
     </div>
-    {views===null && <p>Page views unavailable.</p>}
+    {views===null && <p>{ui("Page views unavailable.")}</p>}
     <section className="bg-white p-5 xl:p-6">
-      <div className="flex justify-between items-center gap-3 mb-5"><h2 className="font-bold text-xl">Pending approvals</h2>
-        <button className="text-[#007358] font-semibold" onClick={()=>review('')}>View all {pending}</button>
+      <div className="flex justify-between items-center gap-3 mb-5"><h2 className="font-bold text-xl">{ui("Pending approvals")}</h2>
+        <button className="text-[#007358] font-semibold" onClick={()=>review('')}>{ui("View all")} {pending}</button>
       </div>
       <div className="overflow-x-auto"><table className="w-full text-left whitespace-nowrap">
-        <thead className="bg-[#f3f7f5] text-[#50645a] text-sm"><tr>{['Business','Category','Owner','Submitted','Status','Action'].map(label=><th className="p-4" key={label}>{label}</th>)}</tr></thead>
+        <thead className="bg-[#f3f7f5] text-[#50645a] text-sm"><tr>{['Business','Category','Owner','Submitted','Status','Action'].map(label=><th className="p-4" key={label}>{ui(label)}</th>)}</tr></thead>
         <tbody>{claims.map(row=><tr className="border-b border-[#d4ded9] [&>td]:p-4" key={row.id}>
           <td className="font-semibold">{row.businesses?.name ?? '—'}</td><td className="capitalize">{row.businesses?.category ?? '—'}</td>
           <td>{row.profiles?.name ?? '—'}</td><td>{new Date(row.created_at).toLocaleString()}</td>
-          <td className="text-[#007358]">Pending</td><td><button className="text-[#007358] font-semibold" onClick={()=>review(row.businesses?.name ?? '')}>Review ›</button></td>
+          <td className="text-[#007358]">{ui("Pending")}</td><td><button className="text-[#007358] font-semibold" onClick={()=>review(row.businesses?.name ?? '')}>{ui("Review ›")}</button></td>
         </tr>)}</tbody>
       </table></div>
-      {!claims.length && <p className="py-5">{pending===undefined?'Loading claims…':pending===null?'Claims unavailable.':'No pending claims.'}</p>}
+      {!claims.length && <p className="py-5">{pending===undefined?ui('Loading claims…'):pending===null?ui('Claims unavailable.'):ui('No pending claims.')}</p>}
     </section>
   </div>
 }

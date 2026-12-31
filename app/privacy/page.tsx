@@ -1,8 +1,14 @@
-export const metadata = {
-  title: 'Privacy Policy — Markeetee',
+import { requestTranslator } from '@/lib/requestLocale'
+export async function generateMetadata() {
+  const ui = await requestTranslator()
+  return {
+    title: ui('Privacy Policy — Markeetee'),
+  }
 }
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const ui = await requestTranslator()
+
   const sections = [
     {
       title: '1. Introduction',
@@ -86,31 +92,28 @@ export default function PrivacyPage() {
     <div className="paper legal">
       <div className="mb-12">
         <h1 className="text-4xl font-bold text-gray-900">
-          Privacy Policy
+          {ui("Privacy Policy")}
         </h1>
 
         <p className="mt-3 text-gray-500">
-          Last updated: July 2026
+          {ui("Last updated: July 2026")}
         </p>
 
         <p className="mt-6 text-gray-600 leading-8">
-          Your privacy matters to us. This Privacy Policy explains how
-          Markeetee collects, uses, stores, shares, and protects your
-          information when you use our platform to discover, support,
-          or manage African-owned businesses.
+          {ui("Your privacy matters to us. This Privacy Policy explains how Markeetee collects, uses, stores, shares, and protects your information when you use our platform to discover, support, or manage African-owned businesses.")}
         </p>
       </div>
 
-      <nav className="index"><strong>On this page</strong>{sections.map((item,i)=><a key={item.title} href={'#section-'+i}>{item.title}</a>)}</nav>
+      <nav className="index"><strong>{ui("On this page")}</strong>{sections.map((item,i)=><a key={item.title} href={'#section-'+i}>{ui(item.title)}</a>)}</nav>
         <div className="space-y-16">
         {sections.map((section,i) => (
           <section id={"section-"+i} key={section.title}>
             <h2 className="text-xl font-semibold text-gray-900 mb-3">
-              {section.title}
+              {ui(section.title)}
             </h2>
 
             <p className="text-gray-600 leading-8">
-              {section.body}
+              {ui(section.body)}
             </p>
           </section>
         ))}

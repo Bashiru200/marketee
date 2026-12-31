@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useState } from 'react'
 import { Heart, Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -14,6 +15,8 @@ interface Props {
 }
 
 export default function SaveButton({ businessId, city, category, size = 'md' }: Props) {
+  const ui = useTranslator()
+
   const supabase   = createClient()
   const router     = useRouter()
   const { user, isLoggedIn } = useAuth()
@@ -64,12 +67,12 @@ export default function SaveButton({ businessId, city, category, size = 'md' }: 
     setLoading(false)
   }
 
-  if (size === 'label') return <button aria-pressed={saved} onClick={toggle} disabled={loading}>{saved?'Saved':'Save'}</button>
+  if (size === 'label') return <button aria-pressed={saved} onClick={toggle} disabled={loading}>{saved?ui('Saved'):ui('Save')}</button>
   if (size === 'responsive') return (
-    <button onClick={toggle} disabled={loading} aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save business'}
+    <button onClick={toggle} disabled={loading} aria-pressed={saved} aria-label={saved ? ui('Remove from saved') : ui('Save business')}
       className="rounded-full bg-white text-[#132820] p-2 font-semibold lg:px-5">
       <Heart size={16} className={`lg:hidden ${saved ? 'fill-current' : ''}`} />
-      <span className="hidden lg:inline">{saved ? 'Saved' : 'Save'}</span>
+      <span className="hidden lg:inline">{saved ? ui('Saved') : ui('Save')}</span>
     </button>
   )
 
@@ -82,7 +85,7 @@ export default function SaveButton({ businessId, city, category, size = 'md' }: 
     <button
       onClick={toggle}
       disabled={loading}
-      title={saved ? 'Remove from saved' : 'Save business'}
+      title={saved ? ui('Remove from saved') : ui('Save business')}
       className={`${btnSize} rounded-full flex items-center justify-center transition-all hover:scale-110 disabled:cursor-not-allowed flex-shrink-0`}
       style={{
         background: saved ? '#ff4d6d' : 'rgba(255,255,255,0.92)',

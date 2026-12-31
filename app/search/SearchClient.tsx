@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { Cards, Rows } from '@/components/ui/Skeletons'
 import { cuisines } from '@/lib/cuisines'
 import { businessKeywordFilters } from '@/lib/businessKeywords'
@@ -80,6 +81,8 @@ const SORT_OPTIONS = [
 
 // ── Product card ──────────────────────────────────────────────────────────
 function ProductCard({ p, onOpen }: { p: Product; onOpen: (p: Product) => void }) {
+  const ui = useTranslator()
+
   const waMsg = p.businesses?.phone
     ? encodeURIComponent(`Hi ${p.businesses.name}! I'm interested in "${p.name}" ($${p.price?.toFixed(2)}) — is it available?`)
     : null
@@ -104,7 +107,7 @@ function ProductCard({ p, onOpen }: { p: Product; onOpen: (p: Product) => void }
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none"
             style={{ background:'rgba(0,0,0,0.45)' }}>
             <span className="text-xs font-semibold text-white bg-gray-800 px-3 py-1 rounded-full">
-              Out of stock
+              {ui("Out of stock")}
             </span>
           </div>
         )}
@@ -176,14 +179,14 @@ function ProductCard({ p, onOpen }: { p: Product; onOpen: (p: Product) => void }
               onClick={e => e.stopPropagation()}
               className="flex-1 flex items-center justify-center gap-1.5 text-xs font-semibold text-white py-2 rounded-lg hover:opacity-90 transition-opacity"
               style={{ background:'#25D366' }}>
-              💬 Enquire
+              {ui("💬 Enquire")}
             </a>
           ) : (
             <Link href={`/businesses/${p.business_id}`}
               onClick={e => e.stopPropagation()}
               className="flex-1 flex items-center justify-center text-xs font-semibold text-white py-2 rounded-lg hover:opacity-90 transition-opacity"
               style={{ background:'#1D9E75' }}>
-              View store
+              {ui("View store")}
             </Link>
           )}
         </div>
@@ -196,6 +199,8 @@ function ProductCard({ p, onOpen }: { p: Product; onOpen: (p: Product) => void }
 export default function SearchClient({
   initialBusinesses, totalCount, pageSize, categories, initialTab = 'businesses',
 }: Props) {
+  const ui = useTranslator()
+
   const supabase     = createClient()
   const searchParams = useSearchParams()
 
@@ -422,11 +427,11 @@ export default function SearchClient({
             if (activeTab === 'businesses') void fetchPage(0, true)
             else void fetchProducts(0, true)
           }}>
-            <input aria-label="Search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search businesses or products" className="min-w-0 w-[36%] border-r border-[#ccdcd4] py-2 pr-3"/>
-            <input aria-label="Location" value={city} onChange={e => setCity(e.target.value)} placeholder="City, state or ZIP" className="min-w-0 flex-1 px-6"/>
-            <button className="rounded-full bg-[#099f79] py-3.5 px-10 font-semibold text-white">Search</button>
+            <input aria-label={ui("Search")} value={query} onChange={e => setQuery(e.target.value)} placeholder={ui("Search businesses or products")} className="min-w-0 w-[36%] border-r border-[#ccdcd4] py-2 pr-3"/>
+            <input aria-label={ui("Location")} value={city} onChange={e => setCity(e.target.value)} placeholder={ui("City, state or ZIP")} className="min-w-0 flex-1 px-6"/>
+            <button className="rounded-full bg-[#099f79] py-3.5 px-10 font-semibold text-white">{ui("Search")}</button>
           </form>
-          <p className="text-white text-lg">{activeTab === 'products' ? productTotal + ' products' : openOnly ? visible.length + ' open in loaded results' : total + ' businesses'}</p>
+          <p className="text-white text-lg">{activeTab === 'products' ? productTotal + ' ' + ui(productTotal===1?'product':'products') : openOnly ? visible.length + ' ' + ui('open in loaded results') : total + ' ' + ui(total===1?'business':'businesses')}</p>
         </div>
       </section>
       <div className="mx-auto max-w-7xl w-[89%] pt-5 lg:pt-9">
@@ -444,7 +449,7 @@ export default function SearchClient({
               ? { background:'#1D9E75', color:'white' }
               : { color:'var(--search-tab-muted, #6B7280)' }
             }>
-            <span>{icon}</span> {label}
+            <span>{icon}</span> {ui(label)}
           </button>
         ))}
       </div>
@@ -457,7 +462,7 @@ export default function SearchClient({
             list="business-keywords"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder='Search by name, keyword, or product'
+            placeholder={ui("Search by name, keyword, or product")}
             className="flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400"
           />
           <datalist id="business-keywords">
@@ -472,7 +477,7 @@ export default function SearchClient({
           <input
             value={city}
             onChange={e => setCity(e.target.value)}
-            placeholder="Enter city, state or zip"
+            placeholder={ui("Enter city, state or zip")}
             className="flex-1 text-sm outline-none bg-transparent text-gray-700 dark:text-gray-300 placeholder-gray-400"
           />
           {city && <button onClick={() => setCity('')}><X size={13} className="text-gray-400 dark:text-gray-500" /></button>}
@@ -483,7 +488,7 @@ export default function SearchClient({
           style={activeFilters > 0 ? { borderColor:'#1D9E75', color:'#1D9E75', background:'#f0faf6' } : { color:'#374151' }}
         >
           <SlidersHorizontal size={15} />
-          Filters
+          {ui("Filters")}
           {activeFilters > 0 && (
             <span className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
               style={{ background:'#1D9E75' }}>
@@ -494,18 +499,18 @@ export default function SearchClient({
         </button>
       </div>
 
-      {activeTab === 'products' && <button className="hidden lg:block mb-6 font-semibold" onClick={() => setActiveTab('businesses')}>← Business results</button>}
+      {activeTab === 'products' && <button className="hidden lg:block mb-6 font-semibold" onClick={() => setActiveTab('businesses')}>{ui("← Business results")}</button>}
       {/* Products tab content */}
       {activeTab === 'products' && (
         <div>
           {/* Product filters */}
           <div className="flex flex-col sm:flex-row gap-3 mb-5">
             <div className="flex items-center gap-2 bg-white dark:bg-[#101b17] border border-transparent dark:border-[#20362d] rounded-xl px-3 py-2">
-              <span className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide whitespace-nowrap">Max price</span>
+              <span className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide whitespace-nowrap">{ui("Max price")}</span>
               <input type="number" min={0} max={500} step={5}
                 value={maxPrice || ''}
                 onChange={e => setMaxPrice(Number(e.target.value))}
-                placeholder="Enter max price"
+                placeholder={ui("Enter max price")}
                 className="w-20 text-sm outline-none bg-transparent text-gray-700 dark:text-gray-300 placeholder-gray-400" />
               {maxPrice > 0 && (
                 <button onClick={() => setMaxPrice(0)} className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:text-gray-400 dark:text-gray-500">
@@ -516,14 +521,14 @@ export default function SearchClient({
             <label className="flex items-center gap-2 bg-white dark:bg-[#101b17] border border-transparent dark:border-[#20362d] rounded-xl px-4 py-2 cursor-pointer hover:border-green-300 transition-colors dark:hover:border-[#9FE1CB]/45">
               <input type="checkbox" checked={inStockOnly} onChange={e => setInStockOnly(e.target.checked)}
                 className="rounded accent-green-600" />
-              <span className="text-sm text-gray-700 dark:text-gray-300">In stock only</span>
+              <span className="text-sm text-gray-700 dark:text-gray-300">{ui("In stock only")}</span>
             </label>
           </div>
 
           {/* Results count */}
           <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500 mb-5">
-            {productLoading ? 'Searching…' : (
-              <><span className="font-semibold text-gray-900 dark:text-gray-100">{productTotal}</span> product{productTotal !== 1 ? 's' : ''}
+            {productLoading ? ui('Searching…') : (
+              <><span className="font-semibold text-gray-900 dark:text-gray-100">{productTotal}</span> {ui("product")}{productTotal !== 1 ? 's' : ''}
               {query ? ` for "${query}"` : ''}</>
             )}
           </p>
@@ -534,8 +539,8 @@ export default function SearchClient({
           ) : products.length === 0 ? (
             <div className="text-center py-24">
               <div className="text-5xl mb-4">📦</div>
-              <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">No products found</h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500">Try a different search term or remove filters</p>
+              <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">{ui("No products found")}</h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500">{ui("Try a different search term or remove filters")}</p>
             </div>
           ) : (
             <>
@@ -546,11 +551,11 @@ export default function SearchClient({
                 {productLoadingMore && (
                   <div className="flex items-center gap-2 text-sm text-gray-400 dark:text-gray-500">
                     <Loader2 size={16} className="animate-spin" style={{ color:'#1D9E75' }} />
-                    Loading more products…
+                    {ui("Loading more products…")}
                   </div>
                 )}
                 {!productHasMore && products.length > 0 && (
-                  <p className="text-xs text-gray-400 dark:text-gray-500">Showing all {productTotal} product{productTotal !== 1 ? 's' : ''}</p>
+                  <p className="text-xs text-gray-400 dark:text-gray-500">{ui("Showing all")} {productTotal} {ui("product")}{productTotal !== 1 ? 's' : ''}</p>
                 )}
               </div>
             </>
@@ -563,42 +568,42 @@ export default function SearchClient({
       <>
       <div className="lg:grid lg:grid-cols-[25%_75%]">
       <aside className="directory-sidebar hidden lg:block px-6 py-7 mr-6 self-start">
-        <h2 className="text-[26px] font-bold">Filters</h2>
+        <h2 className="text-[26px] font-bold">{ui("Filters")}</h2>
         {[
           { label: 'Category', items: categories.map(c => [c.id,c.name]), current: cat, change: setCat },
           { label: 'Price', items: ['$','$$','$$$'].map(p => [p,p]), current: price, change: setPrice },
           { label: 'Rating', items: [['4.5','4.5 and up'],['4','4.0 and up']], current: String(minRating), change: (v:string) => setMinRating(Number(v)) }
         ].map(group => <fieldset key={group.label} className="mt-7 space-y-3">
-          <legend className="text-sm tracking-widest uppercase font-semibold mb-3 opacity-70">{group.label}</legend>
+          <legend className="text-sm tracking-widest uppercase font-semibold mb-3 opacity-70">{ui(group.label)}</legend>
           {group.items.map(([value,label]) => <label key={value} className="flex items-center gap-4 text-lg cursor-pointer">
             <input type="checkbox" className="appearance-none size-6 rounded-md bg-white checked:bg-[#099f79] shrink-0" checked={group.current === value} onChange={() => group.change(group.current === value ? '' : value)} />
-            {label}
+            {ui(label)}
           </label>)}
         </fieldset>)}
         <div className="mt-9 grid gap-4 font-semibold">
-          <button aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)} className="bg-white text-[#132820] rounded-full py-4 aria-pressed:bg-[#099f79] aria-pressed:text-white">Open now only</button>
-          <button onClick={() => setShowFilters(!showFilters)}>More filters</button>
-          {!!activeFilters && <button onClick={clearAll}>Clear filters</button>}
-          <button onClick={() => setActiveTab('products')}>Search products</button>
-          <Link className="text-center" href="/map">Map view</Link>
+          <button aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)} className="bg-white text-[#132820] rounded-full py-4 aria-pressed:bg-[#099f79] aria-pressed:text-white">{ui("Open now only")}</button>
+          <button onClick={() => setShowFilters(!showFilters)}>{ui("More filters")}</button>
+          {!!activeFilters && <button onClick={clearAll}>{ui("Clear filters")}</button>}
+          <button onClick={() => setActiveTab('products')}>{ui("Search products")}</button>
+          <Link className="text-center" href="/map">{ui("Map view")}</Link>
         </div>
       </aside>
       <div className="min-w-0">
       <div className="lg:hidden flex overflow-auto whitespace-nowrap gap-2 mb-3 text-sm">
-        <button aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)} className="bg-white dark:bg-[#101b17] rounded-full py-2 px-4 aria-pressed:bg-[#099f79] aria-pressed:text-white">Open now</button>
-        <button onClick={() => setShowFilters(!showFilters)} className="bg-white dark:bg-[#101b17] rounded-full px-4">Price {price}</button>
-        <button aria-pressed={minRating === 4} onClick={() => setMinRating(minRating === 4 ? 0 : 4)} className="bg-white dark:bg-[#101b17] rounded-full px-4 aria-pressed:bg-[#099f79] aria-pressed:text-white">Rating 4+</button>
-        <Link href="/map" className="bg-white dark:bg-[#101b17] rounded-full px-4 py-2">Map</Link>
+        <button aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)} className="bg-white dark:bg-[#101b17] rounded-full py-2 px-4 aria-pressed:bg-[#099f79] aria-pressed:text-white">{ui("Open now")}</button>
+        <button onClick={() => setShowFilters(!showFilters)} className="bg-white dark:bg-[#101b17] rounded-full px-4">{ui("Price")} {price}</button>
+        <button aria-pressed={minRating === 4} onClick={() => setMinRating(minRating === 4 ? 0 : 4)} className="bg-white dark:bg-[#101b17] rounded-full px-4 aria-pressed:bg-[#099f79] aria-pressed:text-white">{ui("Rating 4+")}</button>
+        <Link href="/map" className="bg-white dark:bg-[#101b17] rounded-full px-4 py-2">{ui("Map")}</Link>
       </div>
       {/* Filter panel */}
       {showFilters && (
         <div className="max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-50 max-sm:overflow-auto max-sm:max-h-[90dvh] bg-white dark:bg-[#101b17] rounded-2xl border border-[#E7DDCA] dark:border-[#20362d] p-5 mb-6 shadow-sm dark:shadow-black/20">
-<div className="flex justify-between mb-6 sm:hidden"><strong>Filters</strong><button onClick={clearAll}>Reset</button></div>
+<div className="flex justify-between mb-6 sm:hidden"><strong>{ui("Filters")}</strong><button onClick={clearAll}>{ui("Reset")}</button></div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
 
             {/* Category */}
             <div>
-              <label className="block text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-2">Category</label>
+              <label className="block text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-2">{ui("Category")}</label>
               <div className="flex flex-wrap gap-1.5">
                 {categories.map(c => (
                   <button key={c.id} onClick={() => setCat(cat === c.id ? '' : c.id)}
@@ -607,7 +612,7 @@ export default function SearchClient({
                       ? { background:'#1D9E75', borderColor:'#1D9E75', color:'white' }
                       : { borderColor:'#E5E7EB', color:'#374151' }
                     }>
-                    {c.icon} {c.name}
+                    {c.icon} {ui(c.name)}
                   </button>
                 ))}
               </div>
@@ -615,10 +620,10 @@ export default function SearchClient({
 
             {/* Country */}
             <div>
-              <label className="block text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-2">Country of origin</label>
+              <label className="block text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-2">{ui("Country of origin")}</label>
               <select value={country} onChange={e => setCountry(e.target.value)}
                 className="w-full border border-gray-200 dark:border-[#20362d] dark:bg-[#0c1713] dark:text-gray-100 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:border-transparent">
-                <option value="">All countries</option>
+                <option value="">{ui("All countries")}</option>
                 {COUNTRIES.map(c => (
                   <option key={c} value={c}>{AFRICAN_FLAGS[c] ?? '🌍'} {c}</option>
                 ))}
@@ -628,7 +633,7 @@ export default function SearchClient({
             {/* Price range */}
             <div>
               <label className="block text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-2">
-                Price range {price && <span className="font-bold ml-1" style={{ color:'#1D9E75' }}>{price}</span>}
+                {ui("Price range")} {price && <span className="font-bold ml-1" style={{ color:'#1D9E75' }}>{price}</span>}
               </label>
               <input
                 type="range" min={0} max={3}
@@ -638,7 +643,7 @@ export default function SearchClient({
                 style={{ accentColor:'#1D9E75' }}
               />
               <div className="flex justify-between text-[10px] text-gray-400 dark:text-gray-500 mt-1">
-                <span>Any</span><span>$</span><span>$$</span><span>$$$</span>
+                <span>{ui("Any")}</span><span>$</span><span>$$</span><span>$$$</span>
               </div>
             </div>
 
@@ -646,7 +651,7 @@ export default function SearchClient({
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-2">
-                  Min rating {minRating > 0 && <span className="font-bold ml-1" style={{ color:'#1D9E75' }}>{minRating}★+</span>}
+                  {ui("Min rating")} {minRating > 0 && <span className="font-bold ml-1" style={{ color:'#1D9E75' }}>{minRating}★+</span>}
                 </label>
                 <div className="flex gap-1">
                   {[0,3,4,5].map(r => (
@@ -656,7 +661,7 @@ export default function SearchClient({
                         ? { background:'#1D9E75', borderColor:'#1D9E75', color:'white' }
                         : { borderColor:'#E5E7EB', color:'#374151' }
                       }>
-                      {r === 0 ? 'Any' : `${r}★`}
+                      {r === 0 ? ui('Any') : `${r}★`}
                     </button>
                   ))}
                 </div>
@@ -665,7 +670,7 @@ export default function SearchClient({
                 <input type="checkbox" checked={verified} onChange={e => setVerified(e.target.checked)}
                   className="rounded accent-green-600" />
                 <span className="text-sm text-gray-700 dark:text-gray-300 flex items-center gap-1">
-                  <BadgeCheck size={13} style={{ color:'#1D9E75' }} /> Verified only
+                  <BadgeCheck size={13} style={{ color:'#1D9E75' }} /> {ui("Verified only")}
                 </span>
               </label>
             </div>
@@ -673,24 +678,24 @@ export default function SearchClient({
 
           {activeFilters > 0 && (
             <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
-              <span className="text-xs text-gray-400 dark:text-gray-500">{activeFilters} filter{activeFilters !== 1 ? 's' : ''} active</span>
+              <span className="text-xs text-gray-400 dark:text-gray-500">{activeFilters} {ui("filter")}{activeFilters !== 1 ? 's' : ''} {ui("active")}</span>
               <button onClick={clearAll} className="text-xs font-medium hover:underline" style={{ color:'#1D9E75' }}>
-                Clear all
+                {ui("Clear all")}
               </button>
             </div>
           )}
-<button className="sm:hidden bg-[#099f79] text-white py-4 w-full rounded-full mt-6" onClick={()=>setShowFilters(false)}>Show {openOnly?visible.length:total} results</button>
+<button className="sm:hidden bg-[#099f79] text-white py-4 w-full rounded-full mt-6" onClick={()=>setShowFilters(false)}>{ui("Show")} {openOnly?visible.length:total} {ui("results")}</button>
         </div>
       )}
 
       {/* Sort + results count */}
       <div className="flex items-center justify-between mb-5">
-        <span className="hidden lg:block opacity-75 text-lg">Sorted by {SORT_OPTIONS.find(o => o.value === sort)?.label.toLowerCase()}</span>
+        <span className="hidden lg:block opacity-75 text-lg">{ui("Sorted by")} {ui(SORT_OPTIONS.find(o => o.value === sort)?.label)?.toLowerCase()}</span>
         <p className="lg:hidden text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500">
-          {loading ? 'Searching…' : (
+          {loading ? ui('Searching…') : (
             <>
               <span className="font-semibold text-gray-900 dark:text-gray-100">{openOnly ? visible.length : total}</span>
-              {' '}business{total !== 1 ? 'es' : ''}
+              {' '}{ui(total===1?'business':'businesses')}
               {cat     ? ` in ${categories.find(c => c.id === cat)?.name ?? cat}` : ''}
               {city    ? ` near ${city}`   : ''}
               {query   ? ` for "${query}"` : ''}
@@ -698,10 +703,10 @@ export default function SearchClient({
           )}
         </p>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-400 dark:text-gray-500 hidden sm:inline">Sort:</span>
+          <span className="text-xs text-gray-400 dark:text-gray-500 hidden sm:inline">{ui("Sort:")}</span>
           <select value={sort} onChange={e => setSort(e.target.value)}
-            aria-label="Sort results" className="lg:text-lg lg:bg-transparent lg:border-none text-sm border border-gray-200 dark:border-[#20362d] dark:bg-[#101b17] dark:text-gray-100 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:border-transparent cursor-pointer">
-            {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            aria-label={ui("Sort results")} className="lg:text-lg lg:bg-transparent lg:border-none text-sm border border-gray-200 dark:border-[#20362d] dark:bg-[#101b17] dark:text-gray-100 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:border-transparent cursor-pointer">
+            {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{ui(o.label)}</option>)}
           </select>
         </div>
       </div>
@@ -712,15 +717,15 @@ export default function SearchClient({
       ) : businesses.length === 0 ? (
         <div className="state-panel text-center">
           {query&&<p className="rounded-full bg-[#f3f7f5] py-4 mb-8">{query}</p>}
-          <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">No results found</h3>
+          <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">{ui("No results found")}</h3>
           <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500 mb-6">
-            Try a different search term, city, or remove some filters
+            {ui("Try a different search term, city, or remove some filters")}
           </p>
           {(activeFilters>0||query||city)&&(
             <button onClick={clearAll}
               className="font-semibold text-white px-8 py-4 rounded-full"
               style={{ background:'#1D9E75' }}>
-              Clear all filters
+              {ui("Clear all filters")}
             </button>
           )}
         </div>
@@ -728,7 +733,7 @@ export default function SearchClient({
         <>
           <div className="grid gap-3.5 lg:gap-6">
             {visible.map(b => <DirectoryCard key={b.id} b={b} ready={!!time} save />)}
-            {!visible.length && <p>No open businesses among the listings loaded so far.</p>}
+            {!visible.length && <p>{ui("No open businesses among the listings loaded so far.")}</p>}
           </div>
 
           {/* Infinite scroll sentinel */}
@@ -736,12 +741,12 @@ export default function SearchClient({
             {loadingMore && (
               <div className="flex items-center gap-2 text-sm text-gray-400 dark:text-gray-500">
                 <Loader2 size={16} className="animate-spin" style={{ color:'#1D9E75' }} />
-                Loading more businesses…
+                {ui("Loading more businesses…")}
               </div>
             )}
             {!hasMore && businesses.length > 0 && (
               <p className="text-xs text-gray-400 dark:text-gray-500">
-                Showing all {total} business{total !== 1 ? 'es' : ''}
+                {ui("Showing all")} {total} {ui(total===1?'business':'businesses')}
               </p>
             )}
           </div>

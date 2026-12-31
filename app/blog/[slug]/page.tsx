@@ -1,3 +1,4 @@
+import { requestTranslator } from '@/lib/requestLocale'
 // app/blog/[slug]/page.tsx
 import ArticleShare from './ArticleShare'
 import Link from 'next/link'
@@ -32,6 +33,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BlogPostPage({ params }: Props) {
+  const ui = await requestTranslator()
+
   const { slug } = await params
   const supabase = await createClient()
 
@@ -61,7 +64,7 @@ export default async function BlogPostPage({ params }: Props) {
         <div className="max-w-3xl mx-auto px-4 pt-8">
           <Link href="/blog"
             className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800 mb-6">
-            <ArrowLeft size={14} /> Back to blog
+            <ArrowLeft size={14} /> {ui("Back to blog")}
           </Link>
 
           <div className="flex items-center gap-2 text-xs mb-4">
@@ -97,7 +100,7 @@ export default async function BlogPostPage({ params }: Props) {
             </span>
             {post.read_time && (
               <span className="flex items-center gap-1.5">
-                <Clock size={12} /> {post.read_time} min read
+                <Clock size={12} /> {post.read_time} {ui("min read")}
               </span>
             )}
             <span className="flex items-center gap-3 text-base font-bold"><span className="rounded-full p-3 bg-[#d6eee5] text-[#096451]">{(post.author||'Markeetee').slice(0,2)}</span>{post.author||'Markeetee'}</span><ArticleShare/>
@@ -145,23 +148,23 @@ export default async function BlogPostPage({ params }: Props) {
         <div className="max-w-3xl mx-auto px-4 pb-12">
           <div className="rounded-3xl p-8 text-white text-center" style={{ background: 'linear-gradient(135deg,#053528,#1D9E75)' }}>
             <p className="text-sm uppercase tracking-widest font-bold mb-2" style={{ color:'#9FE1CB' }}>
-              Discover more
+              {ui("Discover more")}
             </p>
             <h3 className="text-2xl md:text-3xl font-bold mb-3">
-              Find African-owned businesses near you.
+              {ui("Find African-owned businesses near you.")}
             </h3>
             <p className="text-green-100 mb-6 max-w-lg mx-auto">
-              Markeetee is the go-to directory for African restaurants, groceries, beauty salons and more across the US.
+              {ui("Markeetee is the go-to directory for African restaurants, groceries, beauty salons and more across the US.")}
             </p>
             <div className="flex gap-3 justify-center flex-wrap">
               <Link href="/search"
                 className="rounded-2xl px-6 py-3 font-bold bg-white"
                 style={{ color:'#085041' }}>
-                Explore businesses
+                {ui("Explore businesses")}
               </Link>
               <Link href="/map"
                 className="rounded-2xl px-6 py-3 font-bold border-2 border-white/40 text-white">
-                View map
+                {ui("View map")}
               </Link>
             </div>
           </div>
@@ -171,7 +174,7 @@ export default async function BlogPostPage({ params }: Props) {
       {/* ── Related posts ── */}
       {related && related.length > 0 && (
         <section className="max-w-6xl mx-auto px-4 py-16 border-t border-gray-100">
-          <h2 className="text-2xl font-bold text-gray-900 mb-8">Keep reading</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-8">{ui("Keep reading")}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {related.map(r => (
               <Link key={r.id} href={`/blog/${r.slug}`}

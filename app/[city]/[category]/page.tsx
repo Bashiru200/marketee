@@ -1,3 +1,4 @@
+import { requestTranslator } from '@/lib/requestLocale'
 import { cuisines, cuisineSlug, cuisineFilter } from '@/lib/cuisines'
 // app/[city]/[category]/page.tsx
 // SEO landing page for city + category combos
@@ -160,6 +161,8 @@ export async function generateMetadata(
 export default async function CityCategoryPage(
   { params }: { params: Promise<{ city: string; category: string }> }
 ) {
+  const ui = await requestTranslator()
+
   const { city, category } = await params
   const cityName = slugToCityName(city)
   const catInfo = Object.hasOwn(CATEGORY_MAP, category) ? CATEGORY_MAP[category] : undefined
@@ -240,11 +243,11 @@ export default async function CityCategoryPage(
 
       {/* Breadcrumbs */}
       <nav className="max-w-7xl mx-auto px-4 pt-6 text-xs flex items-center gap-1 text-gray-500">
-        <Link href="/" className="hover:text-gray-900">Home</Link>
+        <Link href="/" className="hover:text-gray-900">{ui("Home")}</Link>
         <ChevronRight size={11} />
         <Link href={`/${city}`} className="hover:text-gray-900">{cityName}</Link>
         <ChevronRight size={11} />
-        <span className="text-gray-900 font-semibold">{catInfo.displayName}</span>
+        <span className="text-gray-900 font-semibold">{ui(catInfo.displayName)}</span>
       </nav>
 
       {/* Hero */}
@@ -256,16 +259,16 @@ export default async function CityCategoryPage(
           </div>
           <div>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 leading-tight">
-	              Best {catInfo.displayName} in {place}
+	              {ui("Best")} {ui(catInfo.displayName)} {ui("in")} {place}
             </h1>
             <p className="text-sm text-gray-500 mt-2">
-              {rankedBusinesses.length} {rankedBusinesses.length === 1 ? 'business' : 'businesses'} · Updated {new Date().toLocaleDateString('en-US', { month:'long', year:'numeric' })}
+              {rankedBusinesses.length} {rankedBusinesses.length === 1 ? ui('business') : ui('businesses')} {ui("· Updated")} {new Date().toLocaleDateString(ui.formatLocale, { month:'long', year:'numeric' })}
             </p>
           </div>
         </div>
 
         <p className="text-gray-600 leading-7 max-w-3xl">
-	          {catInfo.longSeoCopy(place, rankedBusinesses.length)}
+	          {ui.locale==='fr' ? 'Découvrez les établissements de cette catégorie à '+place+' et consultez leurs coordonnées et les avis des clients.' : catInfo.longSeoCopy(place, rankedBusinesses.length)}
         </p>
       </section>
 
@@ -307,7 +310,7 @@ export default async function CityCategoryPage(
                         {biz.verified && (
                           <span className="font-bold px-2 py-0.5 rounded-full"
                             style={{ background:'#E1F5EE', color:'#085041' }}>
-                            ✓ Verified
+                            {ui("✓ Verified")}
                           </span>
                         )}
                         {biz.rating > 0 && (
@@ -339,18 +342,18 @@ export default async function CityCategoryPage(
                     <Link href={`/businesses/${biz.id}`}
                       className="text-xs font-semibold px-4 py-2 rounded-xl text-white hover:opacity-90"
                       style={{ background:'#1D9E75' }}>
-                      View details
+                      {ui("View details")}
                     </Link>
                     {biz.phone && (
                       <a href={`tel:${biz.phone}`}
                         className="text-xs font-semibold px-4 py-2 rounded-xl border border-gray-200 text-gray-700 hover:border-green-300 flex items-center gap-1">
-                        <Phone size={11} /> Call
+                        <Phone size={11} /> {ui("Call")}
                       </a>
                     )}
                     {biz.website && (
                       <a href={biz.website} target="_blank" rel="noopener noreferrer"
                         className="text-xs font-semibold px-4 py-2 rounded-xl border border-gray-200 text-gray-700 hover:border-green-300 flex items-center gap-1">
-                        <Globe size={11} /> Website
+                        <Globe size={11} /> {ui("Website")}
                       </a>
                     )}
                   </div>
@@ -365,7 +368,7 @@ export default async function CityCategoryPage(
           <Link href={`/${city}`}
             className="inline-flex items-center gap-2 text-sm font-semibold"
             style={{ color:'#1D9E75' }}>
-            <ArrowLeft size={13} /> All African businesses in {cityName}
+            <ArrowLeft size={13} /> {ui("All African businesses in")} {cityName}
           </Link>
         </div>
       </section>
@@ -374,15 +377,15 @@ export default async function CityCategoryPage(
       <section className="bg-white border-t border-gray-100 py-12">
         <div className="max-w-2xl mx-auto px-4 text-center">
           <h2 className="text-xl font-bold text-gray-900 mb-3">
-            Know an African-owned {catInfo.displayName.toLowerCase().slice(0, -1).replace(/^african /, '')} in {cityName}?
+            {ui("Know an African-owned")} {catInfo.displayName.toLowerCase().slice(0, -1).replace(/^african /, '')} {ui("in")} {cityName}?
           </h2>
           <p className="text-sm text-gray-500 mb-6">
-            Add it to Markeetee for free and help the diaspora find it.
+            {ui("Add it to Markeetee for free and help the diaspora find it.")}
           </p>
 	          <Link href="/businesses/new"
             className="inline-block rounded-xl px-6 py-3 text-sm font-bold text-white hover:opacity-90"
             style={{ background:'#1D9E75' }}>
-            List a business →
+            {ui("List a business →")}
           </Link>
         </div>
       </section>

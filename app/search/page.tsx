@@ -1,3 +1,4 @@
+import { requestTranslator } from '@/lib/requestLocale'
 import { businessKeywordFilters } from '@/lib/businessKeywords'
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
@@ -9,12 +10,15 @@ import SearchLoading from './loading'
 export const dynamic = 'force-dynamic'
 const PAGE_SIZE = 12
 
-export const metadata: Metadata = {
-  title: 'Search African-Owned Businesses',
-  description: 'Search African-owned restaurants, groceries, beauty services, fashion, wellness, and more across the United States.',
-  alternates: {
-    canonical: '/search',
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const ui = await requestTranslator()
+  return {
+    title: ui('Search African-Owned Businesses'),
+    description: 'Search African-owned restaurants, groceries, beauty services, fashion, wellness, and more across the United States.',
+    alternates: {
+      canonical: '/search',
+    },
+  }
 }
 
 const CATEGORIES = [

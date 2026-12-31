@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useState } from 'react'
 import { MapPin, X, Navigation } from 'lucide-react'
 
@@ -7,6 +8,8 @@ interface Props {
 }
 
 export default function LocationPrompt({ onLocation }: Props) {
+  const ui = useTranslator()
+
   const [show,     setShow]     = useState(false)
   const [loading,  setLoading]  = useState(false)
   const [denied,   setDenied]   = useState(false)
@@ -116,10 +119,10 @@ export default function LocationPrompt({ onLocation }: Props) {
                 </div>
                 <div>
                   <p className="font-bold text-white text-base leading-tight">
-                    Find businesses near you
+                    {ui("Find businesses near you")}
                   </p>
                   <p className="text-xs mt-0.5" style={{ color: '#9FE1CB' }}>
-                    Share your location for better results
+                    {ui("Share your location for better results")}
                   </p>
                 </div>
               </div>
@@ -136,21 +139,19 @@ export default function LocationPrompt({ onLocation }: Props) {
           <div className="px-5 py-4">
             {denied ? (
               <div className="text-center py-2">
-                <p className="text-sm text-gray-700 font-medium mb-1">Location access denied</p>
+                <p className="text-sm text-gray-700 font-medium mb-1">{ui("Location access denied")}</p>
                 <p className="text-xs text-gray-400 mb-4">
-                  Enable location access in your browser settings to discover
-                  African businesses near you.
+                  {ui("Enable location access in your browser settings to discover African businesses near you.")}
                 </p>
                 <button onClick={dismiss}
                   className="text-xs font-medium text-gray-500 hover:text-gray-700">
-                  Close
+                  {ui("Close")}
                 </button>
               </div>
             ) : (
               <>
                 <p className="text-sm text-gray-600 mb-4 leading-relaxed">
-                  Allow Markeetee to use your location to show you African businesses,
-                  restaurants, and services in your city and surrounding areas.
+                  {ui("Allow Markeetee to use your location to show you African businesses, restaurants, and services in your city and surrounding areas.")}
                 </p>
 
                 <div className="space-y-2 mb-4">
@@ -179,12 +180,12 @@ export default function LocationPrompt({ onLocation }: Props) {
                     {loading ? (
                       <>
                         <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        Detecting…
+                        {ui("Detecting…")}
                       </>
                     ) : (
                       <>
                         <Navigation size={14} />
-                        Allow location
+                        {ui("Allow location")}
                       </>
                     )}
                   </button>
@@ -192,12 +193,12 @@ export default function LocationPrompt({ onLocation }: Props) {
                     onClick={dismiss}
                     className="px-4 py-2.5 text-sm text-gray-500 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
                   >
-                    Not now
+                    {ui("Not now")}
                   </button>
                 </div>
 
                 <p className="text-[10px] text-gray-400 text-center mt-3">
-                  Your location is used only to find nearby businesses and is never stored on our servers.
+                  {ui("Your location is used only to find nearby businesses and is never stored on our servers.")}
                 </p>
               </>
             )}

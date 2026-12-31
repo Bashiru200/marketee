@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { AFRICAN_FLAGS } from '@/lib/africanFlags'
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
@@ -29,6 +30,8 @@ interface Props {
 }
 
 function BusinessCard({ b }: { b: BusinessRow }) {
+  const ui = useTranslator()
+
   const grad = GRADIENTS[b.category ?? ''] || GRADIENTS.services
   return (
     <div className="bg-[#FFFDF8] border border-[#E7DDCA] rounded-2xl overflow-hidden hover:border-green-400 hover:shadow-lg hover:shadow-[#085041]/10 transition-colors group">
@@ -39,11 +42,11 @@ function BusinessCard({ b }: { b: BusinessRow }) {
         }
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
         <div className="absolute top-2 left-2 flex gap-1">
-          {b.featured && <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500 text-white">Featured</span>}
-          {b.premium  && <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-green-600 text-white">Premium</span>}
+          {b.featured && <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500 text-white">{ui("Featured")}</span>}
+          {b.premium  && <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-green-600 text-white">{ui("Premium")}</span>}
           {b.verified && !b.featured && !b.premium && (
             <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/90 text-green-800 flex items-center gap-1">
-              <BadgeCheck size={9} /> Verified
+              <BadgeCheck size={9} /> {ui("Verified")}
             </span>
           )}
         </div>
@@ -83,13 +86,13 @@ function BusinessCard({ b }: { b: BusinessRow }) {
           <Link href={`/businesses/${b.id}`}
             className="flex-1 text-center text-xs font-medium text-white py-1.5 rounded-lg hover:opacity-90 transition-opacity"
             style={{ background: '#1D9E75' }}>
-            View Store
+            {ui("View Store")}
           </Link>
           {b.lat && b.lng && (
             <a href={`https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}`}
               target="_blank" rel="noopener noreferrer"
               className="flex items-center gap-1 text-xs border border-[#D9CBB4] text-[#5D716B] px-2.5 py-1.5 rounded-lg hover:border-green-400 hover:text-green-700 transition-colors">
-              <MapPin size={11} /> Map
+              <MapPin size={11} /> {ui("Map")}
             </a>
           )}
         </div>
@@ -99,6 +102,8 @@ function BusinessCard({ b }: { b: BusinessRow }) {
 }
 
 export default function BusinessGrid({ businesses, categories }: Props) {
+  const ui = useTranslator()
+
   const [query,        setQuery]        = useState('')
   const [city,         setCity]         = useState('')
   const [cat,          setCat]          = useState('')
@@ -147,14 +152,14 @@ export default function BusinessGrid({ businesses, categories }: Props) {
           <div className="flex-1 flex items-center gap-2 bg-white border border-[#D9CBB4] rounded-xl px-3 py-2 focus-within:ring-2 focus-within:border-transparent transition-all">
             <Search size={15} className="text-gray-400 flex-shrink-0" />
             <input value={query} onChange={e => { setQuery(e.target.value); setPage(1) }}
-              placeholder='Search by name, category, or tag'
+              placeholder={ui("Search by name, category, or tag")}
               className="flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400" />
             {query && <button onClick={() => { setQuery(''); setPage(1) }}><X size={14} className="text-gray-400" /></button>}
           </div>
           <div className="hidden sm:flex items-center gap-1.5 border border-[#D9CBB4] rounded-xl px-3 py-2 bg-white focus-within:ring-2 focus-within:border-transparent transition-all">
             <MapPin size={14} className="flex-shrink-0" style={{ color: '#1D9E75' }} />
             <input value={city} onChange={e => { setCity(e.target.value); setPage(1) }}
-              placeholder="Enter city or state"
+              placeholder={ui("Enter city or state")}
               className="w-28 text-sm outline-none bg-transparent text-gray-700 placeholder-gray-400" />
             {city && <button onClick={() => { setCity(''); setPage(1) }}><X size={12} className="text-gray-400" /></button>}
           </div>
@@ -162,7 +167,7 @@ export default function BusinessGrid({ businesses, categories }: Props) {
             className={`flex items-center gap-1.5 px-3 py-2 border rounded-xl text-sm font-medium transition-colors ${filtersOpen ? 'text-white border-green-600' : 'bg-white border-[#D9CBB4] text-gray-600'}`}
             style={filtersOpen ? { background: '#1D9E75' } : {}}>
             <SlidersHorizontal size={14} />
-            Filters
+            {ui("Filters")}
             {activeFilters.length > 0 && (
               <span className="bg-white/30 text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
                 {activeFilters.length}
@@ -176,11 +181,11 @@ export default function BusinessGrid({ businesses, categories }: Props) {
           <div className="max-w-7xl mx-auto px-4 pb-4">
             <div className="bg-[#FFFDF8] border border-[#E7DDCA] rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4 shadow-sm">
               <div>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Category</p>
+                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">{ui("Category")}</p>
                 <div className="flex flex-wrap gap-1.5">
                   <button onClick={() => { setCat(''); setPage(1) }}
                     className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${!cat ? 'text-white' : 'bg-gray-100 text-gray-600'}`}
-                    style={!cat ? { background: '#1D9E75' } : {}}>All</button>
+                    style={!cat ? { background: '#1D9E75' } : {}}>{ui("All")}</button>
                   {categories.map(c => (
                     <button key={c.id} onClick={() => { setCat(c.id === cat ? '' : c.id); setPage(1) }}
                       className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${cat === c.id ? 'text-white' : 'bg-gray-100 text-gray-600'}`}
@@ -191,7 +196,7 @@ export default function BusinessGrid({ businesses, categories }: Props) {
                 </div>
               </div>
               <div>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Price</p>
+                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">{ui("Price")}</p>
                 <div className="flex gap-2">
                   {['$','$$','$$$'].map(p => (
                     <button key={p} onClick={() => { setPrice(price === p ? '' : p); setPage(1) }}
@@ -203,11 +208,11 @@ export default function BusinessGrid({ businesses, categories }: Props) {
                 </div>
               </div>
               <div>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Features</p>
+                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">{ui("Features")}</p>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={verifiedOnly} onChange={e => { setVerifiedOnly(e.target.checked); setPage(1) }}
                     className="w-4 h-4 rounded" />
-                  <span className="text-sm text-gray-700">Verified only</span>
+                  <span className="text-sm text-gray-700">{ui("Verified only")}</span>
                 </label>
               </div>
             </div>
@@ -220,8 +225,8 @@ export default function BusinessGrid({ businesses, categories }: Props) {
         <div className="flex items-center justify-between mb-4">
           <p className="text-sm text-gray-500">
             <span className="font-medium text-gray-900">{filtered.length}</span>
-            {cat ? ` ${categories.find(c => c.id === cat)?.name}` : ' businesses'}
-            {city ? ` in ${city}` : ' near you'}
+            {cat ? ` ${categories.find(c => c.id === cat)?.name}` : ui(' businesses')}
+            {city ? ` in ${city}` : ui(' near you')}
           </p>
           <div className="flex items-center gap-2">
             <div className="flex gap-0.5 bg-gray-100 rounded-lg p-0.5">
@@ -234,8 +239,8 @@ export default function BusinessGrid({ businesses, categories }: Props) {
             </div>
             <select value={sort} onChange={e => { setSort(e.target.value); setPage(1) }}
               className="text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white text-gray-700 outline-none cursor-pointer">
-              <option value="rating">Top rated</option>
-              <option value="reviews">Most reviewed</option>
+              <option value="rating">{ui("Top rated")}</option>
+              <option value="reviews">{ui("Most reviewed")}</option>
               <option value="name">A–Z</option>
             </select>
           </div>
@@ -249,8 +254,8 @@ export default function BusinessGrid({ businesses, categories }: Props) {
             {price && <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-green-50 text-green-800">
               {price} <button onClick={()=>{setPrice('');setPage(1)}}><X size={11}/></button></span>}
             {verifiedOnly && <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-green-50 text-green-800">
-              Verified <button onClick={()=>{setVerifiedOnly(false);setPage(1)}}><X size={11}/></button></span>}
-            <button onClick={clearAll} className="text-xs text-gray-400 hover:text-red-500 transition-colors">Clear all</button>
+              {ui("Verified")} <button onClick={()=>{setVerifiedOnly(false);setPage(1)}}><X size={11}/></button></span>}
+            <button onClick={clearAll} className="text-xs text-gray-400 hover:text-red-500 transition-colors">{ui("Clear all")}</button>
           </div>
         )}
 
@@ -258,9 +263,9 @@ export default function BusinessGrid({ businesses, categories }: Props) {
         {paginated.length === 0 ? (
           <div className="text-center py-24">
             <Search size={36} className="text-gray-200 mx-auto mb-4" />
-            <h3 className="font-medium text-gray-700 mb-1">No businesses found</h3>
-            <p className="text-sm text-gray-400 mb-4">Try adjusting your search or removing some filters</p>
-            <button onClick={clearAll} className="text-sm font-medium underline" style={{ color: '#1D9E75' }}>Clear all filters</button>
+            <h3 className="font-medium text-gray-700 mb-1">{ui("No businesses found")}</h3>
+            <p className="text-sm text-gray-400 mb-4">{ui("Try adjusting your search or removing some filters")}</p>
+            <button onClick={clearAll} className="text-sm font-medium underline" style={{ color: '#1D9E75' }}>{ui("Clear all filters")}</button>
           </div>
         ) : view === 'grid' ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -280,7 +285,7 @@ export default function BusinessGrid({ businesses, categories }: Props) {
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-medium text-gray-900 truncate">{b.name}</p>
                     <div className="flex gap-1 flex-shrink-0">
-                      {b.featured && <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500 text-white">Featured</span>}
+                      {b.featured && <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500 text-white">{ui("Featured")}</span>}
                     </div>
                   </div>
                   <p className="text-xs text-gray-400 mb-1">{b.subcategory ?? b.category} · {AFRICAN_FLAGS[b.country ?? ''] || '🌍'} {b.country}</p>
@@ -293,7 +298,7 @@ export default function BusinessGrid({ businesses, categories }: Props) {
                     <span className="text-xs text-gray-400 flex items-center gap-1"><MapPin size={10} style={{color:'#1D9E75'}}/>{b.city}, {b.state}</span>
                     <Link href={`/businesses/${b.id}`}
                       className="text-xs font-medium text-white px-3 py-1.5 rounded-lg hover:opacity-90"
-                      style={{ background: '#1D9E75' }}>View</Link>
+                      style={{ background: '#1D9E75' }}>{ui("View")}</Link>
                   </div>
                 </div>
               </div>

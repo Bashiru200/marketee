@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useRef, useCallback } from 'react'
 import { Upload, X, Loader2, Image as ImageIcon } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -18,6 +19,8 @@ export default function ImageUpload({
   bucket, folder, currentUrl, onUpload, onRemove,
   shape = 'square', label = 'Upload image', maxSizeMB = 5,
 }: Props) {
+  const ui = useTranslator()
+
   const supabase   = createClient()
   const inputRef   = useRef<HTMLInputElement>(null)
   const [loading,  setLoading]  = useState(false)
@@ -90,7 +93,7 @@ export default function ImageUpload({
     <div className="space-y-1.5">
       {label && (
         <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide">
-          {label}
+          {ui(label)}
         </label>
       )}
 
@@ -115,13 +118,13 @@ export default function ImageUpload({
           <>
             <img
               src={preview}
-              alt="Preview"
+              alt={ui("Preview")}
               className="w-full h-full object-cover"
             />
             {/* Overlay on hover */}
             <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
               <span className="text-white text-xs font-medium flex items-center gap-1">
-                <Upload size={13} /> Change
+                <Upload size={13} /> {ui("Change")}
               </span>
             </div>
             {/* Remove button */}
@@ -143,8 +146,8 @@ export default function ImageUpload({
             }
             {!isCircle && !loading && (
               <p className="text-xs text-center px-2">
-                Click or drag to upload<br />
-                <span className="text-[10px]">JPG, PNG, WebP · max {maxSizeMB}MB</span>
+                {ui("Click or drag to upload")}<br />
+                <span className="text-[10px]">JPG, PNG, WebP · max {maxSizeMB}{ui("MB")}</span>
               </p>
             )}
           </div>
@@ -158,7 +161,7 @@ export default function ImageUpload({
       </div>
 
       {error && (
-        <p className="text-xs text-red-500">{error}</p>
+        <p className="text-xs text-red-500">{ui(error)}</p>
       )}
 
       <input

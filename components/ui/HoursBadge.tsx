@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useState } from 'react'
 import { getHoursStatus } from '@/lib/businessHours'
 
@@ -9,6 +10,8 @@ interface Props {
 }
 
 export default function HoursBadge({ hoursOpen, daysOpen, size = 'sm' }: Props) {
+  const ui = useTranslator()
+
   // Re-evaluate every minute so the badge updates when the business opens/closes
   const [tick, setTick] = useState(0)
 
@@ -66,11 +69,11 @@ export default function HoursBadge({ hoursOpen, daysOpen, size = 'sm' }: Props) 
         />
       )}
 
-      {label}
+      {ui(label.replace("Open · Closes","Open until"))}
 
       {/* Show minutes remaining when very close to closing */}
       {status === 'closing_soon' && closingIn !== undefined && closingIn <= 30 && (
-        <span style={{ opacity: 0.7 }}>· {closingIn}m left</span>
+        <span style={{ opacity: 0.7 }}>· {closingIn}{ui("m left")}</span>
       )}
     </span>
   )

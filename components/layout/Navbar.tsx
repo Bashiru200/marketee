@@ -1,7 +1,9 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import LanguageSwitcher from '@/components/ui/LanguageSwitcher'
 import { usePathname, useRouter } from 'next/navigation'
 import ListBusinessButton from '@/components/ui/ListBusinessButton'
 import ThemeToggle       from '@/components/ui/ThemeToggle'
@@ -13,6 +15,8 @@ import {
 import { useAuth } from '@/lib/auth'
 
 export default function Navbar() {
+  const ui = useTranslator()
+
   const pathname = usePathname()
   const info = ["/about","/contact","/how-it-works","/faq"].includes(pathname) || /^\/(account|blog|terms|privacy|businesses|store|settings)(\/|$)/.test(pathname)
   const router = useRouter()
@@ -61,7 +65,7 @@ export default function Navbar() {
 
   const menuItems = isOwner ? ownerMenu : customerMenu
 
-  if (pathname === '/admin' || pathname === '/dashboard' || pathname === '/auth/login' || pathname === '/auth/signup') return null
+  if (pathname === '/admin' || pathname === '/dashboard' || pathname === '/auth/login' || pathname === '/auth/signup') return <LanguageSwitcher className="fixed right-2 top-2 z-50 bg-white rounded-full p-1" />
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#E7DDCA] bg-white backdrop-blur dark:border-[#20362d] dark:bg-[#081913]/95">
@@ -79,24 +83,25 @@ export default function Navbar() {
           <span className="font-black text-xl lg:text-[28px] text-[#053528] dark:text-[#edf7f2]">Markeetee</span>
         </Link>
 
+        <LanguageSwitcher className="ml-3" />
         {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-3 lg:gap-6 xl:gap-10 font-medium xl:text-lg ml-auto mr-4">
+        <nav className="hidden lg:flex items-center gap-3 lg:gap-4 xl:gap-7 font-medium xl:text-lg ml-auto mr-4">
           {info ? [['/search','Explore'],['/how-it-works','How it works'],['/about','About'],['/contact','Contact']].map(([url,title]) =>
-            <Link key={url} href={url} aria-current={(pathname === url || (pathname === "/faq" && url === "/contact")) ? 'page' : undefined} className="aria-[current=page]:text-[#099f79] hover:text-[#099f79]">{title}</Link>
+            <Link key={url} href={url} aria-current={(pathname === url || (pathname === "/faq" && url === "/contact")) ? 'page' : undefined} className="aria-[current=page]:text-[#099f79] hover:text-[#099f79]">{ui(title)}</Link>
           ) : <>
-          <Link href="/search" className="text-[#099f79]">Explore</Link>
-          <Link href="/#categories" className="hidden lg:block">Categories</Link>
-          <Link href="/account/reviews">Reviews</Link>
-          <Link href="/#for-business">For business</Link>
+          <Link href="/search" className="text-[#099f79]">{ui("Explore")}</Link>
+          <Link href="/#categories" className="hidden lg:block">{ui("Categories")}</Link>
+          <Link href="/account/reviews">{ui("Reviews")}</Link>
+          <Link href="/#for-business">{ui("For business")}</Link>
           </>}
           {isOwner && (
             <Link href="/dashboard" className="text-sm font-semibold text-[#31594E] hover:text-[#085041] flex items-center gap-1.5 rounded-xl px-2 py-2 transition-colors dark:text-[#b8cec5] dark:hover:text-[#9FE1CB]">
-              <LayoutDashboard size={14} /> Dashboard
+              <LayoutDashboard size={14} /> {ui("Dashboard")}
             </Link>
           )}
           {isAdmin && (
             <Link href="/admin" className="text-sm font-medium px-3 py-1 rounded-lg transition-colors" style={{ background:'#085041', color:'white' }}>
-              Admin
+              {ui("Admin")}
             </Link>
           )}
 
@@ -138,7 +143,7 @@ export default function Navbar() {
                         <p className="text-xs text-gray-500 truncate">{user?.email}</p>
                         <span className="inline-block text-[10px] font-medium px-2 py-0.5 rounded-full mt-1 capitalize"
                           style={{ background: isOwner ? '#1D9E75' : '#E1F5EE', color: isOwner ? '#fff' : '#085041' }}>
-                          {isOwner ? 'Business owner' : 'Customer'}
+                          {isOwner ? ui('Business owner') : ui('Customer')}
                         </span>
                       </div>
                     </div>
@@ -151,7 +156,7 @@ export default function Navbar() {
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
                         <Icon size={15} className="text-gray-400 flex-shrink-0" />
-                        {label}
+                        {ui(label)}
                       </Link>
                     ))}
                     {!isOwner && (
@@ -161,7 +166,7 @@ export default function Navbar() {
                       >
                         <span className="flex items-center gap-3">
                           <Building2 size={15} style={{ color: '#1D9E75' }} className="flex-shrink-0" />
-                          List your business
+                          {ui("List your business")}
                         </span>
                       </ListBusinessButton>
                     )}
@@ -172,7 +177,7 @@ export default function Navbar() {
                     <button onClick={handleSignOut}
                       className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors">
                       <LogOut size={15} className="flex-shrink-0" />
-                      Sign out
+                      {ui("Sign out")}
                     </button>
                   </div>
                 </div>
@@ -180,9 +185,9 @@ export default function Navbar() {
             </div>
           ) : (
             <>
-              <Link href="/auth/login">Log in</Link>
+              <Link href="/auth/login">{ui("Log in")}</Link>
               <ListBusinessButton className="rounded-full bg-[#099f79] text-white font-semibold px-4 py-3">
-                Add business
+                {ui("Add business")}
               </ListBusinessButton>
             </>
           )}
@@ -194,7 +199,7 @@ export default function Navbar() {
         {/* Mobile hamburger */}
         <button
           type="button"
-          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          aria-label={mobileOpen ? ui('Close menu') : ui('Open menu')}
           aria-expanded={mobileOpen}
           className="lg:hidden rounded-lg p-2 text-[#31594E] hover:bg-white dark:text-[#b8cec5] dark:hover:bg-[#10231d]"
           onClick={() => setMobileOpen(!mobileOpen)}
@@ -218,10 +223,10 @@ export default function Navbar() {
               )}
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-gray-900 truncate">{profile?.name ?? displayName}</p>
-                <p className="text-xs text-gray-500 truncate">{user?.email}</p><Link href="/account/profile" onClick={()=>setMobileOpen(false)}>View profile ›</Link>
+                <p className="text-xs text-gray-500 truncate">{user?.email}</p><Link href="/account/profile" onClick={()=>setMobileOpen(false)}>{ui("View profile ›")}</Link>
                 <span className="inline-block text-[10px] font-medium px-2 py-0.5 rounded-full mt-0.5 capitalize"
                   style={{ background: isOwner ? '#1D9E75' : '#E1F5EE', color: isOwner ? '#fff' : '#085041' }}>
-                  {isOwner ? 'Business owner' : 'Customer'}
+                  {isOwner ? ui('Business owner') : ui('Customer')}
                 </span>
               </div>
             </div>
@@ -230,15 +235,15 @@ export default function Navbar() {
           <div className="px-4 py-3 space-y-1">
             <Link aria-current={pathname==="/search"?"page":undefined} href="/search" onClick={() => setMobileOpen(false)}
               className="flex items-center gap-2 py-2.5 text-sm font-medium text-[#31594E] border-b border-[#E7DDCA] dark:border-[#20362d] dark:text-[#b8cec5]">
-              <Search size={14} className="text-[#085041]" /> Explore businesses
+              <Search size={14} className="text-[#085041]" /> {ui("Explore businesses")}
             </Link>
             <Link href="/map" onClick={() => setMobileOpen(false)}
               className="flex items-center gap-2 py-2.5 text-sm font-medium text-[#31594E] border-b border-[#E7DDCA] dark:border-[#20362d] dark:text-[#b8cec5]">
-              <MapPin size={14} className="text-[#085041]" /> Map
+              <MapPin size={14} className="text-[#085041]" /> {ui("Map")}
             </Link>
             <Link href="/how-it-works" onClick={() => setMobileOpen(false)}
               className="flex items-center gap-2 py-2.5 text-sm font-medium text-[#31594E] border-b border-[#E7DDCA] dark:border-[#20362d] dark:text-[#b8cec5]">
-              <CircleHelp size={14} className="text-[#085041]" /> How it works
+              <CircleHelp size={14} className="text-[#085041]" /> {ui("How it works")}
             </Link>
             <Link href="/blog" onClick={() => setMobileOpen(false)}
               className="flex items-center gap-2 py-2.5 text-sm text-[#5D716B] border-b border-[#E7DDCA] dark:border-[#20362d] dark:text-[#9fb5ac]">
@@ -247,7 +252,7 @@ export default function Navbar() {
             <Link href="/contact" className="block px-3 py-2" onClick={() => setMobileOpen(false)}>Contact</Link>
             <Link href="/about" onClick={() => setMobileOpen(false)}
               className="flex items-center gap-2 py-2.5 text-sm text-[#5D716B] border-b border-[#E7DDCA] dark:border-[#20362d] dark:text-[#9fb5ac]">
-              About
+              {ui("About")}
             </Link>
 
             {isLoggedIn ? (
@@ -255,13 +260,13 @@ export default function Navbar() {
                 {isOwner && (
                   <Link href="/dashboard" onClick={() => setMobileOpen(false)}
                     className="flex items-center gap-2 py-2.5 text-sm text-gray-700 border-b border-gray-50">
-                    <LayoutDashboard size={14} className="text-gray-400" /> Dashboard
+                    <LayoutDashboard size={14} className="text-gray-400" /> {ui("Dashboard")}
                   </Link>
                 )}
                 {menuItems.map(({ icon: Icon, label, href }) => (
                   <Link key={label} href={href} onClick={() => setMobileOpen(false)}
                     className="flex items-center gap-2 py-2.5 text-sm text-gray-700 border-b border-gray-50">
-                    <Icon size={14} className="text-gray-400" /> {label}
+                    <Icon size={14} className="text-gray-400" /> {ui(label)}
                   </Link>
                 ))}
                 {!isOwner && (
@@ -271,31 +276,31 @@ export default function Navbar() {
                   >
                     <span className="flex items-center gap-2">
                       <Building2 size={14} style={{ color: '#1D9E75' }} />
-                      List your business
+                      {ui("List your business")}
                     </span>
                   </ListBusinessButton>
                 )}
                 <button onClick={handleSignOut}
                   className="w-full flex items-center gap-2 py-2.5 text-sm text-red-500 mt-1">
-                  <LogOut size={14} /> Sign out
+                  <LogOut size={14} /> {ui("Sign out")}
                 </button>
               </>
             ) : (
               <>
                 <Link href="/auth/login" onClick={() => setMobileOpen(false)}
                   className="flex items-center gap-2 py-2.5 text-sm font-medium text-[#31594E] border-b border-[#E7DDCA] dark:border-[#20362d] dark:text-[#b8cec5]">
-                  <User size={14} className="text-[#085041]" /> Log in
+                  <User size={14} className="text-[#085041]" /> {ui("Log in")}
                 </Link>
                 <div className="flex gap-2 mt-3">
                   <Link href="/auth/signup" onClick={() => setMobileOpen(false)}
                     className="flex-1 text-center text-white py-2.5 rounded-xl text-sm font-semibold"
                     style={{ background: '#085041' }}>
-                    Sign up free
+                    {ui("Sign up free")}
                   </Link>
                   <ListBusinessButton
                     className="flex-1 text-center py-2.5 rounded-xl text-sm font-semibold border-2"
                     style={{ borderColor: '#085041', color: '#085041' }}>
-                    List business
+                    {ui("List business")}
                   </ListBusinessButton>
                 </div>
               </>

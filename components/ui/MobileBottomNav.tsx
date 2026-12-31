@@ -1,10 +1,13 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Home, Search, MapPin, Heart, User, LayoutDashboard } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 
 export default function MobileBottomNav() {
+  const ui = useTranslator()
+
   const pathname = usePathname()
   const { isLoggedIn, isOwner } = useAuth()
 
@@ -65,7 +68,7 @@ export default function MobileBottomNav() {
                     />
                   )}
                 </div>
-                <span className="text-[13px] font-medium leading-none">{label}</span>
+                <span className="text-[13px] font-medium leading-none">{ui(label)}</span>
               </Link>
             )
           })}

@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -11,6 +12,8 @@ const EMAIL_TYPES = [
 ]
 
 function UnsubscribeContent() {
+  const ui = useTranslator()
+
   const params = useSearchParams()
 
   const success = params.get('success') === 'true'
@@ -49,13 +52,13 @@ function UnsubscribeContent() {
         <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4 bg-red-50">
           <AlertCircle size={24} className="text-red-500" />
         </div>
-        <h1 className="text-xl font-semibold text-gray-900 mb-2">Invalid link</h1>
+        <h1 className="text-xl font-semibold text-gray-900 mb-2">{ui("Invalid link")}</h1>
         <p className="text-sm text-gray-500 mb-6 leading-relaxed">
-          This unsubscribe link has expired or is invalid.<br />
-          Please use the link from your most recent email.
+          {ui("This unsubscribe link has expired or is invalid.")}<br />
+          {ui("Please use the link from your most recent email.")}
         </p>
         <Link href="/" className="text-sm font-medium" style={{ color: '#1D9E75' }}>
-          Go to Markeetee →
+          {ui("Go to Markeetee →")}
         </Link>
       </div>
     )
@@ -68,22 +71,22 @@ function UnsubscribeContent() {
         <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: '#E1F5EE' }}>
           <CheckCircle2 size={24} style={{ color: '#0F6E56' }} />
         </div>
-        <h1 className="text-xl font-semibold text-gray-900 mb-2">Unsubscribed</h1>
+        <h1 className="text-xl font-semibold text-gray-900 mb-2">{ui("Unsubscribed")}</h1>
         <p className="text-sm text-gray-500 mb-1 leading-relaxed">
-          <strong>{email || 'You'}</strong> have been unsubscribed from <strong>{label}</strong>.
+          <strong>{email || ui('You')}</strong> {ui("have been unsubscribed from")} <strong>{ui(label)}</strong>.
         </p>
         <p className="text-xs text-gray-400 mb-6">
-          You may still receive transactional emails like password resets and security alerts.
+          {ui("You may still receive transactional emails like password resets and security alerts.")}
         </p>
         <div className="flex flex-col gap-2 items-center">
           <Link href="/"
             className="text-sm font-semibold text-white px-6 py-2.5 rounded-xl"
             style={{ background: '#1D9E75' }}>
-            Go to Markeetee
+            {ui("Go to Markeetee")}
           </Link>
           <Link href="/account/settings"
             className="text-xs text-gray-400 hover:text-gray-600 transition-colors">
-            Manage all email preferences
+            {ui("Manage all email preferences")}
           </Link>
         </div>
       </div>
@@ -96,10 +99,10 @@ function UnsubscribeContent() {
         <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: '#E1F5EE' }}>
           <CheckCircle2 size={24} style={{ color: '#0F6E56' }} />
         </div>
-        <h1 className="text-xl font-semibold text-gray-900 mb-2">Preferences saved</h1>
-        <p className="text-sm text-gray-500 mb-6">Your email preferences have been updated.</p>
+        <h1 className="text-xl font-semibold text-gray-900 mb-2">{ui("Preferences saved")}</h1>
+        <p className="text-sm text-gray-500 mb-6">{ui("Your email preferences have been updated.")}</p>
         <Link href="/" className="text-sm font-semibold text-white px-6 py-2.5 rounded-xl" style={{ background: '#1D9E75' }}>
-          Go to Markeetee
+          {ui("Go to Markeetee")}
         </Link>
       </div>
     )
@@ -111,10 +114,10 @@ function UnsubscribeContent() {
         <Mail size={22} style={{ color: '#085041' }} />
       </div>
       <h1 className="text-xl font-semibold text-gray-900 text-center mb-1">
-        Email preferences
+        {ui("Email preferences")}
       </h1>
       <p className="text-sm text-gray-500 text-center mb-6">
-        Choose which emails you'd like to receive from Markeetee
+        {ui("Choose which emails you'd like to receive from Markeetee")}
       </p>
 
       <div className="space-y-2 mb-6">
@@ -129,7 +132,7 @@ function UnsubscribeContent() {
               className="mt-0.5 accent-green-600 flex-shrink-0"
             />
             <div>
-              <p className="text-sm font-medium text-gray-900">{label}</p>
+              <p className="text-sm font-medium text-gray-900">{ui(label)}</p>
               <p className="text-xs text-gray-500 mt-0.5">{desc}</p>
             </div>
           </label>
@@ -145,8 +148,8 @@ function UnsubscribeContent() {
           className="accent-red-500 flex-shrink-0"
         />
         <div>
-          <p className="text-sm font-medium text-red-700">Unsubscribe from all emails</p>
-          <p className="text-xs text-red-400 mt-0.5">You'll only receive essential security emails</p>
+          <p className="text-sm font-medium text-red-700">{ui("Unsubscribe from all emails")}</p>
+          <p className="text-xs text-red-400 mt-0.5">{ui("You'll only receive essential security emails")}</p>
         </div>
       </label>
 
@@ -157,13 +160,13 @@ function UnsubscribeContent() {
       <button onClick={handleSave} disabled={saving}
         className="w-full py-2.5 text-white rounded-xl text-sm font-semibold disabled:opacity-60"
         style={{ background: '#1D9E75' }}>
-        {saving ? <span className="flex items-center justify-center gap-2"><Loader2 size={14} className="animate-spin" />Saving…</span> : 'Save preferences'}
+        {saving ? <span className="flex items-center justify-center gap-2"><Loader2 size={14} className="animate-spin" />{ui("Saving…")}</span> : ui('Save preferences')}
       </button>
 
       <p className="text-xs text-gray-400 text-center mt-4">
-        You can also manage preferences in your{' '}
+        {ui("You can also manage preferences in your")}{' '}
         <Link href="/account/settings" className="font-medium" style={{ color: '#0F6E56' }}>
-          account settings
+          {ui("account settings")}
         </Link>.
       </p>
     </>

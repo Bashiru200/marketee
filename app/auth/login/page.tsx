@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 
 import {
   useEffect,
@@ -40,6 +41,8 @@ const BRAND = {
 }
 
 export default function LoginPage() {
+  const ui = useTranslator()
+
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
 
@@ -335,21 +338,21 @@ export default function LoginPage() {
 
   return (
     <AccessLayout>
-      <h1 className={s.welcome}><span className={s.desktop}>Log in</span><span className={s.mobile}>Welcome back</span></h1>
+      <h1 className={s.welcome}><span className={s.desktop}>{ui("Log in")}</span><span className={s.mobile}>{ui("Welcome back")}</span></h1>
       <p className={s.sub}>
-        <span className={s.desktop}>New here? <Link href="/auth/signup">Create an account</Link></span>
-        <span className={s.mobile}>Log in to see your saved places and reviews.</span>
+        <span className={s.desktop}>{ui("New here?")} <Link href="/auth/signup">{ui("Create an account")}</Link></span>
+        <span className={s.mobile}>{ui("Log in to see your saved places and reviews.")}</span>
       </p>
       <button type="button" className={s.alt} disabled={!!providerLoading} onClick={() => handleOAuth('google')}>
-        {providerLoading === 'google' ? 'Connecting…' : 'Continue with Google'}
+        {providerLoading === 'google' ? ui('Connecting…') : ui('Continue with Google')}
       </button>
       {appleEnabled && <button type="button" className={s.alt} disabled={!!providerLoading} onClick={() => handleOAuth('apple')}>
-        {providerLoading === 'apple' ? 'Connecting…' : 'Continue with Apple'}
+        {providerLoading === 'apple' ? ui('Connecting…') : ui('Continue with Apple')}
       </button>}
       <button type="button" className={s.alt} onClick={() => changeMode(mode === 'magic' ? 'password' : 'magic')}>
-        {mode === 'magic' ? 'Use a password' : 'Email me a sign-in link'}
+        {mode === 'magic' ? ui('Use a password') : ui('Email me a sign-in link')}
       </button>
-      <div className={s.divider}>or</div>
+      <div className={s.divider}>{ui("or")}</div>
       <div className={s.fields}>
               {mode === 'password' ? (
                 <PasswordLoginForm
@@ -423,8 +426,8 @@ export default function LoginPage() {
               )}
 
       </div>
-      <div className={s.mobile}><p className="mt-6 text-center font-semibold">New here? <Link href="/auth/signup">Create an account</Link></p></div>
-      <p className={s.note}>By logging in you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
+      <div className={s.mobile}><p className="mt-6 text-center font-semibold">{ui("New here?")} <Link href="/auth/signup">{ui("Create an account")}</Link></p></div>
+      <p className={s.note}>{ui("By logging in you agree to our")} <Link href="/terms">{ui("Terms")}</Link> {ui("and our")} <Link href="/privacy">{ui("Privacy Policy")}</Link>.</p>
     </AccessLayout>
   )
 }
@@ -460,6 +463,8 @@ function PasswordLoginForm({
     event: FormEvent<HTMLFormElement>,
   ) => void
 }) {
+  const ui = useTranslator()
+
   return (
     <div className="mt-5">
       {error ? (
@@ -475,7 +480,7 @@ function PasswordLoginForm({
         className="space-y-5"
       >
         <FormField
-          label="Email address"
+          label={ui("Email address")}
           error={fieldErrors.email}
         >
           <InputWithIcon
@@ -490,7 +495,7 @@ function PasswordLoginForm({
         </FormField>
 
         <FormField
-          label="Password"
+          label={ui("Password")}
           error={fieldErrors.password}
         >
           <PasswordField
@@ -504,7 +509,7 @@ function PasswordLoginForm({
 
         <label className={s.check}>
           <input type="checkbox" name="remember" defaultChecked />
-          Keep me logged in
+          {ui("Keep me logged in")}
         </label>
 
         <button
@@ -521,11 +526,11 @@ function PasswordLoginForm({
                 size={16}
                 className="animate-spin"
               />
-              Signing in…
+              {ui("Signing in…")}
             </>
           ) : (
             <>
-              Log in
+              {ui("Log in")}
               <ArrowRight size={16} />
             </>
           )}
@@ -560,6 +565,8 @@ function MagicLinkForm({
     event: FormEvent<HTMLFormElement>,
   ) => void
 }) {
+  const ui = useTranslator()
+
   if (sent) {
     return (
       <div className="mt-6 rounded-3xl border border-emerald-100 bg-[#F4FBF8] px-6 py-8 text-center">
@@ -574,16 +581,15 @@ function MagicLinkForm({
         </div>
 
         <h2 className="mt-5 text-xl font-extrabold text-gray-950">
-          Check your email
+          {ui("Check your email")}
         </h2>
 
         <p className="mt-3 text-sm leading-7 text-gray-500">
-          We sent a secure sign-in link to{' '}
+          {ui("We sent a secure sign-in link to")}{' '}
           <strong className="break-all text-gray-800">
             {email}
           </strong>
-          . Open the message and click the link
-          to access your account.
+          {ui(". Open the message and click the link to access your account.")}
         </p>
 
         <div className="mt-5 flex items-start gap-3 rounded-2xl bg-white p-4 text-left">
@@ -594,9 +600,7 @@ function MagicLinkForm({
           />
 
           <p className="text-xs leading-5 text-gray-500">
-            The link expires after a limited
-            period. Check your spam or promotions
-            folder if it does not appear.
+            {ui("The link expires after a limited period. Check your spam or promotions folder if it does not appear.")}
           </p>
         </div>
 
@@ -606,7 +610,7 @@ function MagicLinkForm({
           className="mt-6 text-sm font-bold hover:underline"
           style={{ color: BRAND.primary }}
         >
-          Use a different email
+          {ui("Use a different email")}
         </button>
       </div>
     )
@@ -627,7 +631,7 @@ function MagicLinkForm({
         className="space-y-5"
       >
         <FormField
-          label="Email address"
+          label={ui("Email address")}
           error={fieldError}
         >
           <InputWithIcon
@@ -662,13 +666,11 @@ function MagicLinkForm({
                   color: BRAND.primary,
                 }}
               >
-                Sign in without a password
+                {ui("Sign in without a password")}
               </p>
 
               <p className="mt-1 text-xs leading-5 text-gray-500">
-                We will email you a secure,
-                one-time link that signs you into
-                your existing account.
+                {ui("We will email you a secure, one-time link that signs you into your existing account.")}
               </p>
             </div>
           </div>
@@ -688,12 +690,12 @@ function MagicLinkForm({
                 size={16}
                 className="animate-spin"
               />
-              Sending sign-in link…
+              {ui("Sending sign-in link…")}
             </>
           ) : (
             <>
               <Sparkles size={16} />
-              Send magic link
+              {ui("Send magic link")}
             </>
           )}
         </button>
@@ -711,11 +713,13 @@ function FormField({
   error?: string
   children: React.ReactNode
 }) {
+  const ui = useTranslator()
+
   return (
     <div>
       <label className="mb-2 block text-sm font-bold text-gray-800">
-        {label}
-        {label === 'Password' && <Link className="float-right text-[#008566] text-sm" href="/auth/forgot-password">Forgot?</Link>}
+        {ui(label)}
+        {label === ui('Password') && <Link className="float-right text-[#008566] text-sm" href="/auth/forgot-password">{ui("Forgot?")}</Link>}
       </label>
 
       {children}
@@ -744,6 +748,8 @@ function InputWithIcon({
   onChange: (value: string) => void
   onBlur?: () => void
 }) {
+  const ui = useTranslator()
+
   return (
     <div className="relative">
       <Icon
@@ -754,7 +760,7 @@ function InputWithIcon({
       <input
         type={type}
         value={value}
-        placeholder={placeholder}
+        placeholder={ui(placeholder)}
         autoComplete={autoComplete}
         onChange={(event) =>
           onChange(event.target.value)
@@ -779,6 +785,8 @@ function PasswordField({
   onBlur: () => void
   onToggle: () => void
 }) {
+  const ui = useTranslator()
+
   return (
     <div className="relative">
       <Lock
@@ -803,8 +811,8 @@ function PasswordField({
         onClick={onToggle}
         aria-label={
           visible
-            ? 'Hide password'
-            : 'Show password'
+            ? ui('Hide password')
+            : ui('Show password')
         }
         className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-gray-700"
       >
@@ -825,6 +833,8 @@ function ErrorAlert({
   message: string
   onDismiss: () => void
 }) {
+  const ui = useTranslator()
+
   return (
     <div
       role="alert"
@@ -835,7 +845,7 @@ function ErrorAlert({
       </div>
 
       <p className="min-w-0 flex-1 text-sm leading-6 text-red-700">
-        {message}
+        {ui(message)}
       </p>
 
       <button
@@ -843,7 +853,7 @@ function ErrorAlert({
         onClick={onDismiss}
         className="text-xs font-bold text-red-600"
       >
-        Dismiss
+        {ui("Dismiss")}
       </button>
     </div>
   )

@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 
 import { useState } from 'react'
 import { Plus, Minus } from 'lucide-react'
@@ -182,25 +183,27 @@ const featured = [
 const all = [...featured, ...questions.filter(item => !featured.includes(item))]
 
 export default function FAQPage() {
+  const ui = useTranslator()
+
   const [search,setSearch] = useState('')
   const [category,setCategory] = useState('All')
   const [expanded,setExpanded] = useState<string | null>(featured[0].q)
   const [more,setMore] = useState(false)
   const term = search.trim().toLowerCase()
   const results = all.filter(item => (category === 'All' || item.category === category)
-    && [item.q,item.a,item.section].some(value => value.toLowerCase().includes(term)))
+    && [item.q,item.a,item.section].some(value => ui(value).toLowerCase().includes(term)))
   const limited = !more && !term && category === 'All'
   return <div className="bg-[#f3f7f5] text-[#132820] dark:bg-[#081913] dark:text-white">
     <div className="max-w-7xl mx-auto w-[calc(100%-40px)] lg:w-[89%] pt-8 lg:pt-14 pb-10 lg:pb-16">
-      <h1 className="font-bold tracking-tight text-[30px] leading-[1.06] lg:text-[56px]">Frequently asked questions</h1>
-      <input type="search" aria-label="Search the help center" placeholder="Search the help center"
+      <h1 className="font-bold tracking-tight text-[30px] leading-[1.06] lg:text-[56px]">{ui("Frequently asked questions")}</h1>
+      <input type="search" aria-label={ui("Search the help center")} placeholder={ui("Search the help center")}
         className="mt-8 w-full max-w-[640px] bg-white dark:bg-[#17372c] rounded-full h-[52px] lg:h-16 px-6 lg:px-9 lg:text-lg placeholder:text-[#50645a] dark:placeholder:text-gray-300"
         value={search} onChange={e => {setSearch(e.target.value); setExpanded(null)}}/>
       <div className="mt-5 lg:mt-6 flex gap-2 lg:gap-3 overflow-auto text-sm lg:text-base font-medium">
         {['All','Customers','Businesses','Account','Reviews'].map(name =>
           <button key={name} aria-pressed={category === name}
             onClick={() => {setCategory(name);setMore(false);setExpanded(name === 'All' ? featured[0].q : null)}}
-            className="rounded-full bg-white dark:bg-[#17372c] px-5 h-10 lg:h-[46px] aria-pressed:bg-[#099f79] dark:aria-pressed:bg-[#099f79] aria-pressed:text-white cursor-pointer">{name}</button>)}
+            className="rounded-full bg-white dark:bg-[#17372c] px-5 h-10 lg:h-[46px] aria-pressed:bg-[#099f79] dark:aria-pressed:bg-[#099f79] aria-pressed:text-white cursor-pointer">{ui(name)}</button>)}
       </div>
       <div className="mt-8 lg:mt-[54px] grid lg:grid-cols-[minmax(0,1fr)_260px] gap-7 lg:gap-[7vw] items-start">
         <section aria-label="Questions">
@@ -211,19 +214,19 @@ export default function FAQPage() {
               return <article key={q} className="border-t-2">
                 <h2><button aria-expanded={open} onClick={() => setExpanded(open ? null : q)}
                   className="flex w-full items-start lg:items-center justify-between gap-2 min-h-[74px] lg:min-h-[88px] py-4 text-left font-bold tracking-tight text-[17px] lg:text-[26px] leading-tight cursor-pointer">
-                  {q}<Icon aria-hidden className="shrink-0 text-[#099f79] size-5 lg:size-7"/>
+                  {ui(q)}<Icon aria-hidden className="shrink-0 text-[#099f79] size-5 lg:size-7"/>
                 </button></h2>
-                {open && <p className="pb-11 lg:pb-14 text-[15px] lg:text-[19px] leading-[1.45] max-w-[760px] text-[#50645a] dark:text-gray-300">{a}</p>}
+                {open && <p className="pb-11 lg:pb-14 text-[15px] lg:text-[19px] leading-[1.45] max-w-[760px] text-[#50645a] dark:text-gray-300">{ui(a)}</p>}
               </article>
             })}
           </div>
-          {!results.length && <p role="status" className="py-6">No matches. Try another keyword or category.</p>}
-          {!term && category === 'All' && <button className="mt-4 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:underline" onClick={() => setMore(!more)}>{more ? 'Show fewer questions' : 'See all questions'}</button>}
+          {!results.length && <p role="status" className="py-6">{ui("No matches. Try another keyword or category.")}</p>}
+          {!term && category === 'All' && <button className="mt-4 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:underline" onClick={() => setMore(!more)}>{more ? ui('Show fewer questions') : ui('See all questions')}</button>}
         </section>
         <aside className="directory-sidebar p-5 lg:p-6 lg:min-h-[330px]">
-          <h2 className="text-[22px] lg:text-[26px] font-bold tracking-tight">Still need help?</h2>
-          <p className="mt-2 lg:mt-10 text-[#bed0c9]">We aim to reply within one working day.</p>
-          <Link href="/contact" className="mt-6 lg:mt-16 block rounded-full bg-[#099f79] text-white font-semibold text-center py-3 max-w-[212px]">Contact us</Link>
+          <h2 className="text-[22px] lg:text-[26px] font-bold tracking-tight">{ui("Still need help?")}</h2>
+          <p className="mt-2 lg:mt-10 text-[#bed0c9]">{ui("We aim to reply within one working day.")}</p>
+          <Link href="/contact" className="mt-6 lg:mt-16 block rounded-full bg-[#099f79] text-white font-semibold text-center py-3 max-w-[212px]">{ui("Contact us")}</Link>
         </aside>
       </div>
     </div>

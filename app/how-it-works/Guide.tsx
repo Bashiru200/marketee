@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -19,23 +20,25 @@ const owners = [
 ]
 
 export default function Guide() {
+  const ui = useTranslator()
+
   const [business, setBusiness] = useState(false)
   return <div className={s.page}>
     <div className={s.wrap}><div className={s.steps}>
-      <h1>Find it. Compare it. Go.</h1>
-      <p>Using Markeetee takes about a minute.<span className="hidden lg:inline"> Here’s how it works for customers and for businesses.</span></p>
+      <h1>{ui("Find it. Compare it. Go.")}</h1>
+      <p>{ui("Using Markeetee takes about a minute.")}<span className="hidden lg:inline"> {ui("Here’s how it works for customers and for businesses.")}</span></p>
       <div className={s.tabs}>
-        <button aria-pressed={!business} onClick={() => setBusiness(false)}>For customers</button>
-        <button aria-pressed={business} onClick={() => setBusiness(true)}>For businesses</button>
+        <button aria-pressed={!business} onClick={() => setBusiness(false)}>{ui("For customers")}</button>
+        <button aria-pressed={business} onClick={() => setBusiness(true)}>{ui("For businesses")}</button>
       </div>
       <div>{(business ? owners : customers).map(([title,body,image],i) => <section className={s.step} key={title}>
         <div className={s.photo}><Image fill sizes="(max-width:900px) 90vw,40vw" src={`/images/${image}.jpeg`} alt=""/></div>
-        <div><span>Step {i+1}</span><h2>{title}</h2><p>{body}</p></div>
+        <div><span>{ui("Step")} {i+1}</span><h2>{ui(title)}</h2><p>{ui(body)}</p></div>
       </section>)}</div>
     </div></div>
     <section className={s.green}><div className={s.wrap}>
-      <h2 className={s.cta}>{business ? 'Ready to put your business on the map?' : 'Ready to find your next favorite local?'}</h2>
-      <div className={s.actions}>{business ? <ListBusinessButton className={s.pill}>Add your business</ListBusinessButton> : <Link className={s.pill} href="/map">Explore the map</Link>}</div>
+      <h2 className={s.cta}>{business ? ui('Ready to put your business on the map?') : ui('Ready to find your next favorite local?')}</h2>
+      <div className={s.actions}>{business ? <ListBusinessButton className={s.pill}>{ui("Add your business")}</ListBusinessButton> : <Link className={s.pill} href="/map">{ui("Explore the map")}</Link>}</div>
     </div></section>
   </div>
 }

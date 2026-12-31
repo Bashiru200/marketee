@@ -1,3 +1,4 @@
+import { Localized } from '@/components/ui/LocaleProvider'
 import { AFRICAN_FLAGS } from '@/lib/africanFlags'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -76,12 +77,12 @@ export default function BusinessCard({ business: b }: { business: BusinessCardBu
         <div className="absolute top-3 left-3 flex gap-2">
           {b.featured && (
             <span className="bg-amber-500 text-white text-xs px-2 py-1 rounded-full">
-              Featured
+              <Localized text={"Featured"} />
             </span>
           )}
           {b.premium && (
             <span className="bg-[#1D9E75] text-white text-xs px-2 py-1 rounded-full">
-              Premium
+              <Localized text={"Premium"} />
             </span>
           )}
         </div>
@@ -178,7 +179,7 @@ export default function BusinessCard({ business: b }: { business: BusinessCardBu
               hover:opacity-90
             "
           >
-            View Store
+            <Localized text={"View Store"} />
           </Link>
 
           {b.lat && b.lng && (

@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { Metrics, Rows, Copy } from '@/components/ui/Skeletons'
 import { useEffect, useState } from 'react'
 import {
@@ -34,6 +35,8 @@ type FilterTab = 'all' | 'flagged' | 'five_star' | 'one_star'
 type SortBy    = 'newest' | 'oldest' | 'lowest' | 'highest'
 
 export default function ReviewModeration({initialQuery = '',flaggedOnly = false}: {initialQuery?:string; flaggedOnly?:boolean}) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { log }  = useAuditLog()
 
@@ -186,7 +189,7 @@ export default function ReviewModeration({initialQuery = '',flaggedOnly = false}
           <div key={label} className="bg-white rounded-2xl p-4 border border-gray-100">
             <Icon size={16} className="mb-2" style={{ color }} />
             <p className="text-2xl font-bold text-gray-900">{value}</p>
-            <p className="text-xs text-gray-400 mt-0.5">{label}</p>
+            <p className="text-xs text-gray-400 mt-0.5">{ui(label)}</p>
           </div>
         ))}
       </div>
@@ -199,7 +202,7 @@ export default function ReviewModeration({initialQuery = '',flaggedOnly = false}
           <div className="flex items-center gap-2 flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
             <Search size={14} className="text-gray-400 flex-shrink-0" />
             <input value={query} onChange={e => setQuery(e.target.value)}
-              placeholder="Search reviews, authors, or businesses…"
+              placeholder={ui("Search reviews, authors, or businesses…")}
               className="flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400" />
             {query && <button onClick={() => setQuery('')}><X size={13} className="text-gray-400" /></button>}
           </div>
@@ -209,10 +212,10 @@ export default function ReviewModeration({initialQuery = '',flaggedOnly = false}
             <Filter size={13} className="text-gray-400" />
             <select value={sortBy} onChange={e => setSortBy(e.target.value as SortBy)}
               className="text-sm text-gray-700 bg-transparent outline-none cursor-pointer">
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
-              <option value="lowest">Lowest rated</option>
-              <option value="highest">Highest rated</option>
+              <option value="newest">{ui("Newest first")}</option>
+              <option value="oldest">{ui("Oldest first")}</option>
+              <option value="lowest">{ui("Lowest rated")}</option>
+              <option value="highest">{ui("Highest rated")}</option>
             </select>
           </div>
         </div>
@@ -225,7 +228,7 @@ export default function ReviewModeration({initialQuery = '',flaggedOnly = false}
               style={tab === t.id
                 ? { background: t.color ?? '#1D9E75', color:'white' }
                 : { color:'#6B7280', background:'white', border:'1px solid #E5E7EB' }}>
-              {t.label}
+              {ui(t.label)}
               <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${tab===t.id?'bg-white/20 text-white':'bg-gray-100 text-gray-500'}`}>
                 {t.count}
               </span>
@@ -237,13 +240,13 @@ export default function ReviewModeration({initialQuery = '',flaggedOnly = false}
         {filtered.length === 0 ? (
           <div className="text-center py-12 text-gray-400">
             <MessageSquare size={28} className="mx-auto mb-3 opacity-30" />
-            <p className="text-sm">No reviews found</p>
+            <p className="text-sm">{ui("No reviews found")}</p>
           </div>
         ) : (
           <div className="moderation grid gap-6 lg:grid-cols-[45fr_55fr] bg-[#f3f7f5] pt-5">
             <div className="space-y-4">{filtered.map(r=><button key={r.id} onClick={()=>setSelected(r.id)} aria-pressed={currentReview===r} className="flex items-center gap-4 p-5 text-left w-full bg-white aria-pressed:bg-[#d6eee5]">
-              <span className="rounded-full bg-[#d6eee5] p-3">{r.profiles?.name?.slice(0,2)||'?'}</span><span><b>{r.profiles?.name||'Anonymous'} · {r.businesses?.name}</b>
-              <span className="block my-1 text-sm">{r.rating} ★ {r.flagged&&<strong className="text-red-700">Flagged</strong>}</span>
+              <span className="rounded-full bg-[#d6eee5] p-3">{r.profiles?.name?.slice(0,2)||'?'}</span><span><b>{r.profiles?.name||ui('Anonymous')} · {r.businesses?.name}</b>
+              <span className="block my-1 text-sm">{r.rating} ★ {r.flagged&&<strong className="text-red-700">{ui("Flagged")}</strong>}</span>
               <small>{new Date(r.created_at).toLocaleDateString()}</small></span></button>)}</div>
             {[currentReview].map(r => (
               <div key={r.id}
@@ -266,7 +269,7 @@ export default function ReviewModeration({initialQuery = '',flaggedOnly = false}
 
                   {/* Content */}
                   <div className="flex-1 min-w-0">
-                    <h2 className="mb-4">Review on {r.businesses?.name}</h2>
+                    <h2 className="mb-4">{ui("Review on")} {r.businesses?.name}</h2>
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       {/* Stars */}
                       <div className="flex gap-0.5">
@@ -276,7 +279,7 @@ export default function ReviewModeration({initialQuery = '',flaggedOnly = false}
                         ))}
                       </div>
                       <span className="text-xs font-medium text-gray-700">
-                        {r.profiles?.name ?? r.profiles?.email ?? 'Unknown user'}
+                        {r.profiles?.name ?? r.profiles?.email ?? ui('Unknown user')}
                       </span>
                       <span className="text-xs text-gray-400">→</span>
                       {r.businesses && (
@@ -289,17 +292,17 @@ export default function ReviewModeration({initialQuery = '',flaggedOnly = false}
                       )}
                       {r.flagged && (
                         <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-600 flex items-center gap-1">
-                          <Flag size={9} /> Flagged
+                          <Flag size={9} /> {ui("Flagged")}
                         </span>
                       )}
                       {r.verified && (
                         <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
                           style={{ background:'#E1F5EE', color:'#085041' }}>
-                          Verified
+                          {ui("Verified")}
                         </span>
                       )}
                       <span className="text-xs text-gray-400 ml-auto">
-                        {new Date(r.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+                        {new Date(r.created_at).toLocaleDateString(ui.formatLocale,{month:'short',day:'numeric',year:'numeric'})}
                       </span>
                     </div>
 
@@ -317,13 +320,13 @@ export default function ReviewModeration({initialQuery = '',flaggedOnly = false}
                         onClick={() => setExpanded(expanded === r.id ? null : r.id)}
                         className="text-xs mt-1 hover:underline"
                         style={{ color:'#1D9E75' }}>
-                        {expanded === r.id ? 'Show less' : 'Read more'}
+                        {expanded === r.id ? ui('Show less') : ui('Read more')}
                       </button>
                     )}
 
                     {r.profiles&&<div className="border-y border-[#cbdad4] py-6 my-5">
-                      <h3 className="text-sm uppercase tracking-wider">Reviewer history in loaded reviews</h3>
-                      <p className="mt-3">{reviews.filter(item=>item.profiles?.id===r.profiles?.id).length} reviews · {reviews.filter(item=>item.profiles?.id===r.profiles?.id&&item.flagged).length} flagged</p>
+                      <h3 className="text-sm uppercase tracking-wider">{ui("Reviewer history in loaded reviews")}</h3>
+                      <p className="mt-3">{reviews.filter(item=>item.profiles?.id===r.profiles?.id).length} {ui("reviews ·")} {reviews.filter(item=>item.profiles?.id===r.profiles?.id&&item.flagged).length} {ui("flagged")}</p>
                     </div>}
                     {/* Author email */}
                     {r.profiles?.email && (
@@ -337,7 +340,7 @@ export default function ReviewModeration({initialQuery = '',flaggedOnly = false}
                     <button
                       onClick={() => toggleFlag(r)}
                       disabled={updating === r.id + 'flag'}
-                      title={r.flagged ? 'Remove flag' : 'Flag for follow-up'}
+                      title={r.flagged ? ui('Remove flag') : ui('Flag for follow-up')}
                       className="px-5 py-3 flex gap-2 items-center justify-center rounded-full border transition-colors"
                       style={r.flagged
                         ? { background:'#FEE2E2', borderColor:'#EF4444', color:'#EF4444' }
@@ -345,16 +348,16 @@ export default function ReviewModeration({initialQuery = '',flaggedOnly = false}
                       }>
                       {updating === r.id + 'flag'
                         ? <Loader2 size={13} className="animate-spin" />
-                        : <>{r.flagged?'Remove flag':'Flag review'}</>
+                        : <>{r.flagged?ui('Remove flag'):ui('Flag review')}</>
                       }
                     </button>
 
                     {/* Delete */}
                     <button
                       onClick={() => setConfirmDel(r)}
-                      title="Delete review"
+                      title={ui("Delete review")}
                       className="px-5 py-3 rounded-full bg-red-700 text-white">
-                      Remove review
+                      {ui("Remove review")}
                     </button>
                   </div>
                 </div>
@@ -365,7 +368,7 @@ export default function ReviewModeration({initialQuery = '',flaggedOnly = false}
 
         <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
           <p className="text-xs text-gray-400">
-            Showing {filtered.length} of {reviews.length} reviews
+            {ui("Showing")} {filtered.length} {ui("of")} {reviews.length} {ui("reviews")}
           </p>
         </div>
       </div>
@@ -380,10 +383,10 @@ export default function ReviewModeration({initialQuery = '',flaggedOnly = false}
             <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 bg-red-50">
               <Trash2 size={22} className="text-red-500" />
             </div>
-            <h3 className="text-lg font-bold text-gray-900 text-center mb-2">Delete this review?</h3>
+            <h3 className="text-lg font-bold text-gray-900 text-center mb-2">{ui("Delete this review?")}</h3>
             <p className="text-sm text-gray-500 text-center mb-2">
-              Review by <strong>{confirmDel.profiles?.name ?? confirmDel.profiles?.email ?? 'Unknown'}</strong>
-              {' '}on <strong>{confirmDel.businesses?.name}</strong>
+              {ui("Review by")} <strong>{confirmDel.profiles?.name ?? confirmDel.profiles?.email ?? ui('Unknown')}</strong>
+              {' '}{ui("on")} <strong>{confirmDel.businesses?.name}</strong>
             </p>
             {confirmDel.body && (
               <div className="bg-gray-50 rounded-xl px-4 py-3 mb-5">
@@ -397,18 +400,18 @@ export default function ReviewModeration({initialQuery = '',flaggedOnly = false}
               </div>
             )}
             <p className="text-xs text-red-500 text-center mb-5">
-              This action cannot be undone. The business rating will be recalculated.
+              {ui("This action cannot be undone. The business rating will be recalculated.")}
             </p>
             <div className="flex gap-3">
               <button onClick={() => setConfirmDel(null)}
                 className="flex-1 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 transition-colors">
-                Cancel
+                {ui("Cancel")}
               </button>
               <button
                 onClick={() => deleteReview(confirmDel)}
                 disabled={updating === confirmDel.id + 'delete'}
                 className="flex-1 py-2.5 text-sm font-semibold text-white rounded-xl bg-red-500 hover:bg-red-600 disabled:opacity-60 transition-colors">
-                {updating === confirmDel.id + 'delete' ? 'Deleting…' : 'Delete review'}
+                {updating === confirmDel.id + 'delete' ? ui('Deleting…') : ui('Delete review')}
               </button>
             </div>
           </div>

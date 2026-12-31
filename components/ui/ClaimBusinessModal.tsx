@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState } from 'react'
 import {
   X, Building2, CheckCircle2, Loader2,
@@ -48,6 +49,8 @@ function ClaimBackdrop({ children, onClose }: { children: React.ReactNode; onClo
 }
 
 function ClaimModalHeader({ title, subtitle, onClose }: { title: string; subtitle?: string; onClose: () => void }) {
+  const ui = useTranslator()
+
   return (
     <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
       <div className="flex items-center gap-3">
@@ -55,8 +58,8 @@ function ClaimModalHeader({ title, subtitle, onClose }: { title: string; subtitl
           <Shield size={18} style={{ color:'#085041' }} />
         </div>
         <div>
-          <h3 className="font-bold text-gray-900">{title}</h3>
-          {subtitle && <p className="text-xs text-gray-400">{subtitle}</p>}
+          <h3 className="font-bold text-gray-900">{ui(title)}</h3>
+          {subtitle && <p className="text-xs text-gray-400">{ui(subtitle)}</p>}
         </div>
       </div>
       <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
@@ -69,6 +72,8 @@ function ClaimModalHeader({ title, subtitle, onClose }: { title: string; subtitl
 export default function ClaimBusinessModal({
   businessId, businessName, businessPhone, businessEmail, onClose,
 }: Props) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { user, profile, isLoggedIn, isOwner } = useAuth()
 
@@ -191,19 +196,19 @@ export default function ClaimBusinessModal({
     <ClaimBackdrop onClose={onClose}>
       <div className="p-8 text-center">
         <Building2 size={36} className="mx-auto mb-4" style={{ color:'#1D9E75' }} />
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Claim this business in about 2 minutes</h3>
+        <h3 className="text-lg font-bold text-gray-900 mb-2">{ui("Claim this business in about 2 minutes")}</h3>
         <p className="text-sm text-gray-500 mb-6">
-          Create a free owner account, verify using the listed phone or email, and start managing how customers discover your business.
+          {ui("Create a free owner account, verify using the listed phone or email, and start managing how customers discover your business.")}
         </p>
         <Link href={`/auth/signup?role=owner&claimBusinessId=${businessId}`}
           className="flex items-center justify-center gap-2 text-sm font-semibold text-white py-2.5 rounded-xl mb-2"
           style={{ background:'#1D9E75' }} onClick={onClose}>
-          Create owner account <ArrowRight size={14} />
+          {ui("Create owner account")} <ArrowRight size={14} />
         </Link>
         <Link href={{ pathname: '/auth/login', query: { next: `/businesses/${businessId}?claim=1` } }}
           className="block text-sm font-medium text-gray-600 py-2 hover:text-green-700 transition-colors"
           onClick={onClose}>
-          Sign in
+          {ui("Sign in")}
         </Link>
       </div>
     </ClaimBackdrop>
@@ -214,11 +219,11 @@ export default function ClaimBusinessModal({
     <ClaimBackdrop onClose={onClose}>
       <div className="p-8 text-center">
         <Building2 size={36} className="mx-auto mb-4" style={{ color:'#1D9E75' }} />
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Already a business owner</h3>
+        <h3 className="text-lg font-bold text-gray-900 mb-2">{ui("Already a business owner")}</h3>
         <p className="text-sm text-gray-500 mb-6">
-          Your account is already linked to a business. Contact support if you own multiple businesses.
+          {ui("Your account is already linked to a business. Contact support if you own multiple businesses.")}
         </p>
-        <button onClick={onClose} className="text-sm font-medium text-gray-500 hover:text-gray-700">Close</button>
+        <button onClick={onClose} className="text-sm font-medium text-gray-500 hover:text-gray-700">{ui("Close")}</button>
       </div>
     </ClaimBackdrop>
   )
@@ -230,18 +235,18 @@ export default function ClaimBusinessModal({
         <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background:'#E1F5EE' }}>
           <CheckCircle2 size={26} style={{ color:'#0F6E56' }} />
         </div>
-        <h3 className="text-xl font-bold text-gray-900 mb-2">Claim submitted!</h3>
+        <h3 className="text-xl font-bold text-gray-900 mb-2">{ui("Claim submitted!")}</h3>
         <p className="text-sm text-gray-500 mb-1 leading-relaxed">
-          Your contact verification was successful. We&apos;ll review your claim for
+          {ui("Your contact verification was successful. We'll review your claim for")}
         </p>
         <p className="text-sm font-semibold text-gray-900 mb-4">{businessName}</p>
         <p className="text-xs text-gray-400 mb-6 leading-relaxed">
-          You&apos;ll receive an email once your claim is approved. This usually takes 1–2 business days.
+          {ui("You'll receive an email once your claim is approved. This usually takes 1–2 business days.")}
         </p>
         <button onClick={onClose}
           className="text-sm font-semibold text-white px-6 py-2.5 rounded-xl"
           style={{ background:'#1D9E75' }}>
-          Done
+          {ui("Done")}
         </button>
       </div>
     </ClaimBackdrop>
@@ -251,7 +256,7 @@ export default function ClaimBusinessModal({
   if (stage === 'otp') return (
     <ClaimBackdrop onClose={onClose}>
       <ClaimModalHeader
-        title={channel === 'email' ? 'Email verification' : 'SMS verification'}
+        title={channel === 'email' ? ui('Email verification') : ui('SMS verification')}
         subtitle="Step 2 of 2"
         onClose={onClose}
       />
@@ -261,11 +266,10 @@ export default function ClaimBusinessModal({
           <Phone size={16} style={{ color:'#085041' }} className="flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-semibold text-gray-900 mb-1">
-              Check the business {channel === 'email' ? 'inbox' : 'phone'}
+              {ui("Check the business")} {channel === 'email' ? 'inbox' : 'phone'}
             </p>
             <p className="text-xs text-gray-600 leading-relaxed">
-              We sent a 6-digit code to <strong>{destination}</strong>.
-              No payment is required to claim. You can upgrade later when you want more promotional tools.
+              {ui("We sent a 6-digit code to")} <strong>{destination}</strong>{ui(". No payment is required to claim. You can upgrade later when you want more promotional tools.")}
             </p>
           </div>
         </div>
@@ -280,7 +284,7 @@ export default function ClaimBusinessModal({
         <form onSubmit={handleVerifyOtp} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
-              6-digit verification code
+              {ui("6-digit verification code")}
             </label>
             <input
               type="text"
@@ -289,7 +293,7 @@ export default function ClaimBusinessModal({
               maxLength={6}
               value={otp}
               onChange={e => { setOtp(e.target.value.replace(/\D/g, '')); setOtpError('') }}
-              placeholder="Enter code"
+              placeholder={ui("Enter code")}
               className={`${inputCls} text-center text-2xl font-bold tracking-widest`}
               autoFocus
             />
@@ -298,7 +302,7 @@ export default function ClaimBusinessModal({
           <button type="submit" disabled={otpLoading || otp.length !== 6}
             className="w-full flex items-center justify-center gap-2 py-2.5 text-white rounded-xl text-sm font-semibold disabled:opacity-60"
             style={{ background:'#1D9E75' }}>
-            {otpLoading ? <><Loader2 size={14} className="animate-spin" /> Verifying…</> : 'Verify & submit claim'}
+            {otpLoading ? <><Loader2 size={14} className="animate-spin" /> {ui("Verifying…")}</> : ui('Verify & submit claim')}
           </button>
 
           {/* Resend */}
@@ -312,7 +316,7 @@ export default function ClaimBusinessModal({
             >
               {resending ? (
                 <span className="flex items-center gap-1 justify-center">
-                  <RefreshCw size={11} className="animate-spin" /> Sending…
+                  <RefreshCw size={11} className="animate-spin" /> {ui("Sending…")}
                 </span>
               ) : resendCooldown > 0 ? (
                 `Resend code in ${resendCooldown}s`
@@ -324,7 +328,7 @@ export default function ClaimBusinessModal({
 
           <button type="button" onClick={() => { setStage('form'); setOtp(''); setOtpError('') }}
             className="w-full text-xs text-gray-400 hover:text-gray-600 transition-colors">
-            ← Back to claim form
+            {ui("← Back to claim form")}
           </button>
         </form>
       </div>
@@ -342,19 +346,19 @@ export default function ClaimBusinessModal({
       <progress className="w-full accent-emerald-700" value={1} max={2}/>
       <div className="claim-grid p-6">
         <div className="mb-5 rounded-xl border border-green-100 bg-green-50 p-4">
-          <p className="text-sm font-bold text-green-950">Claiming is free.</p>
+          <p className="text-sm font-bold text-green-950">{ui("Claiming is free.")}</p>
           <p className="mt-1 text-xs leading-relaxed text-green-800">
-            Once approved, you can update photos, hours, contact details, products, and customer-facing information from your dashboard.
+            {ui("Once approved, you can update photos, hours, contact details, products, and customer-facing information from your dashboard.")}
           </p>
         </div>
         <div className="mb-5 grid grid-cols-2 gap-2">
           <div className="rounded-xl border border-green-100 bg-green-50 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-green-800">Step 1</p>
-            <p className="mt-1 text-xs text-green-900">Confirm you represent this business.</p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-green-800">{ui("Step 1")}</p>
+            <p className="mt-1 text-xs text-green-900">{ui("Confirm you represent this business.")}</p>
           </div>
           <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">Step 2</p>
-            <p className="mt-1 text-xs text-gray-600">Enter the code sent to the listed contact.</p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">{ui("Step 2")}</p>
+            <p className="mt-1 text-xs text-gray-600">{ui("Enter the code sent to the listed contact.")}</p>
           </div>
         </div>
 
@@ -362,35 +366,34 @@ export default function ClaimBusinessModal({
         <div className="flex items-start gap-3 p-4 rounded-xl mb-5" style={{ background:'#FEF3C7' }}>
           <Shield size={15} style={{ color:'#D97706' }} className="flex-shrink-0 mt-0.5" />
           <p className="text-xs text-amber-800 leading-relaxed">
-            We&apos;ll send a verification code to a contact listed for this business.
-            If you can&apos;t access the listed contacts, contact support for manual review.
+            {ui("We'll send a verification code to a contact listed for this business. If you can't access the listed contacts, contact support for manual review.")}
           </p>
         </div>
 
         {error && (
           <div className="flex items-center gap-2 px-4 py-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-100 mb-4">
             <AlertCircle size={14} className="flex-shrink-0" />
-            {error}
+            {ui(error)}
           </div>
         )}
 
         <form onSubmit={handleSubmitClaim} className="space-y-4">
           <fieldset>
-            <legend className="mb-2 text-sm font-semibold text-gray-900">How would you like to verify?</legend>
+            <legend className="mb-2 text-sm font-semibold text-gray-900">{ui("How would you like to verify?")}</legend>
             <div className="flex gap-4 text-sm text-gray-700">
               {businessPhone && <label><input type="radio" name="claim-channel" checked={channel === 'sms'} onChange={() => setChannel('sms')} /> SMS</label>}
-              {businessEmail && <label><input type="radio" name="claim-channel" checked={channel === 'email'} onChange={() => setChannel('email')} /> Email</label>}
-              {!businessPhone && !businessEmail && <p>No verification contact is listed.</p>}
+              {businessEmail && <label><input type="radio" name="claim-channel" checked={channel === 'email'} onChange={() => setChannel('email')} /> {ui("Email")}</label>}
+              {!businessPhone && !businessEmail && <p>{ui("No verification contact is listed.")}</p>}
             </div>
           </fieldset>
           <div>
             <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
-              Your role or connection <span className="font-normal normal-case">(optional)</span>
+              {ui("Your role or connection")} <span className="font-normal normal-case">{ui("(optional)")}</span>
             </label>
             <textarea
               value={message}
               onChange={e => setMessage(e.target.value)}
-              placeholder="e.g. Owner, manager, or authorised team member."
+              placeholder={ui("e.g. Owner, manager, or authorised team member.")}
               rows={3}
               className={`${inputCls} resize-none`}
             />
@@ -409,9 +412,7 @@ export default function ClaimBusinessModal({
               className="mt-0.5 flex-shrink-0 accent-green-600"
             />
             <p className="text-xs text-gray-700 leading-relaxed">
-              <span className="font-semibold">I declare</span> that I am the legal owner or an authorised
-              representative of <strong>{businessName}</strong>, and that the information I provide
-              is accurate. I understand that submitting a false claim may result in my account being banned.
+              <span className="font-semibold">{ui("I declare")}</span> {ui("that I am the legal owner or an authorised representative of")} <strong>{businessName}</strong>{ui(", and that the information I provide is accurate. I understand that submitting a false claim may result in my account being banned.")}
             </p>
           </label>
 
@@ -422,14 +423,13 @@ export default function ClaimBusinessModal({
             style={{ background:'#1D9E75' }}
           >
             {loading
-              ? <><Loader2 size={14} className="animate-spin" /> Sending verification code…</>
-              : <><Phone size={14} /> Send verification code</>
+              ? <><Loader2 size={14} className="animate-spin" /> {ui("Sending verification code…")}</>
+              : <><Phone size={14} /> {ui("Send verification code")}</>
             }
           </button>
 
           <p className="text-xs text-gray-400 text-center leading-relaxed">
-            A 6-digit code will be sent to the contact you select.
-            You must enter it to complete your claim. No payment is required.
+            {ui("A 6-digit code will be sent to the contact you select. You must enter it to complete your claim. No payment is required.")}
           </p>
         </form>
       </div>

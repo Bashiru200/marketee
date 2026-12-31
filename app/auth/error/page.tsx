@@ -1,11 +1,14 @@
+import { requestTranslator } from '@/lib/requestLocale'
 import Link from 'next/link'
 import { AlertCircle } from 'lucide-react'
 
-export default function AuthErrorPage({
+export default async function AuthErrorPage({
   searchParams,
 }: {
   searchParams: { message?: string }
 }) {
+  const ui = await requestTranslator()
+
   const message = searchParams.message ?? 'unknown_error'
 
   const messages: Record<string, { title: string; desc: string }> = {
@@ -33,11 +36,11 @@ export default function AuthErrorPage({
           <Link href="/auth/signup"
             className="w-full py-2.5 text-white rounded-xl text-sm font-semibold text-center"
             style={{ background: '#1D9E75' }}>
-            Sign up again
+            {ui("Sign up again")}
           </Link>
           <Link href="/auth/login"
             className="w-full py-2.5 text-sm font-medium text-gray-600 border border-gray-200 rounded-xl text-center hover:bg-gray-50 transition-colors">
-            Sign in
+            {ui("Sign in")}
           </Link>
         </div>
       </div>

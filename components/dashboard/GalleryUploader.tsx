@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useRef } from 'react'
 import { Plus, X, Loader2, GripVertical, ImageIcon, CheckCircle2, AlertCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -14,6 +15,8 @@ interface Props {
 const MAX_GALLERY = 8 // max extra photos (not counting cover)
 
 export default function GalleryUploader({ businessId, coverImage, images, maxGallery = MAX_GALLERY, onChange }: Props) {
+  const ui = useTranslator()
+
   const supabase       = createClient()
   const fileRef        = useRef<HTMLInputElement>(null)
   const coverRef       = useRef<HTMLInputElement>(null)
@@ -117,12 +120,12 @@ export default function GalleryUploader({ businessId, coverImage, images, maxGal
       {/* Label row */}
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Business photos</p>
-          <p className="text-xs text-gray-400 mt-0.5">{allPhotos.length} / {maxGallery + 1} photos · First photo is your cover</p>
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{ui("Business photos")}</p>
+          <p className="text-xs text-gray-400 mt-0.5">{allPhotos.length} / {maxGallery + 1} {ui("photos · First photo is your cover")}</p>
         </div>
         {uploading && (
           <div className="flex items-center gap-1.5 text-xs text-gray-400">
-            <Loader2 size={13} className="animate-spin" /> Uploading…
+            <Loader2 size={13} className="animate-spin" /> {ui("Uploading…")}
           </div>
         )}
       </div>
@@ -138,12 +141,12 @@ export default function GalleryUploader({ businessId, coverImage, images, maxGal
         >
           {coverImage ? (
             <>
-              <img src={coverImage} alt="Cover" className="w-full h-full object-cover" />
+              <img src={coverImage} alt={ui("Cover")} className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors" />
               {/* Cover badge */}
               <div className="absolute top-1.5 left-1.5">
                 <span className="text-[9px] font-bold text-white px-1.5 py-0.5 rounded-full"
-                  style={{ background: '#1D9E75' }}>Cover</span>
+                  style={{ background: '#1D9E75' }}>{ui("Cover")}</span>
               </div>
               {/* Remove cover */}
               <button
@@ -156,7 +159,7 @@ export default function GalleryUploader({ businessId, coverImage, images, maxGal
             <div className="w-full h-full flex flex-col items-center justify-center gap-1"
               style={{ background: '#f0faf6' }}>
               <ImageIcon size={20} style={{ color: '#1D9E75' }} />
-              <span className="text-[10px] font-semibold" style={{ color: '#1D9E75' }}>Add cover</span>
+              <span className="text-[10px] font-semibold" style={{ color: '#1D9E75' }}>{ui("Add cover")}</span>
             </div>
           )}
         </div>
@@ -172,7 +175,7 @@ export default function GalleryUploader({ businessId, coverImage, images, maxGal
               <button
                 onClick={() => makeCover(url)}
                 className="text-[10px] font-bold text-white bg-black/60 px-2 py-1 rounded-full hover:bg-black/80 transition-colors">
-                Set cover
+                {ui("Set cover")}
               </button>
             </div>
             {/* Remove */}
@@ -190,15 +193,14 @@ export default function GalleryUploader({ businessId, coverImage, images, maxGal
             onClick={() => !uploading && fileRef.current?.click()}
             className="aspect-square rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center gap-1 cursor-pointer hover:border-green-300 hover:bg-green-50 transition-colors">
             <Plus size={20} className="text-gray-300" />
-            <span className="text-[10px] text-gray-400">Add photo</span>
+            <span className="text-[10px] text-gray-400">{ui("Add photo")}</span>
           </div>
         )}
       </div>
 
       {/* Helper text */}
       <p className="text-xs text-gray-400">
-        Click any photo to replace the cover. Hover a gallery photo to set it as cover or remove it.
-        Max {maxGallery} gallery photos · JPG, PNG, WebP recommended.
+        {ui("Click any photo to replace the cover. Hover a gallery photo to set it as cover or remove it. Max")} {maxGallery} {ui("gallery photos · JPG, PNG, WebP recommended.")}
       </p>
 
       {/* Hidden file inputs */}

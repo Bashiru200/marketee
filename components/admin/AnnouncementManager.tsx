@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useState } from 'react'
 import {
   Megaphone, Plus, X, Trash2, Eye, EyeOff,
@@ -37,6 +38,8 @@ const DEFAULT_FORM = {
 }
 
 export default function AnnouncementManager() {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { user } = useAuth()
 
@@ -139,11 +142,11 @@ export default function AnnouncementManager() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-semibold text-gray-900">Site announcements</h3>
+          <h3 className="font-semibold text-gray-900">{ui("Site announcements")}</h3>
           <p className="text-sm text-gray-400 mt-0.5">
             {activeCount > 0
               ? `${activeCount} active banner${activeCount !== 1 ? 's' : ''} showing to all users`
-              : 'No active banners — users see nothing'}
+              : ui('No active banners — users see nothing')}
           </p>
         </div>
         <button
@@ -151,7 +154,7 @@ export default function AnnouncementManager() {
           className="flex items-center gap-2 text-sm font-semibold text-white px-4 py-2.5 rounded-xl hover:opacity-90 transition-opacity"
           style={{ background:'#085041' }}
         >
-          <Plus size={15} /> New announcement
+          <Plus size={15} /> {ui("New announcement")}
         </button>
       </div>
 
@@ -159,7 +162,7 @@ export default function AnnouncementManager() {
       {activeCount > 0 && (
         <div className="rounded-2xl overflow-hidden border border-gray-200">
           <div className="px-4 py-2 bg-gray-50 border-b border-gray-200">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Live preview — what users see</p>
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{ui("Live preview — what users see")}</p>
           </div>
           {announcements.filter(a => a.active).map(a => {
             const opt   = TYPE_OPTIONS.find(t => t.value === a.type) ?? TYPE_OPTIONS[0]
@@ -183,7 +186,7 @@ export default function AnnouncementManager() {
           <div className="flex items-center justify-between mb-5">
             <h4 className="font-semibold text-gray-900 flex items-center gap-2">
               <Megaphone size={16} style={{ color:'#1D9E75' }} />
-              New announcement
+              {ui("New announcement")}
             </h4>
             <button onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-600">
               <X size={16} />
@@ -208,7 +211,7 @@ export default function AnnouncementManager() {
                         color:       selected ? opt.color   : '#6B7280',
                       }}>
                       <Icon size={12} />
-                      {opt.label}
+                      {ui(opt.label)}
                     </button>
                   )
                 })}
@@ -221,7 +224,7 @@ export default function AnnouncementManager() {
               <textarea
                 value={form.message}
                 onChange={e => upd('message', e.target.value)}
-                placeholder="Enter announcement message"
+                placeholder={ui("Enter announcement message")}
                 rows={2}
                 required
                 maxLength={300}
@@ -234,25 +237,25 @@ export default function AnnouncementManager() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
-                  Link text <span className="font-normal normal-case">(optional)</span>
+                  {ui("Link text")} <span className="font-normal normal-case">{ui("(optional)")}</span>
                 </label>
                 <input
                   type="text"
                   value={form.link_text}
                   onChange={e => upd('link_text', e.target.value)}
-                  placeholder="Enter link text"
+                  placeholder={ui("Enter link text")}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
-                  Link URL <span className="font-normal normal-case">(optional)</span>
+                  {ui("Link URL")} <span className="font-normal normal-case">{ui("(optional)")}</span>
                 </label>
                 <input
                   type="url"
                   value={form.link_url}
                   onChange={e => upd('link_url', e.target.value)}
-                  placeholder="Enter link URL"
+                  placeholder={ui("Enter link URL")}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent"
                 />
               </div>
@@ -261,7 +264,7 @@ export default function AnnouncementManager() {
             {/* Expiry */}
             <div>
               <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
-                Auto-expire <span className="font-normal normal-case">(optional — leave blank to keep until manually hidden)</span>
+                {ui("Auto-expire")} <span className="font-normal normal-case">{ui("(optional — leave blank to keep until manually hidden)")}</span>
               </label>
               <input
                 type="datetime-local"
@@ -275,11 +278,11 @@ export default function AnnouncementManager() {
               <button type="submit" disabled={saving || !form.message.trim()}
                 className="flex items-center gap-2 text-sm font-semibold text-white px-5 py-2.5 rounded-xl disabled:opacity-60"
                 style={{ background:'#1D9E75' }}>
-                {saving ? <><Loader2 size={14} className="animate-spin" /> Publishing…</> : <><Megaphone size={14} /> Publish now</>}
+                {saving ? <><Loader2 size={14} className="animate-spin" /> {ui("Publishing…")}</> : <><Megaphone size={14} /> {ui("Publish now")}</>}
               </button>
               <button type="button" onClick={() => setShowForm(false)}
                 className="px-4 py-2.5 text-sm text-gray-500 border border-gray-200 rounded-xl hover:bg-gray-50">
-                Cancel
+                {ui("Cancel")}
               </button>
             </div>
           </form>
@@ -299,8 +302,8 @@ export default function AnnouncementManager() {
       ) : announcements.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-100 text-center py-16">
           <Megaphone size={32} className="mx-auto mb-3 text-gray-200" />
-          <p className="text-sm text-gray-400">No announcements yet</p>
-          <p className="text-xs text-gray-400 mt-1">Create one to show a banner to all users</p>
+          <p className="text-sm text-gray-400">{ui("No announcements yet")}</p>
+          <p className="text-xs text-gray-400 mt-1">{ui("Create one to show a banner to all users")}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -331,16 +334,16 @@ export default function AnnouncementManager() {
                   )}
                   <div className="flex items-center gap-3 mt-2 flex-wrap">
                     <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${a.active && !expired ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-                      {expired ? 'Expired' : a.active ? 'Live' : 'Hidden'}
+                      {expired ? ui('Expired') : a.active ? ui('Live') : ui('Hidden')}
                     </span>
                     <span className="text-xs text-gray-400 capitalize">{a.type}</span>
                     <span className="text-xs text-gray-400">
-                      Created {new Date(a.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}
+                      {ui("Created")} {new Date(a.created_at).toLocaleDateString(ui.formatLocale, { month:'short', day:'numeric', year:'numeric' })}
                     </span>
                     {a.expires_at && (
                       <span className="text-xs text-gray-400 flex items-center gap-1">
                         <Calendar size={10} />
-                        Expires {new Date(a.expires_at).toLocaleDateString('en-US', { month:'short', day:'numeric' })}
+                        {ui("Expires")} {new Date(a.expires_at).toLocaleDateString(ui.formatLocale, { month:'short', day:'numeric' })}
                       </span>
                     )}
                   </div>
@@ -351,7 +354,7 @@ export default function AnnouncementManager() {
                   <button
                     onClick={() => toggleActive(a)}
                     disabled={toggling === a.id || !!expired}
-                    title={a.active ? 'Hide announcement' : 'Show announcement'}
+                    title={a.active ? ui('Hide announcement') : ui('Show announcement')}
                     className="w-8 h-8 flex items-center justify-center rounded-lg border transition-colors"
                     style={a.active && !expired
                       ? { background:'#E1F5EE', borderColor:'#1D9E75', color:'#1D9E75' }
@@ -366,7 +369,7 @@ export default function AnnouncementManager() {
                   <button
                     onClick={() => deleteAnnouncement(a.id)}
                     disabled={deleting === a.id}
-                    title="Delete announcement"
+                    title={ui("Delete announcement")}
                     className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-500 transition-colors"
                   >
                     {deleting === a.id

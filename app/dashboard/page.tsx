@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 
 import Loading from '@/app/dashboard/loading'
 import { AFRICAN_FLAGS } from '@/lib/africanFlags'
@@ -205,15 +206,17 @@ function Sidebar({
   mobileOpen: boolean
   setMobileOpen: (v: boolean) => void
 }) {
+  const ui = useTranslator()
+
   const plan = effectivePlan(biz)
 
   const {profile} = useAuth()
   const content = (
     <div className="flex flex-col flex-1 min-h-0">
-      <WorkspaceBrand label="Business dashboard"/>
+      <WorkspaceBrand label={ui("Business dashboard")}/>
       <p className="px-3 text-sm truncate text-[#bed0c9]">{biz.name} · {planLabel(plan)}</p>
       {/* Nav items */}
-      <nav aria-label="Business dashboard">
+      <nav aria-label={ui("Business dashboard")}>
         {NAV_ITEMS.map(({ id, label, icon: Icon, feature, planRequired }) => {
           const locked  = feature
             ? !canAccessFeature(plan, feature, biz.plan_expires_at)
@@ -224,11 +227,11 @@ function Sidebar({
               onClick={() => { setTab(id); setMobileOpen(false) }}
               aria-current={active ? 'page' : undefined}>
               <Icon size={16} className="flex-shrink-0" />
-              <span className="flex-1">{label}</span>
+              <span className="flex-1">{ui(label)}</span>
               {locked && <span className="text-[10px]">🔒</span>}
               {id === 'upgrade' && plan === 'starter' && (
                 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
-                  NEW
+                  {ui("NEW")}
                 </span>
               )}
             </button>
@@ -237,7 +240,7 @@ function Sidebar({
       </nav>
 
       <Link href={`/businesses/${biz.id}`} className="flex items-center gap-2 py-3 px-3 text-sm">
-        <Eye size={15}/> View listing
+        <Eye size={15}/> {ui("View listing")}
       </Link>
       <WorkspaceIdentity name={profile?.name || biz.name} role="Business owner"/>
     </div>
@@ -256,7 +259,7 @@ function Sidebar({
           <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
           <aside className="workspace-sidebar absolute inset-y-0 left-0 flex">
             <div className="absolute right-3 top-4">
-              <button aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="p-2 text-white">
+              <button aria-label={ui("Close navigation")} onClick={() => setMobileOpen(false)} className="p-2 text-white">
                 <X size={20} />
               </button>
             </div>
@@ -274,6 +277,8 @@ function PlanGate({ plan, featureName, requiredPlan = 'pro_store', expiresAt, fe
   expiresAt?: string | null; feature?: Feature
   children: React.ReactNode; onUpgrade: () => void
 }) {
+  const ui = useTranslator()
+
   const current = normalizePlan(plan)
   const hasAccess = feature
     ? canAccessFeature(current, feature, expiresAt)
@@ -282,15 +287,15 @@ function PlanGate({ plan, featureName, requiredPlan = 'pro_store', expiresAt, fe
   return (
     <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center">
       <div className="text-5xl mb-4">🔒</div>
-      <h2 className="text-xl font-bold text-gray-900 mb-2">Upgrade required</h2>
+      <h2 className="text-xl font-bold text-gray-900 mb-2">{ui("Upgrade required")}</h2>
       <p className="text-sm text-gray-500 mb-6">
-        {featureName} is available on the{' '}
-        <strong>{requiredPlan === 'growth' ? `Growth ($${PLAN_PRICES.growth.monthly}/mo)` : `Pro Store ($${PLAN_PRICES.pro_store.monthly}/mo)`}</strong> plan.
+        {featureName} {ui("is available on the")}{' '}
+        <strong>{requiredPlan === 'growth' ? `Growth ($${PLAN_PRICES.growth.monthly}/mo)` : `Pro Store ($${PLAN_PRICES.pro_store.monthly}/mo)`}</strong> {ui("plan.")}
       </p>
       <button onClick={onUpgrade}
         className="text-sm font-semibold text-white px-6 py-3 rounded-xl hover:opacity-90"
         style={{ background:'#1D9E75' }}>
-        See upgrade options →
+        {ui("See upgrade options →")}
       </button>
     </div>
   )
@@ -298,6 +303,8 @@ function PlanGate({ plan, featureName, requiredPlan = 'pro_store', expiresAt, fe
 
 // ── Main dashboard ────────────────────────────────────────────────────────
 export default function DashboardPage() {
+  const ui = useTranslator()
+
   const router   = useRouter()
   const supabase = createClient()
   const { user, profile, isLoggedIn, loading: authLoading, refreshProfile } = useAuth()
@@ -519,12 +526,12 @@ export default function DashboardPage() {
   if (!biz) return (
     <div className="max-w-xl mx-auto px-4 py-20 text-center">
       <div className="text-5xl mb-4">🏪</div>
-      <h2 className="text-xl font-bold text-gray-900 mb-2">No business linked yet</h2>
-      <p className="text-sm text-gray-500 mb-6">Register your business to get started.</p>
+      <h2 className="text-xl font-bold text-gray-900 mb-2">{ui("No business linked yet")}</h2>
+      <p className="text-sm text-gray-500 mb-6">{ui("Register your business to get started.")}</p>
       <Link href="/businesses/new"
         className="inline-block text-sm font-semibold text-white px-6 py-3 rounded-xl"
         style={{ background:'#1D9E75' }}>
-        Register your business
+        {ui("Register your business")}
       </Link>
     </div>
   )
@@ -547,7 +554,7 @@ export default function DashboardPage() {
       {/* Mobile top bar */}
       <div className="lg:hidden flex items-center justify-between px-4 py-4 bg-white border-b border-gray-100 sticky top-0 z-40">
         <div className="flex items-center gap-3">
-          <button aria-label="Open navigation" onClick={() => setMobileOpen(true)}
+          <button aria-label={ui("Open navigation")} onClick={() => setMobileOpen(true)}
             className="p-2 rounded-lg border border-gray-200 text-gray-600">
             <Menu size={18} />
           </button>
@@ -558,13 +565,13 @@ export default function DashboardPage() {
         </div>
         <Link href={`/businesses/${biz.id}`}
           className="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg border border-gray-200 text-gray-600">
-          <Eye size={12} /> View
+          <Eye size={12} /> {ui("View")}
         </Link>
       </div>
 
       <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#cbdad4] flex justify-around text-xs py-5 lg:hidden">
-        {(['overview','products','reviews','analytics'] as const).map(id=><button className="capitalize aria-pressed:text-emerald-700" key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{id==='analytics'?'Insights':id}</button>)}
-        <button onClick={()=>setMobileOpen(true)}>More</button>
+        {(['overview','products','reviews','analytics'] as const).map(id=><button className="capitalize aria-pressed:text-emerald-700" key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{id==='analytics'?ui('Insights'):ui(id)}</button>)}
+        <button onClick={()=>setMobileOpen(true)}>{ui("More")}</button>
       </nav>
       <div className="px-4 pt-6 pb-24 lg:p-0">
         <div className="flex items-start">
@@ -583,20 +590,20 @@ export default function DashboardPage() {
                   currentUrl={avatarUrl} onUpload={handleAvatarUpload} shape="circle" />
                 <div>
                   <h1 className="text-xl font-bold text-gray-900">
-                    {tab==='upgrade'?'Subscription and billing':tab==='products'?'Products':tab==='analytics'?'Insights':tab==='listing'?'Edit profile':profile?.name?.split(' ')[0] ? `Welcome, ${profile.name.split(' ')[0]}` : 'Dashboard'}
+                    {tab==='upgrade'?ui('Subscription and billing'):tab==='products'?ui('Products'):tab==='analytics'?ui('Insights'):tab==='listing'?ui('Edit profile'):profile?.name?.split(' ')[0] ? `${ui('Welcome')}, ${profile.name.split(' ')[0]}` : ui('Dashboard')}
                   </h1>
                   <p className="text-sm text-gray-400">{biz.name}</p>
                 </div>
               </div>
-              <Link className="rounded-full bg-[#f3f7f5] px-5 py-3 font-semibold text-sm" href={'/businesses/'+biz.id}>View public profile</Link>
+              <Link className="rounded-full bg-[#f3f7f5] px-5 py-3 font-semibold text-sm" href={'/businesses/'+biz.id}>{ui("View public profile")}</Link>
             </div>
 
             {/* ── OVERVIEW ── */}
             {tab === 'overview' && (
               <div className="space-y-5">
                 <section className="bg-[#d6eee5] p-6 flex flex-wrap gap-4 items-center justify-between">
-                  <div><h2>Your profile is {completeness}% complete</h2><progress className="w-full accent-emerald-800 mt-3" value={completeness} max={100}/></div>
-                  <button className="rounded-full bg-[#096451] px-7 py-3 text-white" onClick={()=>setTab('listing')}>{completeness===100?'Edit profile':'Finish profile'}</button>
+                  <div><h2>{ui("Your profile is")} {completeness}{ui("% complete")}</h2><progress className="w-full accent-emerald-800 mt-3" value={completeness} max={100}/></div>
+                  <button className="rounded-full bg-[#096451] px-7 py-3 text-white" onClick={()=>setTab('listing')}>{completeness===100?ui('Edit profile'):ui('Finish profile')}</button>
                 </section>
                 {canAccessFeature(plan,'analytics_basic',biz.plan_expires_at)?<AnalyticsDashboard key={biz.id} businessId={biz.id} overview/>:<div className="metrics grid grid-cols-2 lg:grid-cols-4 gap-4">
                   {[
@@ -608,7 +615,7 @@ export default function DashboardPage() {
                     <div key={label} className="bg-white rounded-2xl p-5 border border-gray-100">
                       <Icon size={16} className="mb-3" style={{ color }} />
                       <p className="text-2xl font-bold text-gray-900">{value}</p>
-                      <p className="text-xs text-gray-400 mt-1">{label}</p>
+                      <p className="text-xs text-gray-400 mt-1">{ui(label)}</p>
                     </div>
                   ))}
                 </div>}
@@ -621,22 +628,22 @@ export default function DashboardPage() {
                         <Zap size={16} style={{ color:'#1D9E75' }} />
                       </div>
                       <div>
-                        <h2 className="font-semibold text-gray-900">Growth snapshot</h2>
-                        <p className="text-xs text-gray-400">What to improve next based on your current plan</p>
+                        <h2 className="font-semibold text-gray-900">{ui("Growth snapshot")}</h2>
+                        <p className="text-xs text-gray-400">{ui("What to improve next based on your current plan")}</p>
                       </div>
                     </div>
                     {nextPlanFor(plan) && (
                       <button onClick={() => setTab('upgrade')}
                         className="text-xs font-semibold text-white px-3 py-2 rounded-xl"
                         style={{ background:'#085041' }}>
-                        See growth tools
+                        {ui("See growth tools")}
                       </button>
                     )}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 p-5">
                     {subscriptionHighlights.map(item => (
                       <div key={item.label} className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                        <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">{item.label}</p>
+                        <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">{ui(item.label)}</p>
                         <p className="mt-1 text-lg font-black text-gray-900">{item.value}</p>
                         <p className="mt-1 text-xs leading-relaxed text-gray-500">{item.detail}</p>
                       </div>
@@ -647,7 +654,7 @@ export default function DashboardPage() {
                       <div className="flex items-start gap-2">
                         <Lightbulb size={15} className="mt-0.5 flex-shrink-0 text-amber-600" />
                         <p className="text-xs leading-relaxed text-amber-800">
-                          Recommended next step: move to Growth when you are ready to sell from your listing. It unlocks products, a larger photo gallery, analytics, priority search, and the verified badge.
+                          {ui("Recommended next step: move to Growth when you are ready to sell from your listing. It unlocks products, a larger photo gallery, analytics, priority search, and the verified badge.")}
                         </p>
                       </div>
                     </div>
@@ -657,7 +664,7 @@ export default function DashboardPage() {
                       <div className="flex items-start gap-2">
                         <Lightbulb size={15} className="mt-0.5 flex-shrink-0 text-green-700" />
                         <p className="text-xs leading-relaxed text-green-800">
-                          Recommended next step: upgrade to Pro Store if you need direct lead enquiries, promotions, multiple locations, unlimited products/photos, or a custom store URL.
+                          {ui("Recommended next step: upgrade to Pro Store if you need direct lead enquiries, promotions, multiple locations, unlimited products/photos, or a custom store URL.")}
                         </p>
                       </div>
                     </div>
@@ -678,8 +685,8 @@ export default function DashboardPage() {
                       <CheckCircle2 size={16} style={{ color:'#1D9E75' }} />
                     </div>
                     <div>
-                      <h2 className="font-semibold text-gray-900">Owner growth checklist</h2>
-                      <p className="text-xs text-gray-400">Complete these basics to make your listing easier to trust.</p>
+                      <h2 className="font-semibold text-gray-900">{ui("Owner growth checklist")}</h2>
+                      <p className="text-xs text-gray-400">{ui("Complete these basics to make your listing easier to trust.")}</p>
                     </div>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -696,7 +703,7 @@ export default function DashboardPage() {
                         <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${item.done ? 'bg-green-100 text-green-700' : 'bg-white text-gray-300'}`}>
                           {item.done ? '✓' : '•'}
                         </span>
-                        <span className={item.done ? 'font-semibold text-gray-900' : 'font-medium text-gray-500'}>{item.label}</span>
+                        <span className={item.done ? 'font-semibold text-gray-900' : 'font-medium text-gray-500'}>{ui(item.label)}</span>
                       </button>
                     ))}
                   </div>
@@ -705,10 +712,10 @@ export default function DashboardPage() {
                 {/* Listing snapshot */}
                 <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
                   <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-                    <h2 className="font-semibold text-gray-900">Your listing</h2>
+                    <h2 className="font-semibold text-gray-900">{ui("Your listing")}</h2>
                     <button onClick={() => setTab('listing')}
                       className="text-sm font-medium flex items-center gap-1" style={{ color:'#1D9E75' }}>
-                      Edit <Edit size={13} />
+                      {ui("Edit")} <Edit size={13} />
                     </button>
                   </div>
                   <div className="flex gap-4 p-5">
@@ -721,9 +728,9 @@ export default function DashboardPage() {
                         <span className="font-bold text-gray-900">{biz.name}</span>
                         {biz.verified && <BadgeCheck size={15} style={{ color:'#1D9E75' }} />}
                       </div>
-                      <p className="text-sm text-gray-500 line-clamp-2">{biz.description || 'No description yet.'}</p>
+                      <p className="text-sm text-gray-500 line-clamp-2">{biz.description || ui('No description yet.')}</p>
                       <p className="text-xs text-gray-400 mt-2">
-                        📍 {[biz.street ?? biz.address, biz.city, biz.state].filter(Boolean).join(', ') || 'No address set'}
+                        📍 {[biz.street ?? biz.address, biz.city, biz.state].filter(Boolean).join(', ') || ui('No address set')}
                       </p>
                     </div>
                   </div>
@@ -733,10 +740,10 @@ export default function DashboardPage() {
                 {reviews.length > 0 && (
                   <div className="bg-white rounded-2xl border border-gray-100 p-5">
                     <div className="flex items-center justify-between mb-4">
-                      <h2 className="font-semibold text-gray-900">Recent reviews</h2>
+                      <h2 className="font-semibold text-gray-900">{ui("Recent reviews")}</h2>
                       <button onClick={() => setTab('reviews')}
                         className="text-sm font-medium flex items-center gap-1" style={{ color:'#1D9E75' }}>
-                        All {reviews.length} <ArrowUpRight size={13} />
+                        {ui("All")} {reviews.length} <ArrowUpRight size={13} />
                       </button>
                     </div>
                     <div className="space-y-3">
@@ -746,7 +753,7 @@ export default function DashboardPage() {
                             {r.profiles?.name?.[0] ?? '?'}
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-gray-800">{r.profiles?.name ?? 'Anonymous'} · {'⭐'.repeat(r.rating)}</p>
+                            <p className="text-sm font-medium text-gray-800">{r.profiles?.name ?? ui('Anonymous')} · {'⭐'.repeat(r.rating)}</p>
                             <p className="text-xs text-gray-500 line-clamp-1">{r.body}</p>
                           </div>
                         </div>
@@ -764,20 +771,20 @@ export default function DashboardPage() {
                 {/* Page header */}
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="font-bold text-2xl text-gray-900">Edit your listing</h2>
-                    <p className="text-sm text-gray-500 mt-0.5">Update the information customers see</p>
+                    <h2 className="font-bold text-2xl text-gray-900">{ui("Edit your listing")}</h2>
+                    <p className="text-sm text-gray-500 mt-0.5">{ui("Update the information customers see")}</p>
                   </div>
-                  <button type="button" onClick={()=>fetchAll(biz.id)}>Discard</button>
+                  <button type="button" onClick={()=>fetchAll(biz.id)}>{ui("Discard")}</button>
                 </div>
 
                 {error && (
                   <div className="px-4 py-3 rounded-2xl text-sm text-red-700 bg-red-50 border border-red-100 flex items-center gap-2">
-                    <span>⚠️</span> {error}
+                    <span>⚠️</span> {ui(error)}
                   </div>
                 )}
                 {saved && (
                   <div className="px-4 py-3 rounded-2xl text-sm text-green-700 bg-green-50 border border-green-100 flex items-center gap-2">
-                    <CheckCircle2 size={14} /> Saved successfully
+                    <CheckCircle2 size={14} /> {ui("Saved successfully")}
                   </div>
                 )}
 
@@ -790,7 +797,7 @@ export default function DashboardPage() {
                     </div>
                     <div>
                       <h3 className="font-semibold text-gray-900">Photos</h3>
-                      <p className="text-xs text-gray-400 mt-0.5">Cover image, logo and gallery</p>
+                      <p className="text-xs text-gray-400 mt-0.5">{ui("Cover image, logo and gallery")}</p>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -805,7 +812,7 @@ export default function DashboardPage() {
                       currentUrl={form.logo_url || null}
                       onUpload={url => upd('logo_url', url)}
                       onRemove={() => upd('logo_url', '')}
-                      label="Logo / profile photo" />
+                      label={ui("Logo / profile photo")} />
                   </div>
                 </div>
 
@@ -817,57 +824,57 @@ export default function DashboardPage() {
                       <span className="text-lg">🏪</span>
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">Business info</h3>
-                      <p className="text-xs text-gray-400 mt-0.5">The basics — name, contact and category</p>
+                      <h3 className="font-semibold text-gray-900">{ui("Business info")}</h3>
+                      <p className="text-xs text-gray-400 mt-0.5">{ui("The basics — name, contact and category")}</p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className={labelCls}>Business name</label>
-                      <input value={form.name} onChange={e => upd('name', e.target.value)} className={inputCls} placeholder="e.g. Oga Suya CLT" />
+                      <label className={labelCls}>{ui("Business name")}</label>
+                      <input value={form.name} onChange={e => upd('name', e.target.value)} className={inputCls} placeholder={ui("e.g. Oga Suya CLT")} />
                     </div>
                     <div>
-                      <label className={labelCls}>Phone</label>
+                      <label className={labelCls}>{ui("Phone")}</label>
                       <input value={form.phone} onChange={e => upd('phone', e.target.value)} className={inputCls} placeholder="(704) 555-0123" />
                     </div>
                     <div>
-                      <label className={labelCls}>Email</label>
+                      <label className={labelCls}>{ui("Email")}</label>
                       <input value={form.email} onChange={e => upd('email', e.target.value)} className={inputCls} placeholder="hello@yourbusiness.com" />
                     </div>
                     <div>
-                      <label className={labelCls}>Website</label>
+                      <label className={labelCls}>{ui("Website")}</label>
                       <input
                         type="text"
                         value={form.website}
                         onChange={e => upd('website', e.target.value)}
                         className={inputCls}
-                        placeholder="yourbusiness.com"
+                        placeholder={ui("yourbusiness.com")}
                       />
                     </div>
                     <div>
-                      <label className={labelCls}>Category</label>
+                      <label className={labelCls}>{ui("Category")}</label>
                       <select value={form.category} onChange={e => upd('category', e.target.value)} className={inputCls}>
-                        <option value="">Select category</option>
-                        {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
+                        <option value="">{ui("Select category")}</option>
+                        {CATEGORIES.map(c => <option key={c.id} value={c.id}>{ui(c.label)}</option>)}
                       </select>
                     </div>
                     <div>
-                      <label className={labelCls}>Country of origin</label>
+                      <label className={labelCls}>{ui("Country of origin")}</label>
                       <select value={form.country} onChange={e => upd('country', e.target.value)} className={inputCls}>
-                        <option value="">Select country</option>
+                        <option value="">{ui("Select country")}</option>
                         {Object.entries(AFRICAN_FLAGS).map(([name, flag]) => (
                           <option key={name} value={name}>{flag} {name}</option>
                         ))}
                       </select>
                     </div>
                     <div className="sm:col-span-2">
-                      <label className={labelCls}>Description</label>
+                      <label className={labelCls}>{ui("Description")}</label>
                       <textarea value={form.description} onChange={e => upd('description', e.target.value)}
                         rows={4} className={`${inputCls} resize-none`}
-                        placeholder="Tell customers what makes your business special..." />
+                        placeholder={ui("Tell customers what makes your business special...")} />
                       <p className="text-[10px] text-gray-400 mt-1.5">
-                        {form.description.length}/500 characters · Aim for at least 100 for better search ranking
+                        {form.description.length}{ui("/500 characters · Aim for at least 100 for better search ranking")}
                       </p>
                     </div>
                   </div>
@@ -881,23 +888,23 @@ export default function DashboardPage() {
                       <MapPin size={17} style={{ color:'#1D9E75' }} />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">Location</h3>
-                      <p className="text-xs text-gray-400 mt-0.5">Where customers can find you</p>
+                      <h3 className="font-semibold text-gray-900">{ui("Location")}</h3>
+                      <p className="text-xs text-gray-400 mt-0.5">{ui("Where customers can find you")}</p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-6 gap-4">
                     <div className="sm:col-span-6">
-                      <label className={labelCls}>Street address</label>
-                      <input value={form.street} onChange={e => upd('street', e.target.value)} className={inputCls} placeholder="123 Main St, Suite 4" />
+                      <label className={labelCls}>{ui("Street address")}</label>
+                      <input value={form.street} onChange={e => upd('street', e.target.value)} className={inputCls} placeholder={ui("123 Main St, Suite 4")} />
                     </div>
                     <div className="sm:col-span-3">
-                      <label className={labelCls}>City</label>
+                      <label className={labelCls}>{ui("City")}</label>
                       <input value={form.city} onChange={e => upd('city', e.target.value)} className={inputCls} placeholder="Charlotte" />
                     </div>
                     <div className="sm:col-span-1">
-                      <label className={labelCls}>State</label>
-                      <input value={form.state} onChange={e => upd('state', e.target.value)} maxLength={2} className={inputCls} placeholder="NC" />
+                      <label className={labelCls}>{ui("State")}</label>
+                      <input value={form.state} onChange={e => upd('state', e.target.value)} maxLength={2} className={inputCls} placeholder={ui("NC")} />
                     </div>
                     <div className="sm:col-span-2">
                       <label className={labelCls}>ZIP</label>
@@ -914,19 +921,19 @@ export default function DashboardPage() {
                       <Clock size={17} style={{ color:'#1D9E75' }} />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">Opening hours</h3>
-                      <p className="text-xs text-gray-400 mt-0.5">When customers can visit you</p>
+                      <h3 className="font-semibold text-gray-900">{ui("Opening hours")}</h3>
+                      <p className="text-xs text-gray-400 mt-0.5">{ui("When customers can visit you")}</p>
                     </div>
                   </div>
 
                   <div className="mb-4">
-                    <label className={labelCls}>Hours</label>
+                    <label className={labelCls}>{ui("Hours")}</label>
                     <input value={form.hours_open} onChange={e => upd('hours_open', e.target.value)}
-                      placeholder="9:00 AM – 9:00 PM" className={inputCls} />
+                      placeholder={ui("9:00 AM – 9:00 PM")} className={inputCls} />
                   </div>
 
                   <div>
-                    <label className={labelCls}>Open days</label>
+                    <label className={labelCls}>{ui("Open days")}</label>
                     <div className="flex flex-wrap gap-2">
                       {DAYS.map(day => {
                         const on = form.days_open.includes(day)
@@ -955,10 +962,10 @@ export default function DashboardPage() {
                 {/* Custom URL */}
                 <div className="rounded-2xl border border-gray-100 p-5" style={{ background:'#fafafa' }}>
                   <div className="flex items-center gap-2 mb-3">
-                    <p className="font-semibold text-sm text-gray-900">Custom store URL</p>
+                    <p className="font-semibold text-sm text-gray-900">{ui("Custom store URL")}</p>
                     {plan !== 'pro_store' && (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background:'#FEF3C7', color:'#92400E' }}>
-                        Pro Store only
+                        {ui("Pro Store only")}
                       </span>
                     )}
                   </div>
@@ -970,12 +977,12 @@ export default function DashboardPage() {
                         </div>
                         <input type="text" value={slugInput}
                           onChange={e => { setSlugInput(e.target.value); setSlugMsg(null) }}
-                          placeholder="your-business-name"
+                          placeholder={ui("your-business-name")}
                           className="flex-1 border border-gray-200 rounded-r-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:border-transparent min-w-0" />
                         <button type="button" onClick={saveSlug} disabled={slugSaving}
                           className="flex-shrink-0 text-sm font-semibold text-white px-4 py-2 rounded-xl disabled:opacity-60"
                           style={{ background:'#1D9E75' }}>
-                          {slugSaving ? <Loader2 size={14} className="animate-spin" /> : 'Save'}
+                          {slugSaving ? <Loader2 size={14} className="animate-spin" /> : ui('Save')}
                         </button>
                       </div>
                       {slugMsg && <p className="text-xs mt-2" style={{ color: slugMsg.ok ? '#1D9E75' : '#DC2626' }}>{slugMsg.text}</p>}
@@ -984,7 +991,7 @@ export default function DashboardPage() {
                     <button type="button" onClick={() => setTab('upgrade')}
                       className="text-xs font-semibold text-white px-4 py-2 rounded-xl"
                       style={{ background:'#085041' }}>
-                      Upgrade to Pro Store →
+                      {ui("Upgrade to Pro Store →")}
                     </button>
                   )}
                 </div>
@@ -992,13 +999,13 @@ export default function DashboardPage() {
                 <button type="submit" disabled={saving}
                   className="w-full text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
                   style={{ background:'#1D9E75' }}>
-                  {saving ? <><Loader2 size={16} className="animate-spin" /> Saving…</> : <><Save size={16} /> Save changes</>}
+                  {saving ? <><Loader2 size={16} className="animate-spin" /> {ui("Saving…")}</> : <><Save size={16} /> {ui("Save changes")}</>}
                 </button>
               </form>
-              <aside className="xl:sticky top-6 min-w-0"><h2>Live preview</h2><p className="my-3">How your listing looks in search</p>
+              <aside className="xl:sticky top-6 min-w-0"><h2>{ui("Live preview")}</h2><p className="my-3">{ui("How your listing looks in search")}</p>
                 {form.cover_image&&<img className="w-full aspect-[1.8] object-cover" alt="" src={form.cover_image}/>}
-                <div className="bg-white p-5 break-words"><h2>{form.name}</h2><p>{form.category} · {form.city}</p><p>{biz.rating||'—'} ★ · {reviews.length} reviews</p></div>
-                <div className="mt-6 p-6 bg-[#d6eee5]"><h2>Profile checklist</h2>{[['Description',form.description],['Opening hours',form.hours_open],['Cover photo',form.cover_image]].map(([label,value])=><p key={label} className="mt-4">{value?'✓':'○'} {label}</p>)}</div></aside>
+                <div className="bg-white p-5 break-words"><h2>{form.name}</h2><p>{form.category} · {form.city}</p><p>{biz.rating||'—'} ★ · {reviews.length} {ui("reviews")}</p></div>
+                <div className="mt-6 p-6 bg-[#d6eee5]"><h2>{ui("Profile checklist")}</h2>{[['Description',form.description],['Opening hours',form.hours_open],['Cover photo',form.cover_image]].map(([label,value])=><p key={label} className="mt-4">{value?'✓':'○'} {ui(label)}</p>)}</div></aside>
               </div>
             )}
 
@@ -1040,15 +1047,15 @@ export default function DashboardPage() {
             {/* ── REVIEWS ── */}
             {tab === 'reviews' && (
               <div className="bg-white rounded-2xl border border-gray-100 p-5">
-                <h2 className="font-bold text-lg text-gray-900 mb-4">Reviews ({reviews.length})</h2>
+                <h2 className="font-bold text-lg text-gray-900 mb-4">{ui("Reviews (")}{reviews.length})</h2>
                 {reviews.length === 0 ? (
-                  <p className="text-sm text-gray-400">No reviews yet. Share your listing to get your first review.</p>
+                  <p className="text-sm text-gray-400">{ui("No reviews yet. Share your listing to get your first review.")}</p>
                 ) : (
                   <div className="space-y-3">
                     {reviews.map(r => (
                       <div key={r.id} className="bg-gray-50 rounded-xl p-4 border border-gray-100">
                         <div className="flex items-center justify-between mb-2">
-                          <p className="text-sm font-semibold text-gray-900">{r.profiles?.name ?? 'Anonymous'}</p>
+                          <p className="text-sm font-semibold text-gray-900">{r.profiles?.name ?? ui('Anonymous')}</p>
                           <p className="text-xs text-gray-400">{new Date(r.created_at).toLocaleDateString()}</p>
                         </div>
                         <p className="text-xs mb-1">{'⭐'.repeat(r.rating)}</p>
@@ -1069,12 +1076,12 @@ export default function DashboardPage() {
                   style={{ background:'#f0faf6', border:'1px solid #9FE1CB' }}>
                   <div>
                     <p className="font-semibold text-gray-900">
-                      Current plan <strong className="block text-3xl">{planLabel(plan)}</strong>
+                      {ui("Current plan")} <strong className="block text-3xl">{planLabel(plan)}</strong>
                     </p>
                     <p className="text-xs text-gray-500 mt-0.5">
-                      {plan === 'pro_store' ? 'You have access to all Markeetee features.'
-                        : plan === 'growth'  ? 'Upgrade to Pro Store to capture enquiries, run promotions, add locations, and use a custom storefront URL.'
-                        : 'Upgrade to Growth to add products, more photos, analytics, priority search, and a verified badge.'}
+                      {plan === 'pro_store' ? ui('You have access to all Markeetee features.')
+                        : plan === 'growth'  ? ui('Upgrade to Pro Store to capture enquiries, run promotions, add locations, and use a custom storefront URL.')
+                        : ui('Upgrade to Growth to add products, more photos, analytics, priority search, and a verified badge.')}
                     </p>
                   </div>
                   {plan !== 'starter' && (
@@ -1082,14 +1089,14 @@ export default function DashboardPage() {
                       className="text-xs font-semibold px-3 py-2 rounded-xl border border-gray-200 flex items-center gap-1.5 flex-shrink-0"
                       style={{ color:'#1D9E75' }}>
                       {portalLoad && <Loader2 size={12} className="animate-spin" />}
-                      Manage billing
+                      {ui("Manage billing")}
                     </button>
                   )}
                 </div>
 
                 {/* Billing toggle */}
                 <div className="flex items-center justify-center gap-3">
-                  <span className={`text-sm font-medium ${billing === 'monthly' ? 'text-gray-900' : 'text-gray-400'}`}>Monthly</span>
+                  <span className={`text-sm font-medium ${billing === 'monthly' ? 'text-gray-900' : 'text-gray-400'}`}>{ui("Monthly")}</span>
                   <button type="button"
                     onClick={() => setBilling(b => b === 'monthly' ? 'annual' : 'monthly')}
                     className="relative w-12 h-6 rounded-full transition-colors"
@@ -1098,9 +1105,9 @@ export default function DashboardPage() {
                       style={{ transform: billing === 'annual' ? 'translateX(26px)' : 'translateX(2px)' }} />
                   </button>
                   <span className={`text-sm font-medium ${billing === 'annual' ? 'text-gray-900' : 'text-gray-400'}`}>
-                    Annual
+                    {ui("Annual")}
                     <span className="ml-1.5 text-xs font-bold px-2 py-0.5 rounded-full" style={{ background:'#E1F5EE', color:'#085041' }}>
-                      Save 20%
+                      {ui("Save 20%")}
                     </span>
                   </span>
                 </div>
@@ -1119,8 +1126,8 @@ export default function DashboardPage() {
                           ? { background:'#d6eee5', borderColor:'#1D9E75', borderWidth:2 }
                           : { background:'white', borderColor:'#F3F4F6' }}>
                         <div className="flex items-center gap-2 mb-3">
-                          {p.highlight && <div className="text-xs font-bold bg-amber-400 text-amber-900 px-2.5 py-0.5 rounded-full">Popular</div>}
-                          {p.current   && <div className="text-xs font-bold px-2.5 py-0.5 rounded-full" style={{ background:'#E1F5EE', color:'#085041' }}>✓ Current</div>}
+                          {p.highlight && <div className="text-xs font-bold bg-amber-400 text-amber-900 px-2.5 py-0.5 rounded-full">{ui("Popular")}</div>}
+                          {p.current   && <div className="text-xs font-bold px-2.5 py-0.5 rounded-full" style={{ background:'#E1F5EE', color:'#085041' }}>{ui("✓ Current")}</div>}
                         </div>
                         <p className="text-lg font-bold mb-0.5">{p.name}</p>
                         <p className="text-xs mb-4" style={{ color: p.highlight ? '#9FE1CB' : '#6B7280' }}>{p.subtitle}</p>
@@ -1139,18 +1146,18 @@ export default function DashboardPage() {
                         </ul>
                         {p.current ? (
                           <div className="w-full py-3 rounded-xl text-sm font-semibold text-center" style={{ background:'#E1F5EE', color:'#085041' }}>
-                            Current plan
+                            {ui("Current plan")}
                           </div>
                         ) : p.id === 'starter' ? (
                           <div className="w-full py-3 rounded-xl text-sm font-semibold text-center" style={{ background:'#F3F4F6', color:'#9CA3AF' }}>
-                            Free forever
+                            {ui("Free forever")}
                           </div>
                         ) : (
                           <button onClick={() => handleUpgrade(p.id)} disabled={checkoutLoad === p.id}
                             className="w-full py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-60 transition-all"
                             style={{ background: p.highlight ? '#fff' : '#1D9E75', color: p.highlight ? '#085041' : '#fff' }}>
                             {checkoutLoad === p.id
-                              ? <><Loader2 size={14} className="animate-spin" /> Starting…</>
+                              ? <><Loader2 size={14} className="animate-spin" /> {ui("Starting…")}</>
                               : `Upgrade to ${p.name} →`}
                           </button>
                         )}
@@ -1159,12 +1166,12 @@ export default function DashboardPage() {
                   })}
                 </div>
 
- <div className="grid md:grid-cols-2 gap-6"><section className="p-6 bg-white"><h2>Payment method and invoices</h2>{plan!=='starter'?<button disabled={portalLoad} onClick={handlePortal} className="mt-6 bg-[#f3f7f5] px-6 py-4 rounded-full">Manage payments and receipts in Stripe</button>:<p>No paid subscription required.</p>}</section>
- <section className="p-6 bg-white"><h2>Business details</h2>{biz.name}<p>{biz.city}</p><button className="mt-6 text-emerald-700" onClick={()=>setTab('listing')}>Edit profile</button></section></div>
+ <div className="grid md:grid-cols-2 gap-6"><section className="p-6 bg-white"><h2>{ui("Payment method and invoices")}</h2>{plan!=='starter'?<button disabled={portalLoad} onClick={handlePortal} className="mt-6 bg-[#f3f7f5] px-6 py-4 rounded-full">{ui("Manage payments and receipts in Stripe")}</button>:<p>{ui("No paid subscription required.")}</p>}</section>
+ <section className="p-6 bg-white"><h2>{ui("Business details")}</h2>{biz.name}<p>{biz.city}</p><button className="mt-6 text-emerald-700" onClick={()=>setTab('listing')}>{ui("Edit profile")}</button></section></div>
                 <div className="rounded-2xl border border-gray-100 p-5 bg-gray-50 text-center">
-                  <p className="text-sm text-gray-600 mb-1">Need help or want to pay by bank transfer?</p>
+                  <p className="text-sm text-gray-600 mb-1">{ui("Need help or want to pay by bank transfer?")}</p>
                   <a href="mailto:hello@markeetee.com" className="text-sm font-semibold" style={{ color:'#1D9E75' }}>
-                    Contact us at hello@markeetee.com
+                    {ui("Contact us at")} hello@markeetee.com
                   </a>
                 </div>
               </div>

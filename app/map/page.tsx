@@ -1,5 +1,6 @@
 /// <reference types="google.maps" />
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { Rows } from '@/components/ui/Skeletons'
 import Image from 'next/image'
 import ListBusinessButton from '@/components/ui/ListBusinessButton'
@@ -79,6 +80,8 @@ interface BusinessRow {
 
 // ── Location search autocomplete ──────────────────────────────────────────
 function LocationSearch({ onPlace }: { onPlace: (lat: number, lng: number) => void }) {
+  const ui = useTranslator()
+
   const placesLib = useMapsLibrary('places')
   const inputRef  = useRef<HTMLInputElement>(null)
   const [value, setValue] = useState('')
@@ -100,12 +103,12 @@ function LocationSearch({ onPlace }: { onPlace: (lat: number, lng: number) => vo
 
   return (
     <div className="flex min-w-0 items-center gap-1 border-t border-gray-100 pt-2 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-      <button type="button" aria-label="Search by city" onClick={() => inputRef.current?.focus()}
+      <button type="button" aria-label={ui("Search by city")} onClick={() => inputRef.current?.focus()}
         className="flex h-6 w-7 shrink-0 items-center justify-center text-gray-500">
         <MapPin size={16} />
       </button>
       <input ref={inputRef} value={value} onChange={e => setValue(e.target.value)}
-        aria-label="City" placeholder="Location…"
+        aria-label={ui("City")} placeholder={ui("Location…")}
         className="w-full min-w-0 text-sm bg-transparent outline-none text-gray-700 placeholder-gray-400 sm:w-28" />
       {value && (
         <button onClick={() => setValue('')}>
@@ -166,6 +169,8 @@ function BoundsFitter({ businesses, trigger }: { businesses: BusinessRow[]; trig
 
 // ── Main ──────────────────────────────────────────────────────────────────
 export default function MapPage() {
+  const ui = useTranslator()
+
   const supabase = useMemo(() => createClient(), [])
 
   const [businesses,   setBusinesses]   = useState<BusinessRow[]>([])
@@ -330,18 +335,18 @@ export default function MapPage() {
     <APIProvider apiKey={GOOGLE_MAPS_KEY}>
       <div className="grid lg:grid-cols-[33.33%_1fr] lg:h-[clamp(680px,calc(100dvh-6rem),896px)]">
         <aside className="directory-sidebar hidden lg:flex flex-col min-h-0 px-6 xl:px-10 pt-9">
-          <h1 className="text-[clamp(30px,2.8vw,40px)] leading-[1.05] font-bold tracking-tight">Everything nearby,<br/>on one map.</h1>
-          <input aria-label="Search businesses or services" placeholder="Search businesses or services" value={search}
+          <h1 className="text-[clamp(30px,2.8vw,40px)] leading-[1.05] font-bold tracking-tight">{ui("Everything nearby,")}<br/>{ui("on one map.")}</h1>
+          <input aria-label={ui("Search businesses or services")} placeholder={ui("Search businesses or services")} value={search}
             onChange={e => { resetView(); setSelectedId(null); setSearch(e.target.value); setFitTrigger(t => t+1) }}
             className="mt-8 rounded-full bg-[#f3f7f5] text-[#132820] px-6 min-h-14"/>
           <LocationSearch onPlace={handlePlace}/>
           <div className="flex gap-2 overflow-x-auto whitespace-nowrap text-sm my-4 shrink-0 pb-1">
             <button aria-pressed={openOnly} onClick={() => { setOpenOnly(!openOnly); setSelectedId(null); setFitTrigger(t => t+1) }}
-              className="rounded-full bg-[#f3f7f5] text-[#132820] px-4 py-2 aria-pressed:bg-[#099f79] aria-pressed:text-white">Open now</button>
+              className="rounded-full bg-[#f3f7f5] text-[#132820] px-4 py-2 aria-pressed:bg-[#099f79] aria-pressed:text-white">{ui("Open now")}</button>
             {CATEGORIES.filter(id => id !== 'all').map(id => <button key={id} aria-pressed={category === id} onClick={() => handleCategoryClick(id)}
-              className="rounded-full bg-[#f3f7f5] text-[#132820] px-4 py-2 aria-pressed:bg-[#099f79] aria-pressed:text-white">{getCategoryMeta(id).shortLabel}</button>)}
+              className="rounded-full bg-[#f3f7f5] text-[#132820] px-4 py-2 aria-pressed:bg-[#099f79] aria-pressed:text-white">{ui(getCategoryMeta(id).shortLabel)}</button>)}
           </div>
-          <div aria-live="polite" className="mb-2 text-sm opacity-75">{loading ? 'Loading…' : sorted.length + ' businesses'}{area && ' in this area'}</div>
+          <div aria-live="polite" className="mb-2 text-sm opacity-75">{loading ? ui('Loading…') : sorted.length + ' '+ui(sorted.length===1?'business':'businesses')}{area && ui(' in this area')}</div>
           <div className="overflow-auto">
             {loading && <div className="loading-rail"><Rows compact/></div>}
             {sorted.map(b => {
@@ -350,13 +355,13 @@ export default function MapPage() {
                 className="w-full flex gap-4 border-t border-white/15 py-2 text-left aria-pressed:bg-emerald-500/10 hover:bg-emerald-500/10">
                 <span className="relative w-[28%] aspect-square self-start shrink-0 bg-[#d6eee5]">{b.cover_image ? <Image src={b.cover_image} fill sizes="110px" alt="" className="object-cover"/> : <Store className="m-auto mt-6 text-[#096451]"/>}</span>
                 <span className="grid gap-1 text-sm my-auto"><strong className="text-lg leading-tight">{b.name}</strong>
-                  <span className="opacity-75">{[getCategoryMeta(b.category).label,b.city].filter(Boolean).join(' · ')}</span>
-                  <b>{b.rating || 'New'} · {b.review_count ?? 0} reviews{b.price_range && ' · ' + b.price_range}</b>
-                  <span className="text-emerald-300">{hours.label}</span>
+                  <span className="opacity-75">{[ui(getCategoryMeta(b.category).label),b.city].filter(Boolean).join(' · ')}</span>
+                  <b>{b.rating || ui('New')} · {b.review_count ?? 0} {ui("reviews")}{b.price_range && ' · ' + b.price_range}</b>
+                  <span className="text-emerald-300">{ui(hours.label)}</span>
                 </span>
               </button>
             })}
-            {!loading && !sorted.length && <button onClick={() => {resetView(); setCategory('all'); setOpenOnly(false); setSearch(''); setFitTrigger(t => t+1)}}>No matches. Clear filters</button>}
+            {!loading && !sorted.length && <button onClick={() => {resetView(); setCategory('all'); setOpenOnly(false); setSearch(''); setFitTrigger(t => t+1)}}>{ui("No matches. Clear filters")}</button>}
           </div>
         </aside>
       <div className="relative w-full overflow-hidden bg-gray-100 h-[calc(100dvh-4rem)] lg:h-full">
@@ -468,7 +473,7 @@ export default function MapPage() {
               <input
                 value={search}
                 onChange={e => { resetView(); setSearch(e.target.value); setFitTrigger(t => t+1) }}
-                placeholder="Search African businesses…"
+                placeholder={ui("Search African businesses…")}
                 className="flex-1 text-sm bg-transparent outline-none text-gray-800 placeholder-gray-400 font-medium min-w-0"
               />
               {search && (
@@ -504,7 +509,7 @@ export default function MapPage() {
                     : { background:'rgba(255,255,255,0.95)', color:'#374151', backdropFilter:'blur(12px)', border:`1px solid ${meta.border}` }
                   }>
                   <Icon size={14} style={{ color: isActive ? 'white' : meta.color }} />
-                  <span>{meta.label}</span>
+                  <span>{ui(meta.label)}</span>
                   {catCount > 0 && (
                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full"
                       style={{
@@ -540,7 +545,7 @@ export default function MapPage() {
               setSelectedId(null)
               setShowList(false)
             }}>
-            <Search size={15} /> Search this area
+            <Search size={15} /> {ui("Search this area")}
           </button>
         )}
 
@@ -573,7 +578,7 @@ export default function MapPage() {
                 })()
               )}
               <span>
-                {area && 'In area · '}{sorted.length} {sorted.length === 1 ? 'business' : 'businesses'}
+                {area && ui('In area · ')}{sorted.length} {sorted.length === 1 ? ui('business') : ui('businesses')}
                 {nearbyCount !== null && category !== 'all' && ` · ${nearbyCount} nearby`}
               </span>
               {(category !== 'all' || search || area) && (
@@ -595,7 +600,7 @@ export default function MapPage() {
                 className="w-full py-3 flex flex-col items-center gap-1">
                 <div className="w-10 h-1 bg-gray-300 rounded-full" />
                 <p className="text-xs font-semibold text-gray-500">
-                  {showList ? 'Hide list' : `${sorted.length} businesses${nearbyCount !== null ? ` · ${nearbyCount} nearby` : ''}`}
+                  {showList ? ui('Hide list') : `${sorted.length} businesses${nearbyCount !== null ? ` · ${nearbyCount} nearby` : ''}`}
                 </p>
               </button>
 
@@ -606,11 +611,11 @@ export default function MapPage() {
                   ) : sorted.length === 0 ? (
                     <div className="text-center py-10">
                       <p className="text-3xl mb-2">🔍</p>
-                      <p className="text-sm text-gray-500">No businesses found</p>
+                      <p className="text-sm text-gray-500">{ui("No businesses found")}</p>
                       <button onClick={() => { resetView(); setCategory('all'); setSearch('') }}
                         className="mt-3 text-sm font-semibold px-4 py-2 rounded-xl"
                         style={{ background:brightGreen, color:isDarkMode ? '#053528' : 'white' }}>
-                        Clear filters
+                        {ui("Clear filters")}
                       </button>
                     </div>
                   ) : (
@@ -650,7 +655,7 @@ export default function MapPage() {
                                   <p className="text-xs text-amber-500">⭐ {b.rating.toFixed(1)}</p>
                                 )}
                                 {dist !== null && (
-                                  <p className="text-xs text-gray-400">{dist.toFixed(1)} mi</p>
+                                  <p className="text-xs text-gray-400">{dist.toFixed(1)} {ui("mi")}</p>
                                 )}
                               </div>
                             </div>
@@ -687,7 +692,7 @@ export default function MapPage() {
                   </button>
                   {selected.verified && (
                     <span className="absolute top-3 left-3 text-xs font-bold px-2 py-0.5 rounded-full bg-white/20 backdrop-blur text-white">
-                      ✓ Verified
+                      {ui("✓ Verified")}
                     </span>
                   )}
                 </div>
@@ -714,7 +719,7 @@ export default function MapPage() {
                       {selected.category} · {selected.city}, {selected.state}
                       {userLocation && (
                         <span className="ml-1 text-gray-400">
-                          · {distanceMiles(userLocation.lat, userLocation.lng, selected.lat, selected.lng).toFixed(1)} mi
+                          · {distanceMiles(userLocation.lat, userLocation.lng, selected.lat, selected.lng).toFixed(1)} {ui("mi")}
                         </span>
                       )}
                     </p>
@@ -722,7 +727,7 @@ export default function MapPage() {
                   {selected.rating > 0 && (
                     <div className="flex-shrink-0 text-right">
                       <p className="text-sm font-bold text-amber-500">⭐ {selected.rating.toFixed(1)}</p>
-                      <p className="text-[10px] text-gray-400">{selected.review_count} reviews</p>
+                      <p className="text-[10px] text-gray-400">{selected.review_count} {ui("reviews")}</p>
                     </div>
                   )}
                 </div>
@@ -732,7 +737,7 @@ export default function MapPage() {
                     <Clock size={11} className="text-gray-400" />
                     <span className="text-xs font-semibold"
                       style={{ color: hoursStatus.status === 'open' || hoursStatus.status === 'closing_soon' ? brightGreen : '#EF4444' }}>
-                      {hoursStatus.label}
+                      {ui(hoursStatus.label)}
                     </span>
                   </div>
                 )}
@@ -741,13 +746,13 @@ export default function MapPage() {
                   <Link href={`/businesses/${selected.id}`}
                     className="flex-1 text-center text-sm font-semibold text-white py-2.5 rounded-2xl hover:opacity-90"
                     style={{ background:brightGreen, color:isDarkMode ? '#053528' : 'white' }}>
-                    View
+                    {ui("View")}
                   </Link>
                   {selected.phone && (
                     <a href={`tel:${selected.phone}`}
                       className="flex-1 text-center text-sm font-semibold py-2.5 rounded-2xl border-2"
                       style={{ borderColor:brightGreen, color:deepGreen }}>
-                      Call
+                      {ui("Call")}
                     </a>
                   )}
                   {selected.phone && (
@@ -755,7 +760,7 @@ export default function MapPage() {
                       target="_blank" rel="noopener noreferrer"
                       className="flex-1 text-center text-sm font-semibold py-2.5 rounded-2xl bg-green-50"
                       style={{ color:'#25D366' }}>
-                      WhatsApp
+                      {ui("WhatsApp")}
                     </a>
                   )}
                 </div>
@@ -768,22 +773,22 @@ export default function MapPage() {
       </div>
       <div className={s.page}>
         <div className={s.wrap}><section className={s.guide}>
-          <div><h2>Pick a spot. See what’s good nearby.</h2><p>Use the live map to compare local businesses, read reviews and plan your next stop.</p></div>
+          <div><h2>{ui("Pick a spot. See what’s good nearby.")}</h2><p>{ui("Use the live map to compare local businesses, read reviews and plan your next stop.")}</p></div>
           <div>
-            <article><h3>Search the map</h3><p>Type what you need or drag the map to any neighborhood.</p></article>
-            <article><h3>Compare with confidence</h3><p>Check ratings, prices and opening hours where available.</p></article>
-            <article><h3>Go, call or book</h3><p>Get directions or call the shop to arrange a visit.</p></article>
+            <article><h3>{ui("Search the map")}</h3><p>{ui("Type what you need or drag the map to any neighborhood.")}</p></article>
+            <article><h3>{ui("Compare with confidence")}</h3><p>{ui("Check ratings, prices and opening hours where available.")}</p></article>
+            <article><h3>{ui("Go, call or book")}</h3><p>{ui("Get directions or call the shop to arrange a visit.")}</p></article>
           </div>
         </section></div>
         <section className={s.promo}>
-          <div><h2>Own a business? Put yourself on the map.</h2><p>Claim your free listing.</p>
-            <div className={s.actions}><ListBusinessButton className={s.pill}>Add your business</ListBusinessButton></div>
+          <div><h2>{ui("Own a business? Put yourself on the map.")}</h2><p>{ui("Claim your free listing.")}</p>
+            <div className={s.actions}><ListBusinessButton className={s.pill}>{ui("Add your business")}</ListBusinessButton></div>
           </div>
-          <div className={s.photo}><Image fill sizes="45vw" src="/images/categories/restaurants.jpeg" alt="Restaurant meal"/></div>
+          <div className={s.photo}><Image fill sizes="45vw" src="/images/categories/restaurants.jpeg" alt={ui("Restaurant meal")}/></div>
         </section>
         <footer className="bg-[#122820] text-white/75 py-9 px-[5.55%] flex flex-wrap gap-5 text-sm">
           <span className="mr-auto">© {new Date().getFullYear()} Markeetee</span>
-          <Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link>
+          <Link href="/about">{ui("About")}</Link><Link href="/contact">Contact</Link><Link href="/privacy">{ui("Privacy")}</Link><Link href="/terms">{ui("Terms")}</Link>
         </footer>
       </div>
     </APIProvider>

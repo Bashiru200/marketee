@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -15,6 +16,8 @@ interface InviteRow {
 }
 
 function AcceptInviteContent() {
+  const ui = useTranslator()
+
   const router   = useRouter()
   const params   = useSearchParams()
   const supabase = createClient()
@@ -65,12 +68,12 @@ function AcceptInviteContent() {
           <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 bg-red-50">
             <AlertCircle size={22} className="text-red-500" />
           </div>
-          <h1 className="text-lg font-bold text-gray-900 mb-2">Invalid invite</h1>
-          <p className="text-sm text-gray-500 mb-6">{error}</p>
+          <h1 className="text-lg font-bold text-gray-900 mb-2">{ui("Invalid invite")}</h1>
+          <p className="text-sm text-gray-500 mb-6">{ui(error)}</p>
           <Link href="/auth/signup"
             className="inline-block text-sm font-semibold text-white px-6 py-2.5 rounded-xl"
             style={{ background: '#1D9E75' }}>
-            Sign up instead
+            {ui("Sign up instead")}
           </Link>
         </div>
       </div>
@@ -83,20 +86,19 @@ function AcceptInviteContent() {
         <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: '#E1F5EE' }}>
           <Mail size={24} style={{ color: '#0F6E56' }} />
         </div>
-        <h1 className="text-xl font-semibold text-gray-900 text-center mb-2">You're invited!</h1>
+        <h1 className="text-xl font-semibold text-gray-900 text-center mb-2">{ui("You're invited!")}</h1>
         <p className="text-sm text-gray-500 text-center mb-6 leading-relaxed">
-          You've been invited to join Markeetee as a <strong>{invite.role_label}</strong>.
-          Create your account with <strong>{invite.email}</strong> to accept.
+          {ui("You've been invited to join Markeetee as a")} <strong>{invite.role_label}</strong>{ui(". Create your account with")} <strong>{invite.email}</strong> {ui("to accept.")}
         </p>
         <Link href={`/auth/signup?invite_token=${token}&email=${encodeURIComponent(invite.email)}`}
           className="block text-center text-sm font-semibold text-white py-2.5 rounded-xl"
           style={{ background: '#1D9E75' }}>
-          Create account & accept
+          {ui("Create account & accept")}
         </Link>
         <p className="text-center text-xs text-gray-400 mt-4">
-          Already have an account?{' '}
+          {ui("Already have an account?")}{' '}
           <Link href={`/auth/login?invite_token=${token}`} className="font-medium" style={{ color: '#0F6E56' }}>
-            Sign in to accept
+            {ui("Sign in to accept")}
           </Link>
         </p>
       </div>

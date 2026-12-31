@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -12,6 +13,8 @@ const INTERESTS = [
 ]
 
 function WelcomeContent() {
+  const ui = useTranslator()
+
   const router   = useRouter()
   const params   = useSearchParams()
   const supabase = createClient()
@@ -156,17 +159,16 @@ function WelcomeContent() {
               <UserX size={24} style={{ color: '#D97706' }} />
             </div>
             <h1 className="text-xl font-semibold text-gray-900 text-center mb-2">
-              No account found
+              {ui("No account found")}
             </h1>
             <p className="text-sm text-gray-500 text-center mb-1 leading-relaxed">
-              We couldn&apos;t find a Markeetee account for
+              {ui("We couldn't find a Markeetee account for")}
             </p>
             <p className="text-sm font-semibold text-gray-900 text-center mb-6">
               {user?.email}
             </p>
             <p className="text-sm text-gray-500 text-center mb-4 leading-relaxed">
-              It looks like this is your first time signing in with Google.
-              How would you like to use Markeetee?
+              {ui("It looks like this is your first time signing in with Google. How would you like to use Markeetee?")}
             </p>
 
             {/* Role picker */}
@@ -183,14 +185,14 @@ function WelcomeContent() {
                     : { borderColor:'#E5E7EB' }
                   }>
                   <span className="text-2xl">{r.icon}</span>
-                  <span className="text-sm font-semibold text-gray-900">{r.label}</span>
+                  <span className="text-sm font-semibold text-gray-900">{ui(r.label)}</span>
                   <span className="text-xs text-gray-400">{r.desc}</span>
                 </button>
               ))}
             </div>
 
             {error && (
-              <div className="mb-4 px-4 py-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-100">{error}</div>
+              <div className="mb-4 px-4 py-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-100">{ui(error)}</div>
             )}
 
             <button
@@ -199,14 +201,14 @@ function WelcomeContent() {
               className="w-full py-2.5 text-white rounded-xl text-sm font-semibold disabled:opacity-60 transition-colors mb-3"
               style={{ background: '#1D9E75' }}
             >
-              {creating ? 'Creating account…' : 'Create my free account'}
+              {creating ? ui('Creating account…') : ui('Create my free account')}
             </button>
 
             <button
               onClick={signOut}
               className="w-full py-2.5 text-sm font-medium text-gray-500 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
             >
-              Not you? Sign out
+              {ui("Not you? Sign out")}
             </button>
           </>
         )}
@@ -218,15 +220,15 @@ function WelcomeContent() {
               <Check size={24} style={{ color: '#0F6E56' }} />
             </div>
             <h1 className="text-xl font-semibold text-gray-900 text-center mb-1">
-              Welcome to Markeetee!
+              {ui("Welcome to Markeetee!")}
             </h1>
             <p className="text-sm text-gray-500 text-center mb-6">
-              Just a couple quick things to personalise your experience
+              {ui("Just a couple quick things to personalise your experience")}
             </p>
 
             {/* Background toggle */}
             <div className="mb-4">
-              <label className={labelCls}>Background</label>
+              <label className={labelCls}>{ui("Background")}</label>
               <div className="grid grid-cols-2 gap-2">
                 {[
                   { value:'african',     label:'African / diaspora', icon:'🌍' },
@@ -240,7 +242,7 @@ function WelcomeContent() {
                       : { borderColor:'#E5E7EB', color:'#6B7280' }
                     }>
                     <span className="text-xl">{o.icon}</span>
-                    <span className="text-xs leading-tight">{o.label}</span>
+                    <span className="text-xs leading-tight">{ui(o.label)}</span>
                   </button>
                 ))}
               </div>
@@ -248,7 +250,7 @@ function WelcomeContent() {
 
             {/* Interests */}
             <div className="mb-4">
-              <label className={labelCls}>What are you looking for?</label>
+              <label className={labelCls}>{ui("What are you looking for?")}</label>
               <div className="grid grid-cols-2 gap-2">
                 {INTERESTS.map(({ icon, label }) => {
                   const active = interests.includes(label)
@@ -261,7 +263,7 @@ function WelcomeContent() {
                         color:       active ? '#085041' : undefined,
                       }}>
                       <span>{icon}</span>
-                      <span className="text-xs">{label}</span>
+                      <span className="text-xs">{ui(label)}</span>
                     </button>
                   )
                 })}
@@ -270,11 +272,11 @@ function WelcomeContent() {
 
             {/* City */}
             <div className="mb-6">
-              <label className={labelCls}>Your city</label>
+              <label className={labelCls}>{ui("Your city")}</label>
               <div className="relative">
                 <MapPin size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                 <input type="text" value={city} onChange={e => setCity(e.target.value)}
-                  placeholder="Enter your city" className={`${inputCls} pl-9`} />
+                  placeholder={ui("Enter your city")} className={`${inputCls} pl-9`} />
               </div>
             </div>
 
@@ -284,14 +286,14 @@ function WelcomeContent() {
               className="w-full py-2.5 text-white rounded-xl text-sm font-semibold disabled:opacity-60 transition-colors"
               style={{ background: '#1D9E75' }}
             >
-              {saving ? 'Saving…' : 'Start exploring'}
+              {saving ? ui('Saving…') : ui('Start exploring')}
             </button>
 
             <button
               onClick={() => router.push('/search')}
               className="w-full py-2 text-xs text-gray-400 hover:text-gray-600 mt-2 transition-colors"
             >
-              Skip for now
+              {ui("Skip for now")}
             </button>
           </>
         )}

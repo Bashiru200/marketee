@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import Loading from '@/app/account/saved/loading'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -33,6 +34,8 @@ const GRADIENTS: Record<string,string> = {
 }
 
 export default function SavedPage() {
+  const ui = useTranslator()
+
   const router   = useRouter()
   const supabase = createClient()
   const { user, isLoggedIn, loading: authLoading } = useAuth()
@@ -77,25 +80,25 @@ export default function SavedPage() {
     <div className="paper saved">
       <div className="flex items-center gap-3 mb-8">
         <Heart size={22} style={{ color:'#1D9E75' }} />
-        <h1 className="text-2xl font-bold text-gray-900">Saved businesses</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{ui("Saved businesses")}</h1>
         <span className="text-sm text-gray-400 ml-1">({saved.length})</span>
       </div>
 
       {saved.length === 0 ? (
         <div className="text-center py-20">
           <Heart size={40} className="mx-auto mb-4 text-gray-200" />
-          <h2 className="font-semibold text-gray-700 mb-2">Nothing saved yet</h2>
-          <p className="text-sm text-gray-400 mb-6">Tap the heart icon on any listing to save it here</p>
+          <h2 className="font-semibold text-gray-700 mb-2">{ui("Nothing saved yet")}</h2>
+          <p className="text-sm text-gray-400 mb-6">{ui("Tap the heart icon on any listing to save it here")}</p>
           <Link href="/search" className="inline-block text-sm font-semibold text-white px-5 py-2.5 rounded-xl" style={{ background:'#1D9E75' }}>
-            Explore businesses
+            {ui("Explore businesses")}
           </Link>
         </div>
       ) : (
         <div className="grid items-start gap-8 lg:grid-cols-[260px_1fr]">
-        <aside className="index"><h2>Collections</h2>
-        {['',...Object.keys(folders)].map(key=><button key={key} aria-pressed={key===collection} onClick={()=>setCollection(key)}>{key||'All saved'} · {saved.filter(item=>!key||folders[key].includes(item.id)).length}</button>)}
-        <button onClick={()=>{const key=prompt('Collection name')?.trim();if(key&&!(key in folders))persist({...folders,[key]:[]})}}>+ New collection</button><small>Collections are stored on this device.</small></aside>
-        <div className="min-w-0"><div className="chips">{['',...new Set(saved.map(item=>item.businesses.category||'').filter(Boolean))].map(key=><button key={key} aria-pressed={category===key} onClick={()=>setCategory(key)}>{key||'All'}</button>)}</div>
+        <aside className="index"><h2>{ui("Collections")}</h2>
+        {['',...Object.keys(folders)].map(key=><button key={key} aria-pressed={key===collection} onClick={()=>setCollection(key)}>{key||ui('All saved')} · {saved.filter(item=>!key||folders[key].includes(item.id)).length}</button>)}
+        <button onClick={()=>{const key=prompt('Collection name')?.trim();if(key&&!(key in folders))persist({...folders,[key]:[]})}}>{ui("+ New collection")}</button><small>{ui("Collections are stored on this device.")}</small></aside>
+        <div className="min-w-0"><div className="chips">{['',...new Set(saved.map(item=>item.businesses.category||'').filter(Boolean))].map(key=><button key={key} aria-pressed={category===key} onClick={()=>setCategory(key)}>{ui(key)||ui('All')}</button>)}</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 empty:after:content-['No_matches']">
           {saved.filter(item=>(!category||category===item.businesses.category)&&(!collection||folders[collection]?.includes(item.id))).map(s => {
             const b = s.businesses
@@ -106,7 +109,7 @@ export default function SavedPage() {
                     ? <img src={b.cover_image} alt={b.name} className="w-full h-full object-cover" />
                     : <div className="w-full h-full" style={{ background: GRADIENTS[b.category ?? ''] ?? GRADIENTS.services }} />
                   }
-                  <span className="absolute left-3 top-3 bg-white px-4 py-1 rounded-full text-sm">Saved</span><button aria-label="Remove from saved" onClick={() => handleRemove(s.id)}
+                  <span className="absolute left-3 top-3 bg-white px-4 py-1 rounded-full text-sm">{ui("Saved")}</span><button aria-label={ui("Remove from saved")} onClick={() => handleRemove(s.id)}
                     className="absolute top-2 right-2 w-7 h-7 bg-white/90 rounded-full flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-white transition-colors">
                     <Trash2 size={13} />
                   </button>
@@ -127,10 +130,10 @@ export default function SavedPage() {
                   <Link href={`/businesses/${b.id}`}
                     className="mt-3 block text-center text-xs font-semibold text-white py-2 rounded-lg hover:opacity-90 transition-opacity"
                     style={{ background:'#1D9E75' }}>
-                    View Store
+                    {ui("View Store")}
                   </Link>
-                  {Object.keys(folders).length>0&&<select aria-label="Move to collection" className="w-full mt-3" value={Object.keys(folders).find(k=>folders[k].includes(s.id))||''} onChange={e=>persist(Object.fromEntries(Object.entries(folders).map(([k,ids])=>[k,k===e.target.value?[...ids,s.id]:ids.filter(id=>id!==s.id)])))}>
-                    <option value="">No collection</option>{Object.keys(folders).map(k=><option key={k}>{k}</option>)}
+                  {Object.keys(folders).length>0&&<select aria-label={ui("Move to collection")} className="w-full mt-3" value={Object.keys(folders).find(k=>folders[k].includes(s.id))||''} onChange={e=>persist(Object.fromEntries(Object.entries(folders).map(([k,ids])=>[k,k===e.target.value?[...ids,s.id]:ids.filter(id=>id!==s.id)])))}>
+                    <option value="">{ui("No collection")}</option>{Object.keys(folders).map(k=><option key={k}>{k}</option>)}
                   </select>}
                 </div>
               </div>

@@ -1,5 +1,6 @@
 // components/dashboard/VisibilityScore.tsx
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useMemo } from 'react'
 import { Eye, TrendingUp, AlertCircle } from 'lucide-react'
 
@@ -44,6 +45,8 @@ const SCORE_ITEMS = [
 ]
 
 export default function VisibilityScore({ biz, reviews, products, onFix }: Props) {
+  const ui = useTranslator()
+
   const scores = useMemo(() => ({
     cover:       !!biz.cover_image,
     description: !!(biz.description && biz.description.length > 100),
@@ -75,7 +78,7 @@ export default function VisibilityScore({ biz, reviews, products, onFix }: Props
           </div>
           <div className="flex-1">
             <div className="flex items-center justify-between mb-1">
-              <p className="font-bold text-gray-900">Visibility Score</p>
+              <p className="font-bold text-gray-900">{ui("Visibility Score")}</p>
               <div className="flex items-baseline gap-1">
                 <span className="text-2xl font-black" style={{ color }}>{pct}</span>
                 <span className="text-sm text-gray-400">/100</span>
@@ -100,19 +103,19 @@ export default function VisibilityScore({ biz, reviews, products, onFix }: Props
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-lg font-black" style={{ color }}>{pct}</span>
-              <span className="text-[9px] text-gray-400 font-medium">{label}</span>
+              <span className="text-[9px] text-gray-400 font-medium">{ui(label)}</span>
             </div>
           </div>
           <div className="flex-1">
             <p className="text-sm font-semibold text-gray-900 mb-1">
               {pct >= 80
-                ? '🎉 Your profile is highly visible!'
+                ? ui('🎉 Your profile is highly visible!')
                 : pct >= 60
-                ? '👍 Good start — a few more improvements needed'
-                : '⚠️ Your profile needs more info to rank well'}
+                ? ui('👍 Good start — a few more improvements needed')
+                : ui('⚠️ Your profile needs more info to rank well')}
             </p>
             <p className="text-xs text-gray-500 leading-relaxed">
-              A higher score means more customers find you in search and on the map.
+              {ui("A higher score means more customers find you in search and on the map.")}
             </p>
           </div>
         </div>
@@ -121,7 +124,7 @@ export default function VisibilityScore({ biz, reviews, products, onFix }: Props
       {/* Score breakdown */}
       <div className="p-5">
         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">
-          Score breakdown
+          {ui("Score breakdown")}
         </p>
         <div className="space-y-2">
           {SCORE_ITEMS.map(item => {
@@ -133,7 +136,7 @@ export default function VisibilityScore({ biz, reviews, products, onFix }: Props
                   {done ? '✓' : '·'}
                 </div>
                 <p className={`flex-1 text-sm ${done ? 'text-gray-500 line-through' : 'text-gray-800'}`}>
-                  {item.label}
+                  {ui(item.label)}
                 </p>
                 <span className="text-xs font-bold flex-shrink-0" style={{ color: done ? '#1D9E75' : '#9CA3AF' }}>
                   +{item.points}
@@ -147,7 +150,7 @@ export default function VisibilityScore({ biz, reviews, products, onFix }: Props
         {missing.length > 0 && (
           <div className="mt-4 space-y-2">
             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
-              Quick wins ({missing.length} remaining)
+              {ui("Quick wins (")}{missing.length} {ui("remaining)")}
             </p>
             {missing.slice(0, 3).map(item => (
               <div key={item.key} className="flex items-start gap-2 p-3 rounded-xl"
@@ -159,7 +162,7 @@ export default function VisibilityScore({ biz, reviews, products, onFix }: Props
             <button onClick={onFix}
               className="w-full mt-2 py-2.5 text-sm font-semibold text-white rounded-xl"
               style={{ background: '#1D9E75' }}>
-              Improve my score →
+              {ui("Improve my score →")}
             </button>
           </div>
         )}
@@ -169,7 +172,7 @@ export default function VisibilityScore({ biz, reviews, products, onFix }: Props
             style={{ background: '#E1F5EE' }}>
             <TrendingUp size={14} style={{ color: '#1D9E75' }} />
             <p className="text-xs font-semibold" style={{ color: '#085041' }}>
-              Perfect score! Your listing is fully optimised.
+              {ui("Perfect score! Your listing is fully optimised.")}
             </p>
           </div>
         )}

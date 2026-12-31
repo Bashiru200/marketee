@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useState } from 'react'
 import {
   DollarSign, TrendingUp, CreditCard, Users,
@@ -37,6 +38,8 @@ const PLAN_COLOR   = { premium: '#1D9E75', storefront: '#085041' }
 const PLAN_BG      = { premium: '#E1F5EE', storefront: '#c5eadb' }
 
 export default function RevenueDashboard() {
+  const ui = useTranslator()
+
   const supabase = createClient()
 
   const [stats,       setStats]       = useState<RevenueStats | null>(null)
@@ -143,11 +146,13 @@ export default function RevenueDashboard() {
     icon: React.ElementType; label: string; value: string | number
     sub?: string; color: string; prefix?: string; up?: boolean
   }) {
+  const ui = useTranslator()
+
     return (
       <div className="bg-white rounded-2xl p-5 border border-gray-100">
         <Icon size={17} className="mb-3" style={{ color }} />
         <p className="text-2xl font-bold text-gray-900">{prefix}{value}</p>
-        <p className="text-xs text-gray-400 mt-1">{label}</p>
+        <p className="text-xs text-gray-400 mt-1">{ui(label)}</p>
         {sub && (
           <div className="flex items-center gap-1 mt-2">
             {up !== undefined && (
@@ -192,11 +197,10 @@ export default function RevenueDashboard() {
         <Zap size={16} style={{ color:'#D97706', flexShrink:0, marginTop:1 }} />
         <div>
           <p className="text-sm font-semibold" style={{ color:'#92400E' }}>
-            Stripe not connected — showing plan data only
+            {ui("Stripe not connected — showing plan data only")}
           </p>
           <p className="text-xs mt-0.5" style={{ color:'#B45309' }}>
-            Connect Stripe to see real payment history, failed charges, refunds and automatic churn detection.
-            MRR figures are calculated from plan assignments.
+            {ui("Connect Stripe to see real payment history, failed charges, refunds and automatic churn detection. MRR figures are calculated from plan assignments.")}
           </p>
         </div>
       </div>
@@ -205,17 +209,17 @@ export default function RevenueDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard icon={DollarSign}  label="MRR"               value={stats.mrr.toLocaleString()}              prefix="$" color="#1D9E75" sub="Monthly recurring revenue" />
         <StatCard icon={TrendingUp}  label="ARR"               value={stats.arr.toLocaleString()}              prefix="$" color="#085041" sub="Annualised run rate" />
-        <StatCard icon={Users}       label="Subscribers"       value={stats.totalSubscribers}                             color="#8B5CF6" sub={`${stats.newThisMonth} new this month`} up={stats.newThisMonth > 0} />
-        <StatCard icon={CreditCard}  label="Avg revenue / sub" value={`$${stats.avgRevenuePerSub.toFixed(0)}`}            color="#F59E0B" sub="Per business per month" />
-        <StatCard icon={Crown}       label="Premium"           value={stats.premiumCount}                                 color="#1D9E75" sub={`$${(stats.premiumCount * PLAN_PRICE.premium).toLocaleString()}/mo`} />
-        <StatCard icon={ShoppingBag} label="Storefront"        value={stats.storefrontCount}                              color="#085041" sub={`$${(stats.storefrontCount * PLAN_PRICE.storefront).toLocaleString()}/mo`} />
-        <StatCard icon={RefreshCw}   label="Churn this month"  value={stats.churnThisMonth}                               color="#EF4444" sub="Requires Stripe" />
-        <StatCard icon={Calendar}    label="New this month"    value={stats.newThisMonth}                                 color="#1D9E75" up={stats.newThisMonth > 0} />
+        <StatCard icon={Users}       label={ui("Subscribers")}       value={stats.totalSubscribers}                             color="#8B5CF6" sub={`${stats.newThisMonth} new this month`} up={stats.newThisMonth > 0} />
+        <StatCard icon={CreditCard}  label={ui("Avg revenue / sub")} value={`$${stats.avgRevenuePerSub.toFixed(0)}`}            color="#F59E0B" sub="Per business per month" />
+        <StatCard icon={Crown}       label={ui("Premium")}           value={stats.premiumCount}                                 color="#1D9E75" sub={`$${(stats.premiumCount * PLAN_PRICE.premium).toLocaleString()}/mo`} />
+        <StatCard icon={ShoppingBag} label={ui("Storefront")}        value={stats.storefrontCount}                              color="#085041" sub={`$${(stats.storefrontCount * PLAN_PRICE.storefront).toLocaleString()}/mo`} />
+        <StatCard icon={RefreshCw}   label={ui("Churn this month")}  value={stats.churnThisMonth}                               color="#EF4444" sub="Requires Stripe" />
+        <StatCard icon={Calendar}    label={ui("New this month")}    value={stats.newThisMonth}                                 color="#1D9E75" up={stats.newThisMonth > 0} />
       </div>
 
       {/* MRR breakdown visual */}
       <div className="bg-white rounded-2xl border border-gray-100 p-6">
-        <h3 className="font-semibold text-gray-900 mb-5">Revenue breakdown</h3>
+        <h3 className="font-semibold text-gray-900 mb-5">{ui("Revenue breakdown")}</h3>
         <div className="flex items-center gap-4 mb-4">
           {/* Stacked bar */}
           <div className="flex-1 h-8 rounded-xl overflow-hidden flex">
@@ -242,7 +246,7 @@ export default function RevenueDashboard() {
               </>
             ) : (
               <div className="w-full h-full bg-gray-100 flex items-center justify-center">
-                <span className="text-xs text-gray-400">No revenue yet</span>
+                <span className="text-xs text-gray-400">{ui("No revenue yet")}</span>
               </div>
             )}
           </div>
@@ -255,7 +259,7 @@ export default function RevenueDashboard() {
             <div key={label} className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-full" style={{ background: color }} />
               <span className="text-sm text-gray-600">
-                {label}: <strong className="text-gray-900">{count} × ${price} = ${(count * price).toLocaleString()}/mo</strong>
+                {ui(label)}: <strong className="text-gray-900">{count} × ${price} = ${(count * price).toLocaleString()}/mo</strong>
               </span>
             </div>
           ))}
@@ -266,7 +270,7 @@ export default function RevenueDashboard() {
       <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
         <div className="p-4 border-b border-gray-100 flex items-center justify-between gap-3">
           <h3 className="font-semibold text-gray-900">
-            Active subscribers
+            {ui("Active subscribers")}
             <span className="ml-2 text-sm font-normal text-gray-400">({filtered.length})</span>
           </h3>
           <div className="flex gap-1 bg-gray-100 rounded-xl p-1">
@@ -285,8 +289,8 @@ export default function RevenueDashboard() {
         {filtered.length === 0 ? (
           <div className="text-center py-16">
             <DollarSign size={32} className="mx-auto mb-3 text-gray-200" />
-            <p className="text-sm text-gray-400">No paid subscribers yet</p>
-            <p className="text-xs text-gray-400 mt-1">Upgrade businesses from the Businesses tab</p>
+            <p className="text-sm text-gray-400">{ui("No paid subscribers yet")}</p>
+            <p className="text-xs text-gray-400 mt-1">{ui("Upgrade businesses from the Businesses tab")}</p>
           </div>
         ) : (
           <div className="divide-y divide-gray-50">
@@ -312,7 +316,7 @@ export default function RevenueDashboard() {
                     </span>
                   </div>
                   <p className="text-xs text-gray-400 truncate mt-0.5">
-                    {s.owner?.email ?? 'No email'}
+                    {s.owner?.email ?? ui('No email')}
                     {s.city ? ` · ${s.city}` : ''}
                     {s.category ? ` · ${s.category}` : ''}
                   </p>
@@ -324,7 +328,7 @@ export default function RevenueDashboard() {
                     ${PLAN_PRICE[s.plan]}<span className="text-xs font-normal text-gray-400">/mo</span>
                   </p>
                   <p className="text-xs text-gray-400 mt-0.5">
-                    Since {new Date(s.updated_at ?? s.created_at).toLocaleDateString('en-US',{month:'short',year:'numeric'})}
+                    {ui("Since")} {new Date(s.updated_at ?? s.created_at).toLocaleDateString(ui.formatLocale,{month:'short',year:'numeric'})}
                   </p>
                 </div>
 
@@ -334,7 +338,7 @@ export default function RevenueDashboard() {
                     onClick={() => setConfirmDowngrade(s)}
                     className="text-xs text-gray-400 hover:text-red-500 border border-gray-200 hover:border-red-300 px-3 py-1.5 rounded-lg transition-colors"
                   >
-                    Downgrade
+                    {ui("Downgrade")}
                   </button>
                 </div>
               </div>
@@ -345,10 +349,10 @@ export default function RevenueDashboard() {
         {filtered.length > 0 && (
           <div className="px-4 py-3 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
             <p className="text-xs text-gray-400">
-              {filtered.length} subscriber{filtered.length !== 1 ? 's' : ''}
+              {filtered.length} {ui("subscriber")}{filtered.length !== 1 ? 's' : ''}
             </p>
             <p className="text-xs font-semibold text-gray-700">
-              Total: ${filtered.reduce((s, sub) => s + PLAN_PRICE[sub.plan], 0).toLocaleString()}/mo
+              {ui("Total: $")}{filtered.reduce((s, sub) => s + PLAN_PRICE[sub.plan], 0).toLocaleString()}/mo
             </p>
           </div>
         )}
@@ -365,30 +369,30 @@ export default function RevenueDashboard() {
               <ArrowDown size={22} className="text-amber-500" />
             </div>
             <h3 className="text-lg font-bold text-gray-900 text-center mb-2">
-              Downgrade to Free?
+              {ui("Downgrade to Free?")}
             </h3>
             <p className="text-sm text-gray-500 text-center mb-2">
-              <strong>{confirmDowngrade.name}</strong> will lose all{' '}
-              <span className="font-semibold capitalize">{confirmDowngrade.plan}</span> features immediately.
+              <strong>{confirmDowngrade.name}</strong> {ui("will lose all")}{' '}
+              <span className="font-semibold capitalize">{confirmDowngrade.plan}</span> {ui("features immediately.")}
             </p>
             <div className="bg-amber-50 rounded-xl px-4 py-3 mb-5 text-center">
               <p className="text-sm font-bold text-amber-800">
                 −${PLAN_PRICE[confirmDowngrade.plan]}/mo from MRR
               </p>
               <p className="text-xs text-amber-600 mt-0.5">
-                New MRR: ${(stats.mrr - PLAN_PRICE[confirmDowngrade.plan]).toLocaleString()}/mo
+                {ui("New MRR: $")}{(stats.mrr - PLAN_PRICE[confirmDowngrade.plan]).toLocaleString()}/mo
               </p>
             </div>
             <div className="flex gap-3">
               <button onClick={() => setConfirmDowngrade(null)}
                 className="flex-1 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 transition-colors">
-                Cancel
+                {ui("Cancel")}
               </button>
               <button
                 onClick={() => downgradePlan(confirmDowngrade)}
                 disabled={downgrading === confirmDowngrade.id}
                 className="flex-1 py-2.5 text-sm font-semibold text-white rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-60 transition-colors">
-                {downgrading === confirmDowngrade.id ? 'Downgrading…' : 'Confirm downgrade'}
+                {downgrading === confirmDowngrade.id ? ui('Downgrading…') : ui('Confirm downgrade')}
               </button>
             </div>
           </div>

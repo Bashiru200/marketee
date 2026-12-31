@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 
 import * as React from 'react'
 import Link from 'next/link'
@@ -157,6 +158,8 @@ const BRAND = {
 
 // ── Main component ────────────────────────────────────────────────────────
 export default function BusinessNewPage() {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { user, isLoggedIn } = useAuth()
 
@@ -349,16 +352,16 @@ export default function BusinessNewPage() {
           >
             <Check size={34} style={{ color: BRAND.green }} />
           </div>
-          <h1 className="mt-6 text-2xl font-extrabold text-gray-950">Your listing is live! 🎉</h1>
+          <h1 className="mt-6 text-2xl font-extrabold text-gray-950">{ui("Your listing is live! 🎉")}</h1>
           <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-gray-500">
-            Welcome to Markeetee. Check your email to confirm your address and finish setting up your listing.
+            {ui("Welcome to Markeetee. Check your email to confirm your address and finish setting up your listing.")}
           </p>
           <Link
             href="/dashboard"
             className="mt-8 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white"
             style={{ backgroundColor: BRAND.primary }}
           >
-            Continue to dashboard <ArrowRight size={16} />
+            {ui("Continue to dashboard")} <ArrowRight size={16} />
           </Link>
         </div>
       </main>
@@ -367,8 +370,8 @@ export default function BusinessNewPage() {
 
   return (
     <main className="paper workshop py-10">
-      <strong className="text-emerald-700">Add your business</strong>
-      <h1 className="mt-3 mb-12">Tell us about your business</h1>
+      <strong className="text-emerald-700">{ui("Add your business")}</strong>
+      <h1 className="mt-3 mb-12">{ui("Tell us about your business")}</h1>
       <div className="grid items-start gap-10 lg:grid-cols-[300px_1fr]">
         <ol className="bg-white p-6 grid grid-cols-4 lg:grid-cols-1">
           {steps.map((s, i) => (
@@ -381,7 +384,7 @@ export default function BusinessNewPage() {
               >
                 {i + 1}
               </b>
-              <span className="hidden lg:block">{s}</span>
+              <span className="hidden lg:block">{ui(s)}</span>
             </li>
           ))}
         </ol>
@@ -389,52 +392,52 @@ export default function BusinessNewPage() {
           {step === 0 && (
             <FormSection
               icon={Store}
-              title="Business details"
-              description="Step 1 of 4. You can save and finish later."
+              title={ui("Business details")}
+              description={ui("Step 1 of 4. You can save and finish later.")}
             >
-              <FormField label="Business name" required className="sm:col-span-2">
+              <FormField label={ui("Business name")} required className="sm:col-span-2">
                 <TextInput
                   value={form.businessName}
                   onChange={(v) => updateField('businessName', v)}
-                  placeholder="e.g. Oga Suya CLT"
+                  placeholder={ui("e.g. Oga Suya CLT")}
                   icon={BriefcaseBusiness}
                   required
                 />
               </FormField>
 
-              <FormField label="Category" required>
+              <FormField label={ui("Category")} required>
                 <SelectInput
                   value={form.category}
                   onChange={(v) => updateField('category', v)}
                   options={CATEGORIES.map((c) => c.label)}
                   values={CATEGORIES.map((c) => c.id)}
-                  placeholder="Select category"
+                  placeholder={ui("Select category")}
                   icon={Tag}
                   required
                 />
               </FormField>
 
-              <FormField label="Business type">
+              <FormField label={ui("Business type")}>
                 <select
                   value={form.locationType}
                   onChange={(e) => selectLocationType(e.target.value as LocationType)}
                 >
-                  <option value="physical">Physical store</option>
-                  <option value="online">Online only</option>
-                  <option value="both">Both</option>
+                  <option value="physical">{ui("Physical store")}</option>
+                  <option value="online">{ui("Online only")}</option>
+                  <option value="both">{ui("Both")}</option>
                 </select>
               </FormField>
-              <FormField label="Description" className="sm:col-span-2" hint={`${form.description.length}/500`}>
+              <FormField label={ui("Description")} className="sm:col-span-2" hint={`${form.description.length}/500`}>
                 <textarea
                   value={form.description}
                   onChange={(e) => updateField('description', e.target.value)}
-                  placeholder="What makes your business special? What do customers love about you?"
+                  placeholder={ui("What makes your business special? What do customers love about you?")}
                   rows={4}
                   maxLength={500}
                   className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 resize-none"
                 />
               </FormField>
-              <FormField label="Phone number" hint="Phone, email, or website required">
+              <FormField label={ui("Phone number")} hint={ui("Phone, email, or website required")}>
                 <TextInput
                   value={form.phone}
                   onChange={(v) => updateField('phone', v)}
@@ -444,7 +447,7 @@ export default function BusinessNewPage() {
                   type="tel"
                 />
               </FormField>
-              <FormField label="Public business email">
+              <FormField label={ui("Public business email")}>
                 <TextInput
                   value={form.businessEmail}
                   onChange={(v) => updateField('businessEmail', v)}
@@ -453,7 +456,7 @@ export default function BusinessNewPage() {
                   type="email"
                 />
               </FormField>
-              <FormField label="Website URL" className="sm:col-span-2">
+              <FormField label={ui("Website URL")} className="sm:col-span-2">
                 <TextInput
                   value={form.website}
                   onChange={(v) => updateField('website', v)}
@@ -467,38 +470,38 @@ export default function BusinessNewPage() {
           {step === 1 && (
             <FormSection
               icon={MapPin}
-              title="Where do you operate?"
-              description="Customers use this to find you on the map and in search."
+              title={ui("Where do you operate?")}
+              description={ui("Customers use this to find you on the map and in search.")}
             >
-              <FormField label="Country of origin">
+              <FormField label={ui("Country of origin")}>
                 <SelectInput
                   value={form.country}
                   onChange={(v) => updateField('country', v)}
                   options={['— None —', ...Object.entries(AFRICAN_FLAGS).map(([n, f]) => `${f} ${n}`)]}
                   values={['', ...Object.keys(AFRICAN_FLAGS)]}
-                  placeholder="Where is your business rooted?"
+                  placeholder={ui("Where is your business rooted?")}
                   icon={Globe2}
                 />
               </FormField>
 
               {hasPhysicalLocation && (
                 <>
-                  <FormField label="Street address" className="sm:col-span-2">
+                  <FormField label={ui("Street address")} className="sm:col-span-2">
                     <TextInput
                       value={form.address}
                       onChange={(v) => updateField('address', v)}
-                      placeholder="123 Main Street"
+                      placeholder={ui("123 Main Street")}
                       icon={MapPin}
                     />
                   </FormField>
-                  <FormField label="Suite / apt (optional)" className="sm:col-span-2">
+                  <FormField label={ui("Suite / apt (optional)")} className="sm:col-span-2">
                     <TextInput
                       value={form.addressLine2}
                       onChange={(v) => updateField('addressLine2', v)}
                       placeholder="Suite 200"
                     />
                   </FormField>
-                  <FormField label="City" required>
+                  <FormField label={ui("City")} required>
                     <TextInput
                       value={form.city}
                       onChange={(v) => updateField('city', v)}
@@ -506,16 +509,16 @@ export default function BusinessNewPage() {
                       required
                     />
                   </FormField>
-                  <FormField label="State" required>
+                  <FormField label={ui("State")} required>
                     <SelectInput
                       value={form.state}
                       onChange={(v) => updateField('state', v)}
                       options={US_STATES}
-                      placeholder="Select state"
+                      placeholder={ui("Select state")}
                       required
                     />
                   </FormField>
-                  <FormField label="ZIP code">
+                  <FormField label={ui("ZIP code")}>
                     <TextInput
                       value={form.zipCode}
                       onChange={(v) => updateField('zipCode', v)}
@@ -528,7 +531,7 @@ export default function BusinessNewPage() {
 
               {hasOnlineLocation && (
                 <>
-                  <FormField label="Website URL" className="sm:col-span-2">
+                  <FormField label={ui("Website URL")} className="sm:col-span-2">
                     <TextInput
                       value={form.website}
                       onChange={(v) => updateField('website', v)}
@@ -537,7 +540,7 @@ export default function BusinessNewPage() {
                       type="url"
                     />
                   </FormField>
-                  <FormField label="Online ordering URL (optional)" className="sm:col-span-2">
+                  <FormField label={ui("Online ordering URL (optional)")} className="sm:col-span-2">
                     <TextInput
                       value={form.onlineOrderingUrl}
                       onChange={(v) => updateField('onlineOrderingUrl', v)}
@@ -550,32 +553,32 @@ export default function BusinessNewPage() {
             </FormSection>
           )}
           {step === 2 && (
-            <FormSection icon={Heart} title="Hours and photos" description="Step 3 of 4">
-              <FormField label="Opening hours" className="sm:col-span-2">
+            <FormSection icon={Heart} title={ui("Hours and photos")} description={ui("Step 3 of 4")}>
+              <FormField label={ui("Opening hours")} className="sm:col-span-2">
                 <input
                   value={hours}
                   onChange={(e) => setHours(e.target.value)}
-                  placeholder="Monday to Friday, 9 am to 5 pm"
+                  placeholder={ui("Monday to Friday, 9 am to 5 pm")}
                 />
               </FormField>
-              <FormField label="Cover photo" className="sm:col-span-1">
+              <FormField label={ui("Cover photo")} className="sm:col-span-1">
                 <ImageUpload
                   bucket="businesses"
                   folder="temp"
                   currentUrl={coverUrl}
                   onUpload={setCoverUrl}
                   onRemove={() => setCoverUrl(null)}
-                  label="Upload cover"
+                  label={ui("Upload cover")}
                 />
               </FormField>
-              <FormField label="Logo (optional)" className="sm:col-span-1">
+              <FormField label={ui("Logo (optional)")} className="sm:col-span-1">
                 <ImageUpload
                   bucket="businesses"
                   folder="temp"
                   currentUrl={logoUrl}
                   onUpload={setLogoUrl}
                   onRemove={() => setLogoUrl(null)}
-                  label="Upload logo"
+                  label={ui("Upload logo")}
                 />
               </FormField>
             </FormSection>
@@ -583,7 +586,7 @@ export default function BusinessNewPage() {
           {step === 3 && (
             <>
               <section>
-                <h2>Review and submit</h2>
+                <h2>{ui("Review and submit")}</h2>
                 <p>
                   {form.businessName} · {form.category} · {form.locationType}
                 </p>
@@ -597,14 +600,14 @@ export default function BusinessNewPage() {
               {/* ── Owner info ── */}
               <FormSection
                 icon={UserRound}
-                title="About you"
+                title={ui("About you")}
                 description={
                   isLoggedIn
-                    ? 'Confirm your name for your business listing.'
-                    : 'Use this account to manage the listing.'
+                    ? ui('Confirm your name for your business listing.')
+                    : ui('Use this account to manage the listing.')
                 }
               >
-                <FormField label="Your full name" required>
+                <FormField label={ui("Your full name")} required>
                   <TextInput
                     value={form.ownerName}
                     onChange={(v) => updateField('ownerName', v)}
@@ -613,11 +616,11 @@ export default function BusinessNewPage() {
                     required
                   />
                 </FormField>
-                <FormField label="Your role">
+                <FormField label={ui("Your role")}>
                   <TextInput
                     value={form.ownerRole}
                     onChange={(v) => updateField('ownerRole', v)}
-                    placeholder="Owner"
+                    placeholder={ui("Owner")}
                     icon={UsersRound}
                   />
                 </FormField>
@@ -628,9 +631,9 @@ export default function BusinessNewPage() {
                       href={{ pathname: '/auth/login', query: { next: '/businesses/new' } }}
                       className="text-sm font-semibold text-[#085041] sm:col-span-2"
                     >
-                      Already have a Markeetee account? Sign in
+                      {ui("Already have a Markeetee account? Sign in")}
                     </Link>
-                    <FormField label="Account email" required className="sm:col-span-2">
+                    <FormField label={ui("Account email")} required className="sm:col-span-2">
                       <TextInput
                         value={form.accountEmail}
                         onChange={(v) => updateField('accountEmail', v)}
@@ -641,23 +644,23 @@ export default function BusinessNewPage() {
                         autoComplete="email"
                       />
                     </FormField>
-                    <FormField label="Password" required hint="8+ characters">
+                    <FormField label={ui("Password")} required hint={ui("8+ characters")}>
                       <PasswordInput
                         value={form.password}
                         onChange={(v) => updateField('password', v)}
                         visible={showPassword}
                         onToggle={() => setShowPassword((v) => !v)}
-                        placeholder="Create a password"
+                        placeholder={ui("Create a password")}
                         autoComplete="new-password"
                       />
                     </FormField>
-                    <FormField label="Confirm password" required>
+                    <FormField label={ui("Confirm password")} required>
                       <PasswordInput
                         value={form.confirmPassword}
                         onChange={(v) => updateField('confirmPassword', v)}
                         visible={showConfirmPassword}
                         onToggle={() => setShowConfirmPassword((v) => !v)}
-                        placeholder="Re-enter password"
+                        placeholder={ui("Re-enter password")}
                         autoComplete="new-password"
                       />
                     </FormField>
@@ -677,13 +680,13 @@ export default function BusinessNewPage() {
                   className="mt-0.5 h-5 w-5 flex-shrink-0 rounded accent-emerald-600"
                 />
                 <span className="text-sm text-gray-700 leading-relaxed">
-                  I agree to Markeetee&apos;s{' '}
+                  {ui("I agree to Markeetee's")}{' '}
                   <Link href="/terms" className="font-bold underline" style={{ color: BRAND.primary }}>
-                    Terms of Service
+                    {ui("Terms of Service")}
                   </Link>{' '}
-                  and{' '}
+                  {ui("and")}{' '}
                   <Link href="/privacy" className="font-bold underline" style={{ color: BRAND.primary }}>
-                    Privacy Policy
+                    {ui("Privacy Policy")}
                   </Link>
                   .
                 </span>
@@ -691,17 +694,17 @@ export default function BusinessNewPage() {
             </>
           )}
           {/* ── Error ── */}
-          {error === "Draft saved on this device." ? <p role="status" className="text-emerald-700">{error}</p> : error && (
+          {error === "Draft saved on this device." ? <p role="status" className="text-emerald-700">{ui(error)}</p> : error && (
             <div className="flex items-start gap-2 px-4 py-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-200">
               <AlertCircle size={16} className="flex-shrink-0 mt-0.5" />
-              <span>{error}</span>
+              <span>{ui(error)}</span>
             </div>
           )}
 
           <div className="flex flex-wrap gap-3 items-center">
             {step > 0 && (
               <button type="button" disabled={submitting} onClick={() => move(step - 1)}>
-                Back
+                {ui("Back")}
               </button>
             )}
             <button
@@ -724,7 +727,7 @@ export default function BusinessNewPage() {
                 }
               }}
             >
-              Save draft
+              {ui("Save draft")}
             </button>
             {step === 0 && (
               <button
@@ -743,11 +746,11 @@ export default function BusinessNewPage() {
                   }
                 }}
               >
-                Restore draft
+                {ui("Restore draft")}
               </button>
             )}
             <button disabled={submitting} className="ml-auto rounded-full bg-[#099f79] text-white px-10 py-4">
-              {submitting ? 'Submitting…' : step === 3 ? 'Submit listing' : 'Continue'}
+              {submitting ? ui('Submitting…') : step === 3 ? ui('Submit listing') : ui('Continue')}
             </button>
           </div>
         </form>
@@ -766,6 +769,8 @@ function FormSection({
   description: string
   children: React.ReactNode
 }) {
+  const ui = useTranslator()
+
   return (
     <section>
       <div className="mb-5 flex items-start gap-3">
@@ -776,8 +781,8 @@ function FormSection({
           <Icon size={18} style={{ color: BRAND.primary }} />
         </div>
         <div>
-          <h2 className="text-lg font-extrabold text-gray-950">{title}</h2>
-          <p className="mt-1 text-sm leading-6 text-gray-500">{description}</p>
+          <h2 className="text-lg font-extrabold text-gray-950">{ui(title)}</h2>
+          <p className="mt-1 text-sm leading-6 text-gray-500">{ui(description)}</p>
         </div>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">{children}</div>
@@ -799,12 +804,14 @@ function FormField({
   className?: string
   children: React.ReactNode
 }) {
+  const ui = useTranslator()
+
   return (
     <div className={className}>
       <label className="mb-2 block text-sm font-bold text-gray-800">
-        {label}
+        {ui(label)}
         {required && <span className="ml-1 text-red-500">*</span>}
-        {hint && <span className="ml-2 text-xs font-normal text-gray-400">{hint}</span>}
+        {hint && <span className="ml-2 text-xs font-normal text-gray-400">{ui(hint)}</span>}
       </label>
       {children}
     </div>
@@ -831,6 +838,8 @@ function TextInput({
   autoComplete?: string
   required?: boolean
 }) {
+  const ui = useTranslator()
+
   return (
     <div className="relative">
       {Icon && (
@@ -840,7 +849,7 @@ function TextInput({
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
+        placeholder={ui(placeholder)}
         inputMode={inputMode}
         autoComplete={autoComplete}
         required={required}
@@ -868,6 +877,8 @@ function SelectInput({
   icon?: React.ElementType
   required?: boolean
 }) {
+  const ui = useTranslator()
+
   return (
     <div className="relative">
       {Icon && (
@@ -882,10 +893,10 @@ function SelectInput({
         required={required}
         className={`w-full appearance-none rounded-xl border border-gray-200 bg-white py-3 text-sm text-gray-900 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 ${Icon ? 'pl-11 pr-10' : 'pl-4 pr-10'}`}
       >
-        {placeholder && <option value="">{placeholder}</option>}
+        {placeholder && <option value="">{ui(placeholder)}</option>}
         {options.map((opt, i) => (
           <option key={opt} value={values ? values[i] : opt}>
-            {opt}
+            {ui(opt)}
           </option>
         ))}
       </select>
@@ -913,6 +924,8 @@ function PasswordInput({
   placeholder?: string
   autoComplete?: string
 }) {
+  const ui = useTranslator()
+
   return (
     <div className="relative">
       <LockKeyhole
@@ -923,7 +936,7 @@ function PasswordInput({
         type={visible ? 'text' : 'password'}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
+        placeholder={ui(placeholder)}
         autoComplete={autoComplete}
         required
         className="w-full rounded-xl border border-gray-200 py-3 pl-11 pr-12 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
@@ -931,7 +944,7 @@ function PasswordInput({
       <button
         type="button"
         onClick={onToggle}
-        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-label={visible ? ui('Hide password') : ui('Show password')}
         className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-gray-700"
       >
         {visible ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -954,6 +967,8 @@ function LocationOption({
   description: string
   onClick: () => void
 }) {
+  const ui = useTranslator()
+
   return (
     <button
       type="button"
@@ -979,8 +994,8 @@ function LocationOption({
       >
         <Icon size={18} style={{ color: selected ? BRAND.primary : '#6B7280' }} />
       </div>
-      <p className="mt-3 text-sm font-bold text-gray-900">{title}</p>
-      <p className="mt-1 text-xs leading-5 text-gray-500">{description}</p>
+      <p className="mt-3 text-sm font-bold text-gray-900">{ui(title)}</p>
+      <p className="mt-1 text-xs leading-5 text-gray-500">{ui(description)}</p>
     </button>
   )
 }

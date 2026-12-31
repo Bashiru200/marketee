@@ -1,10 +1,13 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState,useEffect } from 'react'
 import Link from 'next/link'
 import { Mail, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 export default function ForgotPasswordPage() {
+  const ui = useTranslator()
+
   const supabase = createClient()
 
   const [email,   setEmail]   = useState('')
@@ -39,7 +42,7 @@ export default function ForgotPasswordPage() {
 
         <Link href="/auth/login"
           className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-gray-600 mb-6 transition-colors">
-          <ArrowLeft size={14} /> Back to sign in
+          <ArrowLeft size={14} /> {ui("Back to sign in")}
         </Link>
 
         {sent ? (
@@ -47,31 +50,31 @@ export default function ForgotPasswordPage() {
             <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: '#E1F5EE' }}>
               <CheckCircle2 size={24} style={{ color: '#0F6E56' }} />
             </div>
-            <h1 className="text-xl font-semibold text-gray-900 mb-2">Check your email</h1>
+            <h1 className="text-xl font-semibold text-gray-900 mb-2">{ui("Check your email")}</h1>
             <p className="text-sm text-gray-500 mb-1 leading-relaxed">
-              We sent a password reset link to
+              {ui("We sent a password reset link to")}
             </p>
             <p className="text-sm font-semibold text-gray-900 mb-6">{email}</p>
-            <form onSubmit={handleSubmit}><button className="w-full rounded-full border py-3 mb-4 disabled:opacity-60" disabled={loading||wait>0}>{wait?'Resend in '+wait+'s':'Resend email'}</button>{error&&<p role="alert">{error}</p>}</form>
+            <form onSubmit={handleSubmit}><button className="w-full rounded-full border py-3 mb-4 disabled:opacity-60" disabled={loading||wait>0}>{wait?ui('Resend in')+' '+wait+'s':ui('Resend email')}</button>{error&&<p role="alert">{ui(error)}</p>}</form>
             <button onClick={() => { setSent(false); setEmail('') }}
               className="text-sm font-medium" style={{ color: '#0F6E56' }}>
-              Use a different email
+              {ui("Use a different email")}
             </button>
           </div>
         ) : (
           <>
-            <h1 className="text-xl font-semibold text-gray-900 mb-1">Forgot your password?</h1>
+            <h1 className="text-xl font-semibold text-gray-900 mb-1">{ui("Forgot your password?")}</h1>
             <p className="text-sm text-gray-500 mb-6">
-              Enter your email and we'll send you a link to reset it.
+              {ui("Enter your email and we'll send you a link to reset it.")}
             </p>
 
             {error && (
-              <div className="mb-4 px-4 py-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-100">{error}</div>
+              <div className="mb-4 px-4 py-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-100">{ui(error)}</div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-gray-400 uppercase tracking-wide mb-1.5">Email address</label>
+                <label className="block text-xs font-medium text-gray-400 uppercase tracking-wide mb-1.5">{ui("Email address")}</label>
                 <div className="relative">
                   <Mail size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                   <input type="email" value={email} onChange={e => setEmail(e.target.value)}
@@ -82,7 +85,7 @@ export default function ForgotPasswordPage() {
               <button type="submit" disabled={loading}
                 className="w-full py-2.5 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
                 style={{ background: '#1D9E75' }}>
-                {loading ? <><Loader2 size={15} className="animate-spin" /> Sending…</> : 'Send reset link'}
+                {loading ? <><Loader2 size={15} className="animate-spin" /> {ui("Sending…")}</> : ui('Send reset link')}
               </button>
             </form>
           </>

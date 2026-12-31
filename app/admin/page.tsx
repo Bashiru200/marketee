@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 
 import Loading from '@/app/admin/loading'
 import { WorkspaceBrand, WorkspaceIdentity } from '@/components/layout/WorkspaceSidebar'
@@ -153,6 +154,8 @@ function AdminSidebar({
   open: boolean
   onClose: () => void
 }) {
+  const ui = useTranslator()
+
   const {profile,user} = useAuth()
   return (
     <>
@@ -167,8 +170,8 @@ function AdminSidebar({
           ${open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
       >
-        <WorkspaceBrand label="Admin"/>
-        <button aria-label="Close navigation" onClick={onClose} className="absolute right-3 top-3 lg:hidden p-2"><X size={18}/></button>
+        <WorkspaceBrand label={ui("Admin")}/>
+        <button aria-label={ui("Close navigation")} onClick={onClose} className="absolute right-3 top-3 lg:hidden p-2"><X size={18}/></button>
         <nav className="space-y-1">
           {NAV_TABS.filter(canSeeTab).map(({ id, label, icon: Icon }) => {
             const active = activeTab === id
@@ -185,7 +188,7 @@ function AdminSidebar({
                 aria-current={active ? 'page' : undefined}
               >
                 <Icon size={17} />
-                {label}
+                {ui(label)}
               </button>
             )
           })}
@@ -198,6 +201,8 @@ function AdminSidebar({
 }
 
 export default function AdminPage() {
+  const ui = useTranslator()
+
   const router = useRouter()
   const supabase = createClient()
   const { log } = useAuditLog()
@@ -513,14 +518,14 @@ export default function AdminPage() {
       <div className="lg:hidden sticky top-0 h-16 z-30 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
         <button
           type="button"
-          aria-label="Open admin navigation"
+          aria-label={ui("Open admin navigation")}
           onClick={() => setSidebarOpen(true)}
           className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center"
         >
           <Menu size={20} />
         </button>
 
-        <p className="font-bold text-gray-900">{section}</p>
+        <p className="font-bold text-gray-900">{ui(section)}</p>
 
         <Link href="/" className="text-xs font-semibold text-gray-500">
           Site
@@ -539,7 +544,7 @@ export default function AdminPage() {
 
         <main className="workspace flex-1 min-w-0 px-4 lg:px-8 xl:px-10 pb-10 text-[#132820]">
           <div className="hidden lg:flex sticky top-0 z-30 h-24 bg-white border-b border-[#cddbd4] items-center gap-5 mb-4 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
-            <h1 className="text-3xl font-bold tracking-tight mr-auto">{section}</h1>
+            <h1 className="text-3xl font-bold tracking-tight mr-auto">{ui(section)}</h1>
             {target && <form className="flex min-w-0 items-center gap-2 bg-[#f3f7f5] rounded-full px-5 h-12" onSubmit={e=>{
               e.preventDefault()
               const text = String(new FormData(e.currentTarget).get('term') ?? '').trim()
@@ -548,24 +553,24 @@ export default function AdminPage() {
               setSearchVersion(n=>n+1)
               if(target.id==='businesses') updateFilters(text,defaults)
             }}>
-              <select className="text-sm" aria-label="Search in" value={target.id} onChange={e=>setSearchTarget(e.target.value as ActiveTab)}>
-                {searchable.map(tab=><option key={tab.id} value={tab.id}>{tab.label}</option>)}
+              <select className="text-sm" aria-label={ui("Search in")} value={target.id} onChange={e=>setSearchTarget(e.target.value as ActiveTab)}>
+                {searchable.map(tab=><option key={tab.id} value={tab.id}>{ui(tab.label)}</option>)}
               </select>
-              <input type="search" name="term" aria-label="Search" className="min-w-0 w-40 xl:w-56" placeholder={'Search '+target.label.toLowerCase()}/>
-              <button aria-label="Run search"><Search size={17}/></button>
+              <input type="search" name="term" aria-label={ui("Search")} className="min-w-0 w-40 xl:w-56" placeholder={ui('Search')+' '+ui(target.label).toLowerCase()}/>
+              <button aria-label={ui("Run search")}><Search size={17}/></button>
             </form>}
-            {allowed && <Link href="/businesses/new" className="shrink-0 bg-[#099f79] rounded-full text-white font-semibold px-5 py-3">+ Add listing</Link>}
+            {allowed && <Link href="/businesses/new" className="shrink-0 bg-[#099f79] rounded-full text-white font-semibold px-5 py-3">{ui("+ Add listing")}</Link>}
           </div>
-          {!current && <p>No dashboard permissions assigned.</p>}
+          {!current && <p>{ui("No dashboard permissions assigned.")}</p>}
           {current?.id === 'overview' && allowed && (failed
-            ? <button onClick={loadAll}>Listings unavailable. Retry</button>
+            ? <button onClick={loadAll}>{ui("Listings unavailable. Retry")}</button>
             : <Overview businesses={businesses} analytics={isSuperAdmin || hasPermission('view_analytics')}
                 moderate={isSuperAdmin || hasPermission('moderate_reviews')}
                 review={name=>{navigate('claims'); setClaimName(name)}}
                 listings={()=>{navigate('businesses'); updateFilters('',defaults)}}
                 flagged={()=>{navigate('reviews');setFlaggedOnly(true)}}/>)}
-          {current?.id === 'businesses' && !allowed && <p>Select an authorised section from the admin menu.</p>}
-          {current?.id === 'users' && <>{isSuperAdmin&&<button className="block ml-auto bg-[#099f79] text-white px-8 py-3 rounded-full" onClick={()=>navigate("admins")}>Invite admin</button>}<UserManagement key={searchVersion} initialQuery={searchText} /></>}
+          {current?.id === 'businesses' && !allowed && <p>{ui("Select an authorised section from the admin menu.")}</p>}
+          {current?.id === 'users' && <>{isSuperAdmin&&<button className="block ml-auto bg-[#099f79] text-white px-8 py-3 rounded-full" onClick={()=>navigate("admins")}>{ui("Invite admin")}</button>}<UserManagement key={searchVersion} initialQuery={searchText} /></>}
           {current?.id === 'reviews' && <ReviewModeration key={searchVersion} initialQuery={searchText} flaggedOnly={flaggedOnly} />}
           {current?.id === 'analytics' && <PlatformAnalytics />}
           {current?.id === 'imports' && <ImportRuns />}
@@ -586,7 +591,7 @@ export default function AdminPage() {
                 {selected.size > 0 && (
                   <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-amber-200" style={{ background: '#d6eee5' }}>
                     <span className="text-sm font-semibold text-amber-800">
-                      {selected.size} selected
+                      {selected.size} {ui("selected")}
                     </span>
 
                     <select
@@ -594,13 +599,13 @@ export default function AdminPage() {
                       onChange={(e) => setBulkAction(e.target.value)}
                       className="text-sm border border-amber-300 rounded-lg px-3 py-1.5 bg-white focus:outline-none"
                     >
-                      <option value="">Choose action...</option>
-                      <option value="verify">Verify all</option>
-                      <option value="unverify">Unverify all</option>
-                      <option value="growth">Set to Growth</option>
-                      <option value="pro_store">Set to Pro Store</option>
-                      <option value="starter">Move to Starter</option>
-                      <option value="delete">Delete all</option>
+                      <option value="">{ui("Choose action...")}</option>
+                      <option value="verify">{ui("Verify all")}</option>
+                      <option value="unverify">{ui("Unverify all")}</option>
+                      <option value="growth">{ui("Set to Growth")}</option>
+                      <option value="pro_store">{ui("Set to Pro Store")}</option>
+                      <option value="starter">{ui("Move to Starter")}</option>
+                      <option value="delete">{ui("Delete all")}</option>
                     </select>
 
                     {bulkAction && (
@@ -614,7 +619,7 @@ export default function AdminPage() {
                         {bulkLoading ? (
                           <>
                             <Loader2 size={13} className="animate-spin" />
-                            Running...
+                            {ui("Running...")}
                           </>
                         ) : (
                           `Apply to ${selected.size}`
@@ -623,7 +628,7 @@ export default function AdminPage() {
                     )}
 
                     <button type="button" onClick={() => setSelected(new Set())} className="text-xs text-amber-600 hover:text-amber-800 ml-auto">
-                      Clear selection
+                      {ui("Clear selection")}
                     </button>
                   </div>
                 )}
@@ -633,21 +638,21 @@ export default function AdminPage() {
                     <Search size={14} className="text-gray-400 flex-shrink-0" />
 
                     <input
-                      aria-label="Search businesses by name, phone, city, owner or email"
+                      aria-label={ui("Search businesses by name, phone, city, owner or email")}
                       value={query}
                       onChange={(e) => updateFilters(e.target.value)}
-                      placeholder="Name, phone, city or owner…"
+                      placeholder={ui("Name, phone, city or owner…")}
                       className="min-w-0 flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400"
                     />
 
                     {query && (
-                      <button type="button" aria-label="Clear search" onClick={() => updateFilters('')}>
+                      <button type="button" aria-label={ui("Clear search")} onClick={() => updateFilters('')}>
                         <X size={13} className="text-gray-400" />
                       </button>
                     )}
                   </div>
 
-                  <input aria-label="Location" placeholder="City, state or country" value={filters.location}
+                  <input aria-label={ui("Location")} placeholder={ui("City, state or country")} value={filters.location}
                     onChange={e => updateFilters(query, { ...filters, location: e.target.value })}
                     className="min-w-0 rounded-xl border border-gray-200 px-3 py-2 text-sm" />
                 </div>
@@ -668,18 +673,18 @@ export default function AdminPage() {
                   ))}
                 </div>
                 <div className="flex flex-wrap items-center gap-3 px-4 pb-3 text-xs font-semibold text-green-800">
-                  <button disabled={busy || !targets.length} className="disabled:opacity-50" onClick={() => exportContacts(false)}>Copy Phone Numbers</button>
-                  <button disabled={busy || !targets.length} className="disabled:opacity-50" onClick={() => exportContacts(true)}>Export CSV</button>
-                  <span role="status">{busy ? 'Checking consent…' : targets.length + ' SMS eligible · ' + (selected.size ? 'selection' : 'all matches')}</span>
-                  <button className="ml-auto" onClick={() => updateFilters('', defaults)}>Reset filters</button>
+                  <button disabled={busy || !targets.length} className="disabled:opacity-50" onClick={() => exportContacts(false)}>{ui("Copy Phone Numbers")}</button>
+                  <button disabled={busy || !targets.length} className="disabled:opacity-50" onClick={() => exportContacts(true)}>{ui("Export CSV")}</button>
+                  <span role="status">{busy ? ui('Checking consent…') : targets.length + ' SMS eligible · ' + (selected.size ? 'selection' : 'all matches')}</span>
+                  <button className="ml-auto" onClick={() => updateFilters('', defaults)}>{ui("Reset filters")}</button>
                 </div>
-                {failed && <button className="p-4 text-red-700" onClick={loadAll}>Loading failed. Retry</button>}
-                {businesses.some(b => b.sms === 'Unavailable') && <p className="px-4 pb-2 text-xs text-amber-800">SMS preferences unavailable. Affected numbers excluded.</p>}
+                {failed && <button className="p-4 text-red-700" onClick={loadAll}>{ui("Loading failed. Retry")}</button>}
+                {businesses.some(b => b.sms === 'Unavailable') && <p className="px-4 pb-2 text-xs text-amber-800">{ui("SMS preferences unavailable. Affected numbers excluded.")}</p>}
                 {filtered.length > 0 && (
                   <div className="flex items-center gap-3 px-4 py-2.5 bg-gray-50 border-b border-gray-100">
                     <input
                       type="checkbox"
-                      aria-label="Select all matches" checked={selected.size === filtered.length && filtered.length > 0}
+                      aria-label={ui("Select all matches")} checked={selected.size === filtered.length && filtered.length > 0}
                       onChange={toggleSelectAll}
                       className="rounded accent-green-600 cursor-pointer"
                     />
@@ -693,20 +698,20 @@ export default function AdminPage() {
                 )}
 
               </div>
-              <div className="chips p-4">{['All verification','Verified','Unverified'].map(v=><button key={v} aria-pressed={filters.verification===v} onClick={()=>updateFilters(query,{...filters,verification:v})}>{v==='All verification'?'All':v}</button>)}</div>
+              <div className="chips p-4">{['All verification','Verified','Unverified'].map(v=><button key={v} aria-pressed={filters.verification===v} onClick={()=>updateFilters(query,{...filters,verification:v})}>{v==='All verification'?ui('All'):v}</button>)}</div>
               {filtered.length === 0 ? (
                 <div className="text-center py-16 text-gray-400">
                   <Building2 size={32} className="mx-auto mb-3 opacity-30" />
-                  <p className="text-sm">No businesses found</p>
+                  <p className="text-sm">{ui("No businesses found")}</p>
                   {(query || filters !== defaults) && (
                     <button type="button" className="mt-3 text-sm font-semibold text-green-800" onClick={() => updateFilters('', defaults)}>
-                      Reset search and filters
+                      {ui("Reset search and filters")}
                     </button>
                   )}
                 </div>
               ) : (
                 <div className="divide-y divide-[#cbdad4]">
-                  <div className="listing-row hidden xl:grid bg-[#f3f7f5] font-semibold p-4"><span/><span>Business</span><span>Category</span><span>Owner</span><span>City</span><span>Status</span><span>Action</span></div>
+                  <div className="listing-row hidden xl:grid bg-[#f3f7f5] font-semibold p-4"><span/><span>{ui("Business")}</span><span>{ui("Category")}</span><span>{ui("Owner")}</span><span>{ui("City")}</span><span>{ui("Status")}</span><span>{ui("Action")}</span></div>
                   {filtered.slice(currentPage * 9, currentPage * 9 + 9).map((business) => {
                     const plan = normalizePlan(business.plan)
                     const config = PLAN_CONFIG[plan]
@@ -738,7 +743,7 @@ export default function AdminPage() {
                             {business.verified && <BadgeCheck size={14} style={{ color: '#1D9E75' }} />}
 
                             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ background: config.bg, color: config.color }}>
-                              {config.label}
+                              {ui(config.label)}
                             </span>
                           </div>
 
@@ -751,7 +756,7 @@ export default function AdminPage() {
                           </p>
 
                           <p className="text-xs text-green-800 mt-1">
-                            {business.phone || 'No valid phone'} · {business.owner_id ? 'Claimed' : 'Unclaimed'}
+                            {business.phone || ui('No valid phone')} · {business.owner_id ? ui('Claimed') : ui('Unclaimed')}
                             {business.phone && ' · SMS: ' + business.sms}
                           </p>
                           <div className="flex items-center gap-2 mt-0.5">
@@ -759,10 +764,10 @@ export default function AdminPage() {
                               ⭐ {business.rating > 0 ? business.rating.toFixed(1) : '—'}
                             </span>
                             <span className="text-xs text-gray-300">·</span>
-                            <span className="text-xs text-gray-400">{business.review_count} reviews</span>
+                            <span className="text-xs text-gray-400">{business.review_count} {ui("reviews")}</span>
                             <span className="text-xs text-gray-300">·</span>
                             <span className="text-xs text-gray-400">
-                              {new Date(business.created_at).toLocaleDateString('en-US', {
+                              {new Date(business.created_at).toLocaleDateString(ui.formatLocale, {
                                 month: 'short',
                                 day: 'numeric',
                                 year: 'numeric',
@@ -772,11 +777,11 @@ export default function AdminPage() {
                         </div>
 
                         <span className="hidden xl:block">{business.category}</span>
-                        <span className="hidden xl:block">{business.profiles?.name||'Unclaimed'}</span>
+                        <span className="hidden xl:block">{business.profiles?.name||ui('Unclaimed')}</span>
                         <span className="hidden xl:block">{business.city}</span>
-                        <span className="hidden xl:block">{business.verified?'Verified':'Unverified'}</span>
+                        <span className="hidden xl:block">{business.verified?ui('Verified'):ui('Unverified')}</span>
                         <div className="flex items-center gap-1.5 w-full sm:w-auto justify-end">
-                          <Link href={`/businesses/${business.id}`} target="_blank" title="View listing" className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:border-green-300 hover:text-green-600 transition-colors">
+                          <Link href={`/businesses/${business.id}`} target="_blank" title={ui("View listing")} className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:border-green-300 hover:text-green-600 transition-colors">
                             <Eye size={14} />
                           </Link>
 
@@ -784,7 +789,7 @@ export default function AdminPage() {
                             type="button"
                             onClick={() => toggleVerified(business)}
                             disabled={updating === `${business.id}:verified`}
-                            title={business.verified ? 'Remove verification' : 'Verify business'}
+                            title={business.verified ? ui('Remove verification') : ui('Verify business')}
                             className="w-8 h-8 flex items-center justify-center rounded-lg border transition-colors"
                             style={business.verified
                               ? { background: '#E1F5EE', borderColor: '#1D9E75', color: '#1D9E75' }
@@ -797,7 +802,7 @@ export default function AdminPage() {
                             type="button"
                             onClick={() => setPlanModal(business)}
                             disabled={updating === `${business.id}:plan`}
-                            title="Manage plan"
+                            title={ui("Manage plan")}
                             className="w-8 h-8 flex items-center justify-center rounded-lg border transition-colors"
                             style={{ background: config.bg, borderColor: config.color, color: config.color }}
                           >
@@ -820,7 +825,7 @@ export default function AdminPage() {
                               </button>
                             </div>
                           ) : (
-                            <button type="button" onClick={() => setConfirmDel(business.id)} title="Delete business" className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-500 transition-colors">
+                            <button type="button" onClick={() => setConfirmDel(business.id)} title={ui("Delete business")} className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-500 transition-colors">
                               <Trash2 size={14} />
                             </button>
                           )}
@@ -833,11 +838,11 @@ export default function AdminPage() {
 
               <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
                 <p className="text-xs text-gray-400">
-                  {filtered.length} matches of {businesses.length} businesses
+                  {filtered.length} {ui("matches of")} {businesses.length} {ui("businesses")}
                   {filtered.length > 9 && <>
-                    <button className="mx-3 text-green-800 disabled:opacity-40" disabled={!currentPage} onClick={() => setPage(currentPage - 1)}>Previous</button>
+                    <button className="mx-3 text-green-800 disabled:opacity-40" disabled={!currentPage} onClick={() => setPage(currentPage - 1)}>{ui("Previous")}</button>
                     {currentPage + 1} / {Math.ceil(filtered.length / 9)}
-                    <button className="mx-3 text-green-800 disabled:opacity-40" disabled={(currentPage + 1) * 9 >= filtered.length} onClick={() => setPage(currentPage + 1)}>Next</button>
+                    <button className="mx-3 text-green-800 disabled:opacity-40" disabled={(currentPage + 1) * 9 >= filtered.length} onClick={() => setPage(currentPage + 1)}>{ui("Next")}</button>
                   </>}
                 </p>
               </div>
@@ -854,20 +859,20 @@ export default function AdminPage() {
             </div>
 
             <h3 className="text-lg font-bold text-gray-900 text-center mb-2">
-              Delete {selected.size} businesses?
+              {ui("Delete")} {selected.size} {ui("businesses?")}
             </h3>
 
             <p className="text-sm text-gray-500 text-center mb-6">
-              This will permanently delete <strong>{selected.size} businesses</strong>. This cannot be undone.
+              {ui("This will permanently delete")} <strong>{selected.size} {ui("businesses")}</strong>{ui(". This cannot be undone.")}
             </p>
 
             <div className="flex gap-3">
               <button type="button" onClick={() => setConfirmBulk(false)} className="flex-1 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50">
-                Cancel
+                {ui("Cancel")}
               </button>
 
               <button type="button" onClick={executeBulkAction} disabled={bulkLoading} className="flex-1 py-2.5 text-sm font-semibold text-white rounded-xl bg-red-500 hover:bg-red-600 disabled:opacity-60">
-                {bulkLoading ? 'Deleting...' : `Delete ${selected.size}`}
+                {bulkLoading ? ui('Deleting...') : `Delete ${selected.size}`}
               </button>
             </div>
           </div>
@@ -888,7 +893,7 @@ export default function AdminPage() {
                 <div>
                   <p className="font-semibold text-gray-900">{planModal.name}</p>
                   <p className="text-xs text-gray-400">
-                    {planModal.profiles?.email ?? 'No email'} · Current:{' '}
+                    {planModal.profiles?.email ?? ui('No email')} {ui("· Current:")}{' '}
                     <span className="font-medium" style={{ color: PLAN_CONFIG[normalizePlan(planModal.plan)].color }}>
                       {PLAN_CONFIG[normalizePlan(planModal.plan)].label}
                     </span>
@@ -899,7 +904,7 @@ export default function AdminPage() {
 
             <div className="p-6 space-y-3">
               <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4">
-                Set subscription plan
+                {ui("Set subscription plan")}
               </p>
 
               {(['starter', 'growth', 'pro_store'] as Plan[]).map((plan) => {
@@ -925,19 +930,19 @@ export default function AdminPage() {
                       </div>
 
                       <div>
-                        <p className="text-sm font-semibold text-gray-900">{config.label}</p>
+                        <p className="text-sm font-semibold text-gray-900">{ui(config.label)}</p>
                         <p className="text-xs text-gray-400">{config.description}</p>
                       </div>
                     </div>
 
                     {current ? (
                       <span className="text-xs font-medium px-2 py-1 rounded-full text-white" style={{ background: config.color }}>
-                        Active
+                        {ui("Active")}
                       </span>
                     ) : updating === `${planModal.id}:plan` ? (
                       <Loader2 size={16} className="animate-spin text-gray-400" />
                     ) : (
-                      <span className="text-xs text-gray-400">Select →</span>
+                      <span className="text-xs text-gray-400">{ui("Select →")}</span>
                     )}
                   </button>
                 )
@@ -946,7 +951,7 @@ export default function AdminPage() {
 
             <div className="px-6 pb-5">
               <button type="button" onClick={() => setPlanModal(null)} className="w-full py-2.5 text-sm font-medium text-gray-500 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
-                Cancel
+                {ui("Cancel")}
               </button>
             </div>
           </div>

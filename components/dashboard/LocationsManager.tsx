@@ -1,5 +1,6 @@
 // components/dashboard/LocationsManager.tsx
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useEffect } from 'react'
 import { Plus, Trash2, MapPin, Pencil, Loader2, Save, X, CheckCircle2, AlertCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -24,6 +25,8 @@ const inputCls = "w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm t
 const labelCls = "block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5"
 
 export default function LocationsManager({ businessId }: { businessId: string }) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const [locations, setLocations] = useState<Location[]>([])
   const [loading,   setLoading]   = useState(true)
@@ -137,31 +140,31 @@ export default function LocationsManager({ businessId }: { businessId: string })
 
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-bold text-gray-900">Locations</h3>
-          <p className="text-xs text-gray-400">{locations.length}/5 locations used</p>
+          <h3 className="font-bold text-gray-900">{ui("Locations")}</h3>
+          <p className="text-xs text-gray-400">{locations.length}{ui("/5 locations used")}</p>
         </div>
         {locations.length < 5 && (
           <button onClick={openAdd}
             className="flex items-center gap-2 text-sm font-semibold text-white px-4 py-2 rounded-xl"
             style={{ background: '#1D9E75' }}>
-            <Plus size={14} /> Add location
+            <Plus size={14} /> {ui("Add location")}
           </button>
         )}
       </div>
 
       {loading ? (
         <div className="flex items-center justify-center gap-2 py-8 text-gray-400">
-          <Loader2 size={16} className="animate-spin" /> Loading…
+          <Loader2 size={16} className="animate-spin" /> {ui("Loading…")}
         </div>
       ) : locations.length === 0 ? (
         <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-2xl">
           <MapPin size={28} className="mx-auto mb-2 text-gray-300" />
-          <p className="text-sm text-gray-400 mb-1">No locations added yet</p>
-          <p className="text-xs text-gray-400 mb-4">Add up to 5 branches or locations</p>
+          <p className="text-sm text-gray-400 mb-1">{ui("No locations added yet")}</p>
+          <p className="text-xs text-gray-400 mb-4">{ui("Add up to 5 branches or locations")}</p>
           <button onClick={openAdd}
             className="text-sm font-semibold text-white px-4 py-2 rounded-xl"
             style={{ background: '#1D9E75' }}>
-            Add first location
+            {ui("Add first location")}
           </button>
         </div>
       ) : (
@@ -177,7 +180,7 @@ export default function LocationsManager({ businessId }: { businessId: string })
                   <p className="font-semibold text-sm text-gray-900">{l.name}</p>
                   {l.is_primary && (
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                      style={{ background: '#E1F5EE', color: '#085041' }}>Primary</span>
+                      style={{ background: '#E1F5EE', color: '#085041' }}>{ui("Primary")}</span>
                   )}
                 </div>
                 {(l.address || l.city) && (
@@ -193,7 +196,7 @@ export default function LocationsManager({ businessId }: { businessId: string })
                   <button onClick={() => setPrimary(l.id)}
                     className="text-xs font-medium px-2 py-1 rounded-lg hover:bg-green-50 transition-colors"
                     style={{ color: '#1D9E75' }}>
-                    Set primary
+                    {ui("Set primary")}
                   </button>
                 )}
                 <button onClick={() => openEdit(l)}
@@ -220,66 +223,66 @@ export default function LocationsManager({ businessId }: { businessId: string })
           <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-xl"
             onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
-              <h3 className="font-bold text-gray-900">{editing ? 'Edit location' : 'Add location'}</h3>
+              <h3 className="font-bold text-gray-900">{editing ? ui('Edit location') : ui('Add location')}</h3>
               <button onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-600">
                 <X size={18} />
               </button>
             </div>
             <form onSubmit={handleSave} className="p-6 space-y-4">
               <div>
-                <label className={labelCls}>Location name *</label>
+                <label className={labelCls}>{ui("Location name *")}</label>
                 <input type="text" value={form.name} onChange={e => upd('name', e.target.value)}
-                  placeholder="e.g. Downtown Branch, Houston" className={inputCls} />
+                  placeholder={ui("e.g. Downtown Branch, Houston")} className={inputCls} />
               </div>
               <div>
-                <label className={labelCls}>Address</label>
+                <label className={labelCls}>{ui("Address")}</label>
                 <input type="text" value={form.address} onChange={e => upd('address', e.target.value)}
-                  placeholder="123 Main St" className={inputCls} />
+                  placeholder={ui("123 Main St")} className={inputCls} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={labelCls}>City</label>
+                  <label className={labelCls}>{ui("City")}</label>
                   <input type="text" value={form.city} onChange={e => upd('city', e.target.value)}
                     placeholder="Houston" className={inputCls} />
                 </div>
                 <div>
-                  <label className={labelCls}>State</label>
+                  <label className={labelCls}>{ui("State")}</label>
                   <input type="text" value={form.state} onChange={e => upd('state', e.target.value)}
                     placeholder="TX" className={inputCls} />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={labelCls}>ZIP code</label>
+                  <label className={labelCls}>{ui("ZIP code")}</label>
                   <input type="text" value={form.zip} onChange={e => upd('zip', e.target.value)}
                     placeholder="77001" className={inputCls} />
                 </div>
                 <div>
-                  <label className={labelCls}>Phone</label>
+                  <label className={labelCls}>{ui("Phone")}</label>
                   <input type="text" value={form.phone} onChange={e => upd('phone', e.target.value)}
                     placeholder="+1 713 000 0000" className={inputCls} />
                 </div>
               </div>
               <div>
-                <label className={labelCls}>Hours</label>
+                <label className={labelCls}>{ui("Hours")}</label>
                 <input type="text" value={form.hours_open} onChange={e => upd('hours_open', e.target.value)}
-                  placeholder="9:00 AM – 9:00 PM" className={inputCls} />
+                  placeholder={ui("9:00 AM – 9:00 PM")} className={inputCls} />
               </div>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" checked={form.is_primary}
                   onChange={e => upd('is_primary', e.target.checked)}
                   className="accent-green-600 w-4 h-4" />
-                <span className="text-sm text-gray-700">Set as primary location</span>
+                <span className="text-sm text-gray-700">{ui("Set as primary location")}</span>
               </label>
               <div className="flex gap-3 pt-2">
                 <button type="button" onClick={() => setShowForm(false)}
                   className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-600">
-                  Cancel
+                  {ui("Cancel")}
                 </button>
                 <button type="submit" disabled={saving}
                   className="flex-1 flex items-center justify-center gap-2 py-2.5 text-white rounded-xl text-sm font-semibold disabled:opacity-60"
                   style={{ background: '#1D9E75' }}>
-                  {saving ? <><Loader2 size={14} className="animate-spin" /> Saving…</> : <><Save size={14} /> {editing ? 'Save changes' : 'Add location'}</>}
+                  {saving ? <><Loader2 size={14} className="animate-spin" /> {ui("Saving…")}</> : <><Save size={14} /> {editing ? ui('Save changes') : ui('Add location')}</>}
                 </button>
               </div>
             </form>

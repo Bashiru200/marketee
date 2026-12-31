@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 
 import { BusinessSkeleton } from '@/components/ui/Skeletons'
 import { useEffect, useState, useCallback, useRef } from 'react'
@@ -35,6 +36,8 @@ import { canAccess } from '@/lib/planGate'
 
 // ── Airbnb-style full-screen gallery ─────────────────────────────────────
 function Gallery({ photos, startIdx, onClose }: { photos: string[]; startIdx: number; onClose: () => void }) {
+  const ui = useTranslator()
+
   const [idx, setIdx] = useState(startIdx)
   const touchStartX = useRef<number | null>(null)
   const touchStartY = useRef<number | null>(null)
@@ -161,7 +164,7 @@ function Gallery({ photos, startIdx, onClose }: { photos: string[]; startIdx: nu
           </div>
           {/* Swipe hint — mobile only */}
           <p className="text-center text-xs mt-2 sm:hidden" style={{ color: 'rgba(255,255,255,0.4)' }}>
-            Swipe to browse
+            {ui("Swipe to browse")}
           </p>
         </div>
       )}
@@ -185,6 +188,8 @@ export default function BusinessDetailClient({
   initialProducts?: any[]
   offers?: BusinessOffer[]
 }) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const searchParams = useSearchParams()
   const { user } = useAuth()
@@ -261,15 +266,15 @@ export default function BusinessDetailClient({
   if (searchParams.get('review') === '1')
     return (
       <main className="paper workshop py-10">
-        <Link href="?">‹ Back to {biz.name}</Link>
-        <h1 className="my-8">Write a review</h1>
+        <Link href="?">{ui("‹ Back to")} {biz.name}</Link>
+        <h1 className="my-8">{ui("Write a review")}</h1>
         <div className="grid gap-10 items-start lg:grid-cols-[860fr_380fr]">
           <section className="bg-white p-7">
             <div className="flex items-center gap-6 pb-6 mb-6 border-b border-[#cbdad4]">
               {biz.cover_image && <img src={biz.cover_image} alt="" className="size-20 sm:size-30 object-cover" />}
               <div>
                 <h2>{biz.name}</h2>
-                {biz.category} · {biz.city}
+                {ui(biz.category)} · {biz.city}
               </div>
             </div>
             <ReviewForm
@@ -279,10 +284,10 @@ export default function BusinessDetailClient({
             />
           </section>
           <aside className="bg-[#d6eee5] p-7 space-y-6 min-h-80">
-            <h2>Review guidelines</h2>
-            <p>Share what you experienced and be specific.</p>
-            <p>Keep it respectful and leave out personal details.</p>
-            <p>Only review businesses you’ve used.</p>
+            <h2>{ui("Review guidelines")}</h2>
+            <p>{ui("Share what you experienced and be specific.")}</p>
+            <p>{ui("Keep it respectful and leave out personal details.")}</p>
+            <p>{ui("Only review businesses you’ve used.")}</p>
           </aside>
         </div>
       </main>
@@ -311,15 +316,15 @@ export default function BusinessDetailClient({
       <div className="paper business" data-store={storefront}>
         {!storefront && (
           <nav className="hidden md:block py-4 text-sm">
-            <Link href="/search">Explore</Link> ›{' '}
-            <Link href={'/search?city=' + encodeURIComponent(biz.city || '')}>{biz.city}</Link> › {biz.category} ›{' '}
+            <Link href="/search">{ui("Explore")}</Link> ›{' '}
+            <Link href={'/search?city=' + encodeURIComponent(biz.city || '')}>{biz.city}</Link> › {ui(biz.category)} ›{' '}
             {biz.name}
           </nav>
         )}
         <div className="gallery relative overflow-hidden">
           {allPhotos.length === 0 ? (
             <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400">
-              No photos yet
+              {ui("No photos yet")}
             </div>
           ) : allPhotos.length === 1 ? (
             // Single photo — full width
@@ -372,7 +377,7 @@ export default function BusinessDetailClient({
             >
               <Grid2x2 size={14} />
               <span className="md:hidden">1 / {allPhotos.length}</span>
-              <span className="hidden md:inline">See all {allPhotos.length} photos</span>
+              <span className="hidden md:inline">{ui("Show all photos")} ({allPhotos.length})</span>
             </button>
           )}
         </div>
@@ -390,14 +395,14 @@ export default function BusinessDetailClient({
             <h1 className="text-[27px] lg:text-4xl font-bold tracking-tight">
               {biz.name}
               {canAccess(biz.plan, 'verified_badge') && biz.verified && (
-                <span className="ml-3 text-sm text-emerald-600">✓ Verified</span>
+                <span className="ml-3 text-sm text-emerald-600">{ui("✓ Verified")}</span>
               )}
             </h1>
             <p className="capitalize opacity-75">
-              {[biz.subcategory || biz.category, biz.city, biz.country].filter(Boolean).join(' · ')}
+              {[biz.subcategory || ui(biz.category), biz.city, biz.country].filter(Boolean).join(' · ')}
             </p>
             <p className="font-semibold">
-              {biz.rating || '—'} · {reviews.length} reviews{biz.price_range && ' · ' + biz.price_range}
+              {biz.rating || '—'} · {reviews.length} {ui("reviews")}{biz.price_range && ' · ' + biz.price_range}
             </p>
           </div>
 
@@ -414,7 +419,7 @@ export default function BusinessDetailClient({
               className="flex items-center gap-2 flex-shrink-0 text-white text-sm font-semibold px-5 py-2.5 rounded-xl"
               style={{ background: '#1D9E75' }}
             >
-              <MapPin size={15} /> Directions
+              <MapPin size={15} /> {ui("Directions")}
             </TrackedLink>
             {biz.phone && (
               <TrackedLink
@@ -425,33 +430,33 @@ export default function BusinessDetailClient({
                 category={biz.category}
                 className="flex items-center gap-2 flex-shrink-0 border border-gray-200 text-gray-700 text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-gray-50 transition-colors"
               >
-                <Phone size={15} /> Call
+                <Phone size={15} /> {ui("Call")}
               </TrackedLink>
             )}
             {storefront && biz.phone && (
               <a className="md:hidden" href={'https://wa.me/' + biz.phone.replace(/\D/g, '')}>
-                WhatsApp
+                {ui("WhatsApp")}
               </a>
             )}
             <SaveButton businessId={biz.id} city={biz.city} category={biz.category} size="label" />
-            <button onClick={handleShare}>{copied ? 'Copied!' : 'Share'}</button>
+            <button onClick={handleShare}>{copied ? ui('Copied!') : ui('Share')}</button>
           </div>
         </div>
         <nav className="tabs">
-          {storefront && <a href="#products">Products</a>}
-          <a href="#about">About</a>
+          {storefront && <a href="#products">{ui("Products")}</a>}
+          <a href="#about">{ui("About")}</a>
           {!storefront && products.length > 0 && <a href="#products">Services</a>}
-          {biz.hours_open && <a href="#hours">Hours</a>}
-          <a href="#reviews">Reviews</a>
+          {biz.hours_open && <a href="#hours">{ui("Hours")}</a>}
+          <a href="#reviews">{ui("Reviews")}</a>
           {storefront && allPhotos.length > 0 && <button onClick={() => setGalleryIdx(0)}>Photos</button>}
         </nav>
         <div className="details">
           <div id="about">
             {/* ── ABOUT ── */}
             <div className="py-5 mt-5 border-t border-[#cbdad4]">
-              <h2 className="font-bold text-lg mb-3 dark:text-white">About</h2>
+              <h2 className="font-bold text-lg mb-3 dark:text-white">{ui("About")}</h2>
               <p className="text-[#50645a] dark:text-gray-300 leading-relaxed">
-                {biz.description || 'No description available.'}
+                {biz.description || ui('No description available.')}
               </p>
               {biz.tags && biz.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-4">
@@ -480,7 +485,7 @@ export default function BusinessDetailClient({
                 className="flex items-center gap-2 justify-center text-white text-sm font-semibold px-5 py-2.5 rounded-full"
                 style={{ background: '#099f79' }}
               >
-                <MessageCircle size={15} /> WhatsApp
+                <MessageCircle size={15} /> {ui("WhatsApp")}
               </TrackedLink>
             )}
             {/* ── CLAIM BANNER (unclaimed listings only) ── */}
@@ -492,9 +497,9 @@ export default function BusinessDetailClient({
                 <div className="flex items-start gap-3">
                   <span className="text-2xl flex-shrink-0">🏪</span>
                   <div>
-                    <p className="font-bold text-sm text-amber-900">Is this your business?</p>
+                    <p className="font-bold text-sm text-amber-900">{ui("Is this your business?")}</p>
                     <p className="text-xs text-amber-700 mt-0.5 leading-relaxed">
-                      Claim this listing to manage your photos, hours, products, and respond to reviews.
+                      {ui("Claim this listing to manage your photos, hours, products, and respond to reviews.")}
                     </p>
                   </div>
                 </div>
@@ -504,7 +509,7 @@ export default function BusinessDetailClient({
                   className="flex-shrink-0 text-sm font-bold text-white px-5 py-2.5 rounded-xl hover:opacity-90 transition-opacity"
                   style={{ background: '#1D9E75' }}
                 >
-                  Claim this business →
+                  {ui("Claim this business →")}
                 </button>
               </div>
             )}
@@ -513,33 +518,33 @@ export default function BusinessDetailClient({
           </div>
           <div id="products" className="mt-6">
             <h2 className="font-bold text-lg mb-4 text-gray-900">
-              {storefront ? 'Products' : 'Services and prices'}
+              {storefront ? ui('Products') : ui('Services and prices')}
             </h2>
             {products.length > 0 && (
               <div className="chips">
                 <button aria-pressed={!saleOnly} onClick={() => setSaleOnly(false)}>
-                  All
+                  {ui("All")}
                 </button>
                 {products.some((p) => p.sale_active) && (
                   <button aria-pressed={saleOnly} onClick={() => setSaleOnly(true)}>
-                    On sale
+                    {ui("On sale")}
                   </button>
                 )}
                 <select
                   className="ml-auto"
-                  aria-label="Sort products"
+                  aria-label={ui("Sort products")}
                   value={order}
                   onChange={(e) => setOrder(e.target.value)}
                 >
-                  <option value="popular">Popular</option>
-                  <option value="price">Lowest price</option>
+                  <option value="popular">{ui("Popular")}</option>
+                  <option value="price">{ui("Lowest price")}</option>
                 </select>
               </div>
             )}
             {products.length === 0 ? (
               <div className="text-center py-8 rounded-2xl border border-dashed border-gray-200">
                 <p className="text-2xl mb-2">📦</p>
-                <p className="text-sm text-gray-400">No products listed yet</p>
+                <p className="text-sm text-gray-400">{ui("No products listed yet")}</p>
               </div>
             ) : (
               <>
@@ -552,7 +557,7 @@ export default function BusinessDetailClient({
                           <p key={p.id}>
                             {basket[p.id]} × {p.name}{' '}
                             <button className="p-3" onClick={() => put({ ...basket, [p.id]: basket[p.id] - 1 })}>
-                              Remove one
+                              {ui("Remove one")}
                             </button>
                           </p>
                         ))}
@@ -565,7 +570,7 @@ export default function BusinessDetailClient({
                               encodeURIComponent('Can I order ' + summary + '?')
                             }
                           >
-                            Ask on WhatsApp
+                            {ui("Ask on WhatsApp")}
                           </a>
                         )}
                       </div>
@@ -574,8 +579,8 @@ export default function BusinessDetailClient({
                       className="bg-[#09664f] text-white w-full rounded-full p-4"
                       onClick={() => show(!showOrder)}
                     >
-                      {items.reduce((n, p) => n + basket[p.id], 0)} items · ${totalPrice.toFixed(2)}　
-                      {showOrder ? 'Close' : 'View order ›'}
+                      {items.reduce((n, p) => n + basket[p.id], 0)} {ui("items · $")}{totalPrice.toFixed(2)}　
+                      {showOrder ? ui('Close') : ui('View order ›')}
                     </button>
                   </div>
                 )}
@@ -649,7 +654,7 @@ export default function BusinessDetailClient({
                                   )}
                                 </div>
                                 <span className="text-[10px] text-gray-400 group-hover:text-green-600 transition-colors">
-                                  View →
+                                  {ui("View →")}
                                 </span>
                               </div>
                             </div>
@@ -674,14 +679,14 @@ export default function BusinessDetailClient({
           {/* ── HOURS — Google Maps style ── */}
           {biz.hours_open && (
             <div id="hours" className="bg-white p-6">
-              <h2 className="mb-4">Opening hours</h2>
+              <h2 className="mb-4">{ui("Opening hours")}</h2>
               <GoogleMapsHours hoursOpen={biz.hours_open} daysOpen={biz.days_open} />
             </div>
           )}
 
           <div id="reviews" className="mt-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-bold text-lg text-gray-900">Reviews</h2>
+              <h2 className="font-bold text-lg text-gray-900">{ui("Reviews")}</h2>
               {biz.rating > 0 && (
                 <div className="flex items-center gap-1">
                   <Star size={14} className="text-amber-400 fill-current" />
@@ -710,7 +715,7 @@ export default function BusinessDetailClient({
             )}
             <div className="space-y-4 mb-6">
               {reviews.length === 0 ? (
-                <p className="text-gray-400 text-sm text-center py-4">No reviews yet — be the first!</p>
+                <p className="text-gray-400 text-sm text-center py-4">{ui("No reviews yet — be the first!")}</p>
               ) : (
                 reviews.map((r) => (
                   <div key={r.id} className="border-t border-[#cbdad4] py-5">
@@ -720,7 +725,7 @@ export default function BusinessDetailClient({
               )}
             </div>
             <Link href="?review=1" className="inline-block bg-[#099f79] text-white rounded-full px-8 py-4">
-              Write a review
+              {ui("Write a review")}
             </Link>
           </div>
 
@@ -731,9 +736,9 @@ export default function BusinessDetailClient({
                 [biz.category, biz.subcategory].join(' '),
               ) && (
                 <section className="bg-white p-6 mb-6">
-                  <h2>Request an appointment</h2>
+                  <h2>{ui("Request an appointment")}</h2>
                   <label className="block mt-4">
-                    Preferred date and time
+                    {ui("Preferred date and time")}
                     <input
                       type="datetime-local"
                       className="block w-full min-w-0 border rounded-xl p-3 my-3"
@@ -768,10 +773,10 @@ export default function BusinessDetailClient({
                       )
                     }}
                   >
-                    Request on WhatsApp
+                    {ui("Request on WhatsApp")}
                   </button>
-                  {dateError && <p role="alert">Choose a future time.</p>}
-                  <p className="text-sm text-center mt-3">The business will need to confirm availability.</p>
+                  {dateError && <p role="alert">{ui("Choose a future time.")}</p>}
+                  <p className="text-sm text-center mt-3">{ui("The business will need to confirm availability.")}</p>
                 </section>
               )}
             {/* ── LEAD ENQUIRY FORM (Pro Store only) ── */}
@@ -783,24 +788,24 @@ export default function BusinessDetailClient({
 
             {/* ── CONTACT ── */}
             <div className="mt-6 bg-white p-6 rounded-2xl border border-gray-100">
-              <h2 className="font-bold text-lg mb-4 text-gray-900">Location</h2>
+              <h2 className="font-bold text-lg mb-4 text-gray-900">{ui("Location")}</h2>
               <a
                 className="inline-block bg-[#099f79] rounded-full px-6 py-3 text-white mb-5"
                 href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Directions
+                {ui("Directions")}
               </a>
               {biz.osm_source_id && (
                 <p className="mb-4 text-xs text-gray-500">
-                  Listing data ©{' '}
+                  {ui("Listing data ©")}{' '}
                   <a href="https://www.openstreetmap.org/copyright" className="underline">
-                    OpenStreetMap contributors
+                    {ui("OpenStreetMap contributors")}
                   </a>
                   {' · '}
                   <a href={`https://www.openstreetmap.org/${biz.osm_source_id}`} className="underline">
-                    View source
+                    {ui("View source")}
                   </a>
                 </p>
               )}

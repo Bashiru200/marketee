@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -14,6 +15,8 @@ interface Props {
 }
 
 export default function ListBusinessButton({ className, style, children }: Props) {
+  const ui = useTranslator()
+
   const router   = useRouter()
   const supabase = createClient()
   const { isOwner, isLoggedIn, profile, user } = useAuth()
@@ -26,7 +29,7 @@ export default function ListBusinessButton({ className, style, children }: Props
   if (!isLoggedIn) {
     return (
       <Link href="/auth/signup" className={className} style={style}>
-        {children ?? 'List your business'}
+        {children ?? ui('List your business')}
       </Link>
     )
   }
@@ -54,7 +57,7 @@ export default function ListBusinessButton({ className, style, children }: Props
         style={style}
       >
         {upgrading
-          ? <span className="flex items-center justify-center gap-2"><Loader2 size={14} className="animate-spin" /> Setting up…</span>
+          ? <span className="flex items-center justify-center gap-2"><Loader2 size={14} className="animate-spin" /> {ui("Setting up…")}</span>
           : (children ?? 'Upgrade your business')
         }
       </button>
@@ -67,7 +70,7 @@ export default function ListBusinessButton({ className, style, children }: Props
   if (!profile?.business_id) {
     return (
       <Link href="/businesses/new" className={className} style={style}>
-        {children ?? 'Add your business'}
+        {children ?? ui('Add your business')}
       </Link>
     )
   }
@@ -83,7 +86,7 @@ export default function ListBusinessButton({ className, style, children }: Props
           className={className}
           style={style}
         >
-          {children ?? 'Upgrade your listing'}
+          {children ?? ui('Upgrade your listing')}
         </button>
         {showUpgrade && (
           <UpgradeModal
@@ -98,7 +101,7 @@ export default function ListBusinessButton({ className, style, children }: Props
   // ── Owner, has business, already premium → go to dashboard ────────────
   return (
     <Link href="/dashboard" className={className} style={style}>
-      {children ?? 'Go to dashboard'}
+      {children ?? ui('Go to dashboard')}
     </Link>
   )
 }

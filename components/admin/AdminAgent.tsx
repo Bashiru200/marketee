@@ -1,6 +1,7 @@
 // components/admin/AdminAgent.tsx
 // Markeetee AI Agent — monitors platform health, SEO/crawlability, and marketing
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useEffect, useRef } from 'react'
 import {
   Sparkles, Send, Loader2, TrendingUp, AlertTriangle,
@@ -42,6 +43,8 @@ const TYPE_META: Record<InsightType, { icon: React.ElementType; color: string; b
 const PRIORITY_WEIGHT: Record<Priority, number> = { critical: 4, high: 3, medium: 2, low: 1 }
 
 export default function AdminAgent() {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { user } = useAuth()
 
@@ -430,7 +433,7 @@ export default function AdminAgent() {
             <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-white animate-pulse" />
           )}
         </div>
-        AI Assistant
+        {ui("AI Assistant")}
         {totalCritical > 0 && (
           <span className="ml-1 bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
             {totalCritical}
@@ -453,16 +456,16 @@ export default function AdminAgent() {
             <Sparkles size={16} className="text-white" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-bold text-white text-sm">Markeetee AI Assistant</h3>
+            <h3 className="font-bold text-white text-sm">{ui("Markeetee AI Assistant")}</h3>
             <p className="text-[11px]" style={{ color:'#9FE1CB' }}>
-              {lastScan ? `Scanned ${new Date(lastScan).toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' })}` : 'Preparing scan…'}
+              {lastScan ? `Scanned ${new Date(lastScan).toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' })}` : ui('Preparing scan…')}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-1 flex-shrink-0">
           <button onClick={runScan} disabled={loading}
             className="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center disabled:opacity-50"
-            title="Refresh">
+            title={ui("Refresh")}>
             <RefreshCw size={13} className={`text-white ${loading ? 'animate-spin' : ''}`} />
           </button>
           <button onClick={() => setOpen(false)}
@@ -478,7 +481,7 @@ export default function AdminAgent() {
           className="flex-1 py-3 text-xs font-semibold transition-colors relative"
           style={{ color: tab === 'insights' ? '#085041' : '#9CA3AF' }}>
           <Target size={12} className="inline mr-1" />
-          Health
+          {ui("Health")}
           {criticalPlatform > 0 && (
             <span className="ml-1 bg-red-100 text-red-700 text-[9px] px-1.5 py-0.5 rounded-full font-bold">
               {criticalPlatform}
@@ -506,7 +509,7 @@ export default function AdminAgent() {
           className="flex-1 py-3 text-xs font-semibold transition-colors relative"
           style={{ color: tab === 'chat' ? '#085041' : '#9CA3AF' }}>
           <Sparkles size={12} className="inline mr-1" />
-          Ask AI
+          {ui("Ask AI")}
           {tab === 'chat' && (
             <span className="absolute bottom-0 left-0 right-0 h-0.5" style={{ background:'#1D9E75' }} />
           )}
@@ -520,14 +523,14 @@ export default function AdminAgent() {
             <div className="flex flex-col items-center justify-center py-12">
               <Loader2 size={24} className="animate-spin mb-3" style={{ color:'#1D9E75' }} />
               <p className="text-xs text-gray-400">
-                {tab === 'seo' ? 'Analyzing Google crawlability…' : 'Scanning platform health…'}
+                {tab === 'seo' ? ui('Analyzing Google crawlability…') : ui('Scanning platform health…')}
               </p>
             </div>
           ) : currentList.length === 0 ? (
             <div className="text-center py-12">
               <CheckCircle2 size={36} className="mx-auto mb-3" style={{ color:'#1D9E75' }} />
-              <p className="text-sm font-semibold text-gray-900">All healthy!</p>
-              <p className="text-xs text-gray-500 mt-1">No action needed.</p>
+              <p className="text-sm font-semibold text-gray-900">{ui("All healthy!")}</p>
+              <p className="text-xs text-gray-500 mt-1">{ui("No action needed.")}</p>
             </div>
           ) : (
             currentList.map(ins => {
@@ -544,7 +547,7 @@ export default function AdminAgent() {
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-[9px] font-bold uppercase tracking-wider"
                           style={{ color: meta.color }}>
-                          {meta.label}
+                          {ui(meta.label)}
                         </span>
                         {ins.priority === 'critical' && (
                           <span className="text-[9px] font-bold px-1.5 py-0.5 rounded"
@@ -664,14 +667,14 @@ export default function AdminAgent() {
                   ? { background: e.bg, color: e.color }
                   : { background: 'transparent', color: '#9CA3AF' }
                 }>
-                {e.emoji} {e.label}
+                {e.emoji} {ui(e.label)}
               </button>
             ))}
           </div>
 
           <form onSubmit={sendMessage} className="p-3 flex gap-2 flex-shrink-0">
             <input value={input} onChange={e => setInput(e.target.value)}
-              placeholder="Ask about growth, SEO, marketing…"
+              placeholder={ui("Ask about growth, SEO, marketing…")}
               className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:border-transparent" />
             <button type="submit" disabled={!input.trim() || thinking}
               className="w-10 h-10 rounded-xl text-white flex items-center justify-center disabled:opacity-50 hover:opacity-90"

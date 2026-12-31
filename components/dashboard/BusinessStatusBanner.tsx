@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { EyeOff, AlertTriangle, Clock, Mail } from 'lucide-react'
 import Link from 'next/link'
 
@@ -43,6 +44,8 @@ const STATUS_CONFIG: Record<string, {
 }
 
 export default function BusinessStatusBanner({ status, reason, hiddenAt }: Props) {
+  const ui = useTranslator()
+
   if (!status || status === 'active') return null
 
   const config = STATUS_CONFIG[status]
@@ -68,20 +71,20 @@ export default function BusinessStatusBanner({ status, reason, hiddenAt }: Props
 
           {reason && (
             <p className="text-xs mb-3" style={{ color: config.color }}>
-              <strong>Reason:</strong> {reason}
+              <strong>{ui("Reason:")}</strong> {reason}
             </p>
           )}
 
           {hiddenAt && (
             <p className="text-xs mb-3" style={{ color: config.color, opacity: 0.7 }}>
-              Since {new Date(hiddenAt).toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' })}
+              {ui("Since")} {new Date(hiddenAt).toLocaleDateString(ui.formatLocale, { month:'long', day:'numeric', year:'numeric' })}
             </p>
           )}
 
           <Link href="/contact"
             className="inline-flex items-center gap-1.5 text-xs font-semibold"
             style={{ color: config.color }}>
-            <Mail size={11} /> Contact support to appeal
+            <Mail size={11} /> {ui("Contact support to appeal")}
           </Link>
         </div>
       </div>

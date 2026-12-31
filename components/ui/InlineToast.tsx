@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect } from 'react'
 import { AlertCircle, X } from 'lucide-react'
 
@@ -16,6 +17,8 @@ const STYLES = {
 }
 
 export default function InlineToast({ message, type = 'info', onClose, duration = 3500 }: Props) {
+  const ui = useTranslator()
+
   useEffect(() => {
     if (duration === 0) return
     const t = setTimeout(onClose, duration)
@@ -31,7 +34,7 @@ export default function InlineToast({ message, type = 'info', onClose, duration 
       role="alert"
     >
       <AlertCircle size={16} style={{ color: s.icon }} className="flex-shrink-0" />
-      <p className="text-sm flex-1" style={{ color: s.text }}>{message}</p>
+      <p className="text-sm flex-1" style={{ color: s.text }}>{ui(message)}</p>
       <button onClick={onClose} className="flex-shrink-0">
         <X size={14} style={{ color: s.text }} className="opacity-60 hover:opacity-100 transition-opacity" />
       </button>

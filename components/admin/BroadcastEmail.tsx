@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ElementType } from 'react'
@@ -138,6 +139,8 @@ function PreviewBody({ body }: { body: string }) {
 }
 
 export default function BroadcastEmail() {
+  const ui = useTranslator()
+
   const supabase = useRef(createClient()).current
   const { profile } = useAuth()
 
@@ -457,9 +460,9 @@ export default function BroadcastEmail() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h3 className="text-lg font-bold text-gray-950">Send email</h3>
+          <h3 className="text-lg font-bold text-gray-950">{ui("Send email")}</h3>
           <p className="mt-1 text-sm text-gray-500">
-            Compose branded Markeetee emails with preference-aware bulk delivery.
+            {ui("Compose branded Markeetee emails with preference-aware bulk delivery.")}
           </p>
         </div>
         <button
@@ -469,7 +472,7 @@ export default function BroadcastEmail() {
           className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 disabled:opacity-60"
         >
           {loadingCounts ? <Loader2 size={15} className="animate-spin" /> : <Users size={15} />}
-          Refresh counts
+          {ui("Refresh counts")}
         </button>
       </div>
 
@@ -488,7 +491,7 @@ export default function BroadcastEmail() {
         <form className="space-y-5 rounded-2xl border border-gray-100 bg-white p-5">
           <div>
             <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-gray-400">
-              Recipient group
+              {ui("Recipient group")}
             </label>
             <div className="grid gap-2 md:grid-cols-3">
               {AUDIENCES.map((option) => {
@@ -507,10 +510,10 @@ export default function BroadcastEmail() {
                     }`}
                   >
                     <Icon size={18} className={selected ? 'text-[#085041]' : 'text-gray-400'} />
-                    <p className="mt-2 text-sm font-bold text-gray-950">{option.label}</p>
+                    <p className="mt-2 text-sm font-bold text-gray-950">{ui(option.label)}</p>
                     <p className="mt-1 text-xs leading-5 text-gray-500">{option.desc}</p>
                     <p className="mt-3 text-xs font-bold text-[#085041]">
-                      {loadingCounts ? 'Loading...' : `${counts[option.value].registeredEmailCount} registered`}
+                      {loadingCounts ? ui('Loading...') : `${counts[option.value].registeredEmailCount} registered`}
                     </p>
                   </button>
                 )
@@ -520,7 +523,7 @@ export default function BroadcastEmail() {
 
           <div>
             <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-gray-400">
-              Template
+              {ui("Template")}
             </label>
             <div className="grid gap-2 sm:grid-cols-2">
               {EMAIL_TYPES.map((type) => (
@@ -532,7 +535,7 @@ export default function BroadcastEmail() {
                     emailType === type.value ? 'border-[#1D9E75] bg-[#F0FAF6]' : 'border-gray-200 bg-white hover:border-gray-300'
                   }`}
                 >
-                  <p className="text-sm font-bold text-gray-950">{type.label}</p>
+                  <p className="text-sm font-bold text-gray-950">{ui(type.label)}</p>
                   <p className="mt-1 text-xs leading-5 text-gray-500">{type.desc}</p>
                 </button>
               ))}
@@ -542,7 +545,7 @@ export default function BroadcastEmail() {
           <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
             <div>
               <label htmlFor="broadcast-subject" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-gray-400">
-                Subject
+                {ui("Subject")}
               </label>
               <input
                 id="broadcast-subject"
@@ -554,11 +557,11 @@ export default function BroadcastEmail() {
                 maxLength={150}
                 className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-transparent focus:ring-2 focus:ring-[#1D9E75]"
               />
-              <p className="mt-1 text-[11px] text-gray-400">{subject.length}/150 characters</p>
+              <p className="mt-1 text-[11px] text-gray-400">{subject.length}{ui("/150 characters")}</p>
             </div>
             <div>
               <label htmlFor="broadcast-cta-label" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-gray-400">
-                CTA label
+                {ui("CTA label")}
               </label>
               <input
                 id="broadcast-cta-label"
@@ -575,7 +578,7 @@ export default function BroadcastEmail() {
 
           <div>
             <label htmlFor="broadcast-cta-url" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-gray-400">
-              CTA URL
+              {ui("CTA URL")}
             </label>
             <input
               id="broadcast-cta-url"
@@ -594,11 +597,11 @@ export default function BroadcastEmail() {
                 Message
               </label>
               <div className="flex items-center gap-1">
-                <button type="button" onClick={() => wrapBody('**', '**')} title="Bold"
+                <button type="button" onClick={() => wrapBody('**', '**')} title={ui("Bold")}
                   className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100">
                   <Bold size={14} />
                 </button>
-                <button type="button" onClick={() => wrapBody('_', '_')} title="Italic"
+                <button type="button" onClick={() => wrapBody('_', '_')} title={ui("Italic")}
                   className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100">
                   <Italic size={14} />
                 </button>
@@ -619,13 +622,13 @@ export default function BroadcastEmail() {
               minLength={20}
               className="w-full resize-none rounded-xl border border-gray-200 px-3 py-2.5 text-sm leading-6 outline-none focus:border-transparent focus:ring-2 focus:ring-[#1D9E75]"
             />
-            <p className="mt-1 text-right text-xs text-gray-400">Supports **bold**, _italic_, and • bullets · {body.length} characters</p>
+            <p className="mt-1 text-right text-xs text-gray-400">{ui("Supports **bold**, _italic_, and • bullets ·")} {body.length} {ui("characters")}</p>
           </div>
 
           <div>
             <div className="mb-2 flex items-center justify-between gap-3">
               <label className="block text-xs font-bold uppercase tracking-wide text-gray-400">
-                Media
+                {ui("Media")}
               </label>
               <button
                 type="button"
@@ -633,12 +636,12 @@ export default function BroadcastEmail() {
                 disabled={media.length >= 4}
                 className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-[#085041] disabled:opacity-40"
               >
-                <Plus size={13} /> Add URL
+                <Plus size={13} /> {ui("Add URL")}
               </button>
             </div>
             <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50 px-4 py-4 text-sm font-semibold text-gray-500 transition hover:border-green-300 hover:bg-green-50">
               {uploadingMedia ? <Loader2 size={15} className="animate-spin" /> : <ImageIcon size={15} />}
-              Upload images
+              {ui("Upload images")}
               <input
                 type="file"
                 accept="image/*"
@@ -682,13 +685,13 @@ export default function BroadcastEmail() {
                           <input
                             value={item.alt}
                             onChange={(event) => updateMedia(index, 'alt', event.target.value)}
-                            placeholder="Alt text"
+                            placeholder={ui("Alt text")}
                             className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs outline-none focus:border-transparent focus:ring-2 focus:ring-[#1D9E75]"
                           />
                           <input
                             value={item.caption}
                             onChange={(event) => updateMedia(index, 'caption', event.target.value)}
-                            placeholder="Caption"
+                            placeholder={ui("Caption")}
                             className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs outline-none focus:border-transparent focus:ring-2 focus:ring-[#1D9E75]"
                           />
                         </div>
@@ -697,7 +700,7 @@ export default function BroadcastEmail() {
                         type="button"
                         onClick={() => removeMedia(index)}
                         className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-red-500 hover:bg-red-50"
-                        title="Remove media"
+                        title={ui("Remove media")}
                       >
                         <Trash2 size={14} />
                       </button>
@@ -717,7 +720,7 @@ export default function BroadcastEmail() {
                 className="mt-0.5 accent-amber-500"
               />
               <span>
-                I confirm this email should go to <strong>{recipientCount}</strong> {selectedAudience.label.toLowerCase()}.
+                {ui("I confirm this email should go to")} <strong>{recipientCount}</strong> {selectedAudience.label.toLowerCase()}.
                 {skippedCount > 0 ? ` ${skippedCount} opted-out recipient(s) will be skipped.` : ''}
               </span>
             </label>
@@ -731,7 +734,7 @@ export default function BroadcastEmail() {
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-gray-700 disabled:opacity-50 sm:col-span-2"
             >
               {previewing ? <Loader2 size={16} className="animate-spin" /> : <ImageIcon size={16} />}
-              Open full email preview
+              {ui("Open full email preview")}
             </button>
             <button
               type="button"
@@ -740,7 +743,7 @@ export default function BroadcastEmail() {
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#085041] bg-white px-4 py-3 text-sm font-bold text-[#085041] disabled:opacity-50"
             >
               {sending === 'test' ? <Loader2 size={16} className="animate-spin" /> : <Mail size={16} />}
-              Send test to {profile?.email ?? 'admin'}
+              {ui("Send test to")} {profile?.email ?? ui('admin')}
             </button>
             <button
               type="button"
@@ -749,7 +752,7 @@ export default function BroadcastEmail() {
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#085041] px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
             >
               {sending === 'bulk' ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
-              Send to {recipientCount} recipient{recipientCount === 1 ? '' : 's'}
+              {ui("Send to")} {recipientCount} {ui("recipient")}{recipientCount === 1 ? '' : 's'}
             </button>
           </div>
         </form>
@@ -759,15 +762,15 @@ export default function BroadcastEmail() {
             <div className="border-b border-gray-100 bg-[#122820] px-5 py-4 text-white">
               <div className="flex items-center gap-2">
                 <Mail size={18} />
-                <p className="font-bold">Email preview</p>
+                <p className="font-bold">{ui("Email preview")}</p>
               </div>
-              <p className="mt-1 text-xs text-white/70">Branded template with unsubscribe footer.</p>
+              <p className="mt-1 text-xs text-white/70">{ui("Branded template with unsubscribe footer.")}</p>
             </div>
             <div className="p-5">
-              <p className="text-xs font-bold uppercase tracking-wide text-gray-600">Subject</p>
-              <h4 className="mt-1 text-lg font-black leading-tight text-gray-950">{subject || 'Subject line'}</h4>
+              <p className="text-xs font-bold uppercase tracking-wide text-gray-600">{ui("Subject")}</p>
+              <h4 className="mt-1 text-lg font-black leading-tight text-gray-950">{subject || ui('Subject line')}</h4>
               <div className="mt-5 rounded-2xl border border-gray-100 bg-[#FAFAF9] p-4">
-                <p className="mb-4 text-sm text-gray-600">Hi {profile?.name ?? 'there'},</p>
+                <p className="mb-4 text-sm text-gray-600">{ui("Hi")} {profile?.name ?? 'there'},</p>
                 <PreviewBody body={body} />
                 {ctaLabel && ctaUrl ? (
                   <div className="mt-5">
@@ -789,34 +792,34 @@ export default function BroadcastEmail() {
                   </div>
                 )}
                 <div className="mt-5 border-t border-gray-100 pt-3 text-[11px] leading-5 text-gray-600">
-                  Footer includes Website, Contact, and a recipient-specific Unsubscribe link.
+                  {ui("Footer includes Website, Contact, and a recipient-specific Unsubscribe link.")}
                 </div>
               </div>
             </div>
           </div>
 
           <div className="border-t border-white/15 p-3 text-white">
-            <h4 className="font-bold text-white">Delivery summary</h4>
+            <h4 className="font-bold text-white">{ui("Delivery summary")}</h4>
             <div className="mt-4 space-y-3 text-sm">
               <div className="flex justify-between gap-3">
-                <span className="text-[#bed0c9]">Audience</span>
-                <span className="font-semibold text-white">{selectedAudience.label}</span>
+                <span className="text-[#bed0c9]">{ui("Audience")}</span>
+                <span className="font-semibold text-white">{ui(selectedAudience.label)}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-[#bed0c9]">Registered emails</span>
+                <span className="text-[#bed0c9]">{ui("Registered emails")}</span>
                 <span className="font-semibold text-white">{registeredEmailCount}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-[#bed0c9]">Recipients to send</span>
+                <span className="text-[#bed0c9]">{ui("Recipients to send")}</span>
                 <span className="font-semibold text-white">{recipientCount}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-[#bed0c9]">Skipped by preferences</span>
+                <span className="text-[#bed0c9]">{ui("Skipped by preferences")}</span>
                 <span className="font-semibold text-white">{skippedCount}</span>
               </div>
               <div className="flex justify-between gap-3">
                 <span className="text-[#bed0c9]">Type</span>
-                <span className="font-semibold text-white">{selectedType.label}</span>
+                <span className="font-semibold text-white">{ui(selectedType.label)}</span>
               </div>
             </div>
           </div>
@@ -824,18 +827,18 @@ export default function BroadcastEmail() {
           <div className="border-t border-white/15 p-3 text-white">
             <div className="mb-4 flex items-center gap-2">
               <Clock size={16} className="text-[#1D9E75]" />
-              <h4 className="font-bold text-white">Recent sends</h4>
+              <h4 className="font-bold text-white">{ui("Recent sends")}</h4>
             </div>
             {history.length === 0 ? (
-              <p className="text-sm text-[#bed0c9]">No broadcast emails recorded yet.</p>
+              <p className="text-sm text-[#bed0c9]">{ui("No broadcast emails recorded yet.")}</p>
             ) : (
               <div className="space-y-3">
                 {history.map((email) => (
                   <div key={email.id} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
                     <p className="line-clamp-1 text-sm font-semibold text-white">{email.subject}</p>
                     <p className="mt-1 text-xs text-[#bed0c9]">
-                      {email.sent_count} sent to {email.audience} on{' '}
-                      {new Date(email.created_at).toLocaleDateString('en-US', {
+                      {email.sent_count} {ui("sent to")} {email.audience} {ui("on")}{' '}
+                      {new Date(email.created_at).toLocaleDateString(ui.formatLocale, {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',
@@ -854,41 +857,41 @@ export default function BroadcastEmail() {
           <div className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wide text-amber-600">Final review</p>
-                <h4 className="mt-1 text-lg font-black text-gray-950">Send this bulk email?</h4>
+                <p className="text-xs font-bold uppercase tracking-wide text-amber-600">{ui("Final review")}</p>
+                <h4 className="mt-1 text-lg font-black text-gray-950">{ui("Send this bulk email?")}</h4>
               </div>
               <button
                 type="button"
                 onClick={() => setBulkReviewOpen(false)}
                 className="rounded-lg px-2 py-1 text-sm font-bold text-gray-400 hover:bg-gray-100"
               >
-                Close
+                {ui("Close")}
               </button>
             </div>
             <div className="mt-5 space-y-3 rounded-2xl border border-gray-100 bg-gray-50 p-4 text-sm">
               <div className="flex justify-between gap-3">
-                <span className="text-gray-500">Audience</span>
-                <span className="font-semibold text-gray-900">{selectedAudience.label}</span>
+                <span className="text-gray-500">{ui("Audience")}</span>
+                <span className="font-semibold text-gray-900">{ui(selectedAudience.label)}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-gray-500">Recipients</span>
+                <span className="text-gray-500">{ui("Recipients")}</span>
                 <span className="font-semibold text-gray-900">{recipientCount}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-gray-500">Skipped</span>
+                <span className="text-gray-500">{ui("Skipped")}</span>
                 <span className="font-semibold text-gray-900">{skippedCount}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-gray-500">Media</span>
+                <span className="text-gray-500">{ui("Media")}</span>
                 <span className="font-semibold text-gray-900">{validMedia.length}</span>
               </div>
               <div>
-                <span className="text-gray-500">Subject</span>
+                <span className="text-gray-500">{ui("Subject")}</span>
                 <p className="mt-1 font-semibold text-gray-900">{subject}</p>
               </div>
             </div>
             <p className="mt-4 text-xs leading-5 text-gray-500">
-              The footer includes a recipient-specific unsubscribe link. Counts are checked again before sending.
+              {ui("The footer includes a recipient-specific unsubscribe link. Counts are checked again before sending.")}
             </p>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <button
@@ -896,7 +899,7 @@ export default function BroadcastEmail() {
                 onClick={() => setBulkReviewOpen(false)}
                 className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-gray-700"
               >
-                Review more
+                {ui("Review more")}
               </button>
               <button
                 type="button"
@@ -908,7 +911,7 @@ export default function BroadcastEmail() {
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#085041] px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
               >
                 {sending === 'bulk' ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
-                Send bulk email
+                {ui("Send bulk email")}
               </button>
             </div>
           </div>

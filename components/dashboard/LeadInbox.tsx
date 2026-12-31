@@ -1,6 +1,7 @@
 // components/dashboard/LeadInbox.tsx
 // Dashboard inbox for owner to view/manage lead enquiries + reply with rich emails
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useEffect } from 'react'
 import { Mail, Loader2, Check, MessageSquare, Send } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -24,6 +25,8 @@ interface Business {
 }
 
 export default function LeadInbox({ businessId }: { businessId: string }) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const [leads,    setLeads]    = useState<Lead[]>([])
   const [business, setBusiness] = useState<Business | null>(null)
@@ -60,15 +63,15 @@ export default function LeadInbox({ businessId }: { businessId: string }) {
 
   if (loading) return (
     <div className="flex items-center justify-center gap-2 py-8 text-gray-400">
-      <Loader2 size={16} className="animate-spin" /> Loading enquiries…
+      <Loader2 size={16} className="animate-spin" /> {ui("Loading enquiries…")}
     </div>
   )
 
   if (leads.length === 0) return (
     <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-2xl">
       <Mail size={28} className="mx-auto mb-2 text-gray-300" />
-      <p className="text-sm text-gray-400 mb-1">No enquiries yet</p>
-      <p className="text-xs text-gray-400">Customers who fill out your enquiry form will appear here</p>
+      <p className="text-sm text-gray-400 mb-1">{ui("No enquiries yet")}</p>
+      <p className="text-xs text-gray-400">{ui("Customers who fill out your enquiry form will appear here")}</p>
     </div>
   )
 
@@ -76,9 +79,9 @@ export default function LeadInbox({ businessId }: { businessId: string }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-bold text-gray-900">Lead enquiries</h3>
+          <h3 className="font-bold text-gray-900">{ui("Lead enquiries")}</h3>
           <p className="text-xs text-gray-400">
-            {unread > 0 ? <span className="font-semibold" style={{ color: '#1D9E75' }}>{unread} new</span> : 'All read'} · {leads.length} total
+            {unread > 0 ? <span className="font-semibold" style={{ color: '#1D9E75' }}>{unread} {ui("new")}</span> : ui('All read')} · {leads.length} {ui("total")}
           </p>
         </div>
       </div>
@@ -96,21 +99,21 @@ export default function LeadInbox({ businessId }: { businessId: string }) {
                   <p className="font-semibold text-gray-900">{l.name}</p>
                   {l.status === 'new' && (
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                      style={{ background: '#E1F5EE', color: '#085041' }}>New</span>
+                      style={{ background: '#E1F5EE', color: '#085041' }}>{ui("New")}</span>
                   )}
                   {l.status === 'replied' && (
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                      style={{ background: '#DBEAFE', color: '#1E40AF' }}>Replied</span>
+                      style={{ background: '#DBEAFE', color: '#1E40AF' }}>{ui("Replied")}</span>
                   )}
                 </div>
                 <p className="text-xs text-gray-400 mt-0.5">
-                  {new Date(l.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit' })}
+                  {new Date(l.created_at).toLocaleDateString(ui.formatLocale, { month:'short', day:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit' })}
                 </p>
               </div>
               {l.status === 'new' && (
                 <button onClick={() => markRead(l.id)}
                   className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors flex-shrink-0">
-                  <Check size={12} /> Mark read
+                  <Check size={12} /> {ui("Mark read")}
                 </button>
               )}
             </div>
@@ -126,7 +129,7 @@ export default function LeadInbox({ businessId }: { businessId: string }) {
               <button onClick={() => setReplyTo(l)}
                 className="flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl text-white transition-opacity hover:opacity-90"
                 style={{ background: '#1D9E75' }}>
-                <Send size={12} /> Reply with photos & links
+                <Send size={12} /> {ui("Reply with photos & links")}
               </button>
 
               {/* Secondary — WhatsApp */}
@@ -135,14 +138,14 @@ export default function LeadInbox({ businessId }: { businessId: string }) {
                   target="_blank" rel="noopener noreferrer"
                   className="flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl border border-gray-200 hover:border-green-300 transition-colors"
                   style={{ color: '#25D366' }}>
-                  <MessageSquare size={12} /> WhatsApp
+                  <MessageSquare size={12} /> {ui("WhatsApp")}
                 </a>
               )}
 
               {/* Fallback — mailto */}
               <a href={`mailto:${l.email}?subject=Re: Your enquiry`}
                 className="flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-xl text-gray-500 hover:text-gray-700 transition-colors">
-                <Mail size={12} /> Quick email
+                <Mail size={12} /> {ui("Quick email")}
               </a>
             </div>
           </div>

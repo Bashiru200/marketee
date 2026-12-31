@@ -1,3 +1,4 @@
+import { requestTranslator } from '@/lib/requestLocale'
 // app/[city]/page.tsx
 // Programmatic SEO landing page — one per NC city
 // Example URLs:
@@ -94,6 +95,8 @@ export async function generateMetadata(
 export default async function CityPage(
   { params }: { params: Promise<{ city: string }> }
 ) {
+  const ui = await requestTranslator()
+
   const { city } = await params
   const cityName = slugToCityName(city)
   const supabase = await createClient()
@@ -179,7 +182,7 @@ export default async function CityPage(
 
           {/* Breadcrumb */}
           <nav className="text-xs mb-6" style={{ color:'#9FE1CB' }}>
-            <Link href="/" className="hover:underline">Home</Link>
+            <Link href="/" className="hover:underline">{ui("Home")}</Link>
             <span className="mx-2">›</span>
             <span>{cityName}</span>
           </nav>
@@ -189,41 +192,39 @@ export default async function CityPage(
           </span>
 
           <h1 className="text-4xl md:text-5xl font-black leading-tight mb-4">
-            Discover {cityName}
+            {ui("Discover")} {cityName}
           </h1>
 
           <p className="text-lg text-green-100 leading-8 max-w-2xl">
-            Discover {totalCount} African-owned {totalCount === 1 ? 'business' : 'businesses'} in {place} —
-            restaurants, grocery markets, hair braiding salons, fashion boutiques, and more.
-            Real reviews from the African diaspora community.
+            {ui("Discover")} {totalCount} {ui("African-owned")} {totalCount === 1 ? ui('business') : ui('businesses')} {ui("in")} {place} {ui("— restaurants, grocery markets, hair braiding salons, fashion boutiques, and more. Real reviews from the African diaspora community.")}
           </p>
 
           <form action="/search" className="flex rounded-full bg-white p-2 mt-8">
             <input name="city" type="hidden" value={cityName}/>
-            <input aria-label="Search businesses" name="q" className="min-w-0 flex-1 text-[#132820] px-4" placeholder="What are you looking for?"/>
-            <button className="rounded-full px-6 py-3 bg-[#099f79]">Search</button>
+            <input aria-label={ui("Search businesses")} name="q" className="min-w-0 flex-1 text-[#132820] px-4" placeholder={ui("What are you looking for?")}/>
+            <button className="rounded-full px-6 py-3 bg-[#099f79]">{ui("Search")}</button>
           </form><div className="mt-6 flex gap-3 flex-wrap">
             <Link href={`/search?city=${encodeURIComponent(cityName)}`}
               className="rounded-2xl bg-white px-6 py-3 text-sm font-bold flex items-center gap-2"
               style={{ color:'#085041' }}>
-              <Search size={14} /> Search in {cityName}
+              <Search size={14} /> {ui("Search in")} {cityName}
             </Link>
             <Link href={`/map?city=${encodeURIComponent(cityName)}`}
               className="rounded-2xl border-2 border-white/30 px-6 py-3 text-sm font-bold text-white flex items-center gap-2">
-              <MapPin size={14} /> View on map
+              <MapPin size={14} /> {ui("View on map")}
             </Link>
           </div>
         </div>
         <img alt="" className="w-full h-full min-h-60 object-cover" src={rankedBusinesses.find(b=>b.cover_image)?.cover_image||'/images/slideshow/slideshow4.jpeg'}/>
       </section>
       <section className="max-w-7xl mx-auto px-5 pt-12">
-        <h2 className="text-3xl font-bold mb-6">Browse by category</h2>
+        <h2 className="text-3xl font-bold mb-6">{ui("Browse by category")}</h2>
         <div><div className="city-tiles">
             {byCategory.map(cat => (
               <a key={cat.id} href={`#${cat.slug}`}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap bg-gray-50 hover:bg-gray-100 text-gray-700 transition-colors">
                 <span>{cat.icon}</span>
-                {cat.name}
+                {ui(cat.name)}
                 <span className="text-xs text-gray-400">({cat.businesses.length})</span>
               </a>
             ))}
@@ -234,11 +235,11 @@ export default async function CityPage(
       {/* ─── Business sections by category ─── */}
       <section className="max-w-7xl mx-auto px-5 py-12">
         {areas.length>0&&<section className="mb-14">
-          <h2 className="text-3xl font-bold mb-6">Explore by ZIP code</h2>
+          <h2 className="text-3xl font-bold mb-6">{ui("Explore by ZIP code")}</h2>
           <div className="flex flex-wrap gap-3">{areas.map(zip=><Link key={zip} className="rounded-full px-7 py-3 bg-white" href={'/search?city='+encodeURIComponent(String(zip))}>{zip}</Link>)}</div>
         </section>}
-        <h2 className="text-3xl font-bold mb-6">Top rated in {cityName}</h2>
-        <div className="grid md:grid-cols-3 gap-6 mb-14">{[...rankedBusinesses].sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,3).map(b=><Link className="bg-white" key={b.id} href={'/businesses/'+b.id}>{b.cover_image&&<img src={b.cover_image} alt="" className="aspect-[8/5] object-cover w-full"/>}<div className="p-5"><h3 className="text-xl font-bold">{b.name}</h3><p className="my-2 capitalize">{b.category} · {b.city}</p>{b.rating||'—'} ★ · {b.review_count||0} reviews</div></Link>)}</div>
+        <h2 className="text-3xl font-bold mb-6">{ui("Top rated in")} {cityName}</h2>
+        <div className="grid md:grid-cols-3 gap-6 mb-14">{[...rankedBusinesses].sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,3).map(b=><Link className="bg-white" key={b.id} href={'/businesses/'+b.id}>{b.cover_image&&<img src={b.cover_image} alt="" className="aspect-[8/5] object-cover w-full"/>}<div className="p-5"><h3 className="text-xl font-bold">{b.name}</h3><p className="my-2 capitalize">{ui(b.category)} · {b.city}</p>{b.rating||'—'} ★ · {b.review_count||0} {ui("reviews")}</div></Link>)}</div>
         {byCategory.map(cat => (
           <div key={cat.id} id={cat.slug} className="mb-14 scroll-mt-32">
 
@@ -251,10 +252,10 @@ export default async function CityPage(
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-gray-900">
-                      {cat.name} in {cityName}
+                      {ui(cat.name)} {ui("in")} {cityName}
                     </h2>
                     <p className="text-xs text-gray-500 mt-0.5">
-                      {cat.businesses.length} {cat.businesses.length === 1 ? 'business' : 'businesses'} listed
+                      {cat.businesses.length} {cat.businesses.length === 1 ? ui('business') : ui('businesses')} {ui("listed")}
                     </p>
                   </div>
                 </div>
@@ -262,7 +263,7 @@ export default async function CityPage(
               <Link href={`/${city}/${cat.slug}`}
                 className="text-sm font-semibold flex items-center gap-1"
                 style={{ color:'#1D9E75' }}>
-                View all {cat.name.toLowerCase()} <ArrowRight size={13} />
+                {ui("View all")} {ui(cat.name).toLowerCase()} <ArrowRight size={13} />
               </Link>
             </div>
 
@@ -283,7 +284,7 @@ export default async function CityPage(
                     {biz.verified && (
                       <span className="absolute top-3 left-3 bg-white/95 backdrop-blur rounded-full px-2 py-1 text-[10px] font-bold flex items-center gap-1"
                         style={{ color:'#085041' }}>
-                        ✓ Verified
+                        {ui("✓ Verified")}
                       </span>
                     )}
                   </div>
@@ -312,44 +313,34 @@ export default async function CityPage(
       <section className="bg-white border-t border-gray-100 py-16">
         <div className="max-w-3xl mx-auto px-4">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">
-            About African-owned businesses in {cityName}
+            {ui("About African-owned businesses in")} {cityName}
           </h2>
           <div className="prose prose-sm max-w-none text-gray-600 leading-7 space-y-4">
             <p>
-              {cityName} is home to a growing African diaspora community — Nigerian, Ghanaian,
-              Ethiopian, Kenyan, Senegalese, and other West and East African families who have built
-              vibrant small businesses across the city. From authentic jollof rice to intricate
-              hair braiding, from ankara fabric boutiques to specialty grocery stores stocking
-              everything from egusi seeds to palm oil — if you are part of the diaspora or just
-              curious about African culture, there is something to discover.
+              {cityName} {ui("is home to a growing African diaspora community — Nigerian, Ghanaian, Ethiopian, Kenyan, Senegalese, and other West and East African families who have built vibrant small businesses across the city. From authentic jollof rice to intricate hair braiding, from ankara fabric boutiques to specialty grocery stores stocking everything from egusi seeds to palm oil — if you are part of the diaspora or just curious about African culture, there is something to discover.")}
             </p>
             <p>
-              Markeetee lists {totalCount} African-owned {totalCount === 1 ? 'business' : 'businesses'} in {cityName},
-              with real reviews from the community, accurate contact information, and direct
-              messaging via WhatsApp. Each business is listed for free, with business owners
-              encouraged to claim their listing and keep it up to date.
+              {ui("Markeetee lists")} {totalCount} {ui("African-owned")} {totalCount === 1 ? ui('business') : ui('businesses')} {ui("in")} {cityName}{ui(", with real reviews from the community, accurate contact information, and direct messaging via WhatsApp. Each business is listed for free, with business owners encouraged to claim their listing and keep it up to date.")}
             </p>
             <p>
-              Whether you are searching for a late-night Ethiopian restaurant, a Senegalese
-              braider for Senegalese twists, or a one-stop African market for shopping, this
-              guide will help you find it fast — right here in {cityName}.
+              {ui("Whether you are searching for a late-night Ethiopian restaurant, a Senegalese braider for Senegalese twists, or a one-stop African market for shopping, this guide will help you find it fast — right here in")} {cityName}.
             </p>
           </div>
 
           <div className="mt-10 bg-gradient-to-br rounded-2xl p-6 text-center" style={{ background:'linear-gradient(135deg,#053528,#1D9E75)' }}>
             <p className="text-sm font-bold uppercase tracking-widest mb-2" style={{ color:'#9FE1CB' }}>
-              Own a business in {cityName}?
+              {ui("Own a business in")} {cityName}?
             </p>
             <h3 className="text-xl font-bold text-white mb-4">
-              List your business free on Markeetee
+              {ui("List your business free on Markeetee")}
             </h3>
             <p className="text-sm mb-5" style={{ color:'#E1F5EE' }}>
-              Get discovered by the African diaspora in {cityName}. 6 months of premium features free during launch.
+              {ui("Get discovered by the African diaspora in")} {cityName}{ui(". 6 months of premium features free during launch.")}
             </p>
             <Link href="/businesses/new"
               className="inline-block rounded-xl bg-white px-6 py-3 text-sm font-bold"
               style={{ color:'#085041' }}>
-              Claim my business →
+              {ui("Claim my business →")}
             </Link>
           </div>
         </div>

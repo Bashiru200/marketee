@@ -1,5 +1,6 @@
 'use client'
 
+import {useLocale} from '@/lib/useLocale'
 import { useState, type FormEvent } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -34,7 +35,7 @@ const groups = [
 
 export default function NewsletterFooter({journal=false}:{journal?:boolean}) {
   const [open,setOpen] = useState(0)
-  const [locale,setLocale] = useState(() => typeof document !== 'undefined' && document.cookie.split('; ').includes('markeetee-locale=fr') ? 'fr' : 'en')
+  const {locale,setLocale}=useLocale()
   const [status,setStatus] = useState<'idle'|'pending'|'success'|'error'>('idle')
   const fr = locale === 'fr'
   async function subscribe(event: FormEvent<HTMLFormElement>) {
@@ -94,11 +95,7 @@ export default function NewsletterFooter({journal=false}:{journal?:boolean}) {
           <a href="https://www.instagram.com/markeetee_/">Instagram</a>
           <a href="https://www.facebook.com/people/Markeetee/61590491052666/">Facebook</a>
           <a href="https://wa.me/17043904207">WhatsApp</a>
-          <select className="bg-[#122820]" value={locale} aria-label="Language" onChange={event => {
-            const value = event.target.value
-            document.cookie = 'markeetee-locale='+value+'; Path=/; Max-Age=31536000; SameSite=Lax'
-            setLocale(value)
-          }}>
+          <select className="bg-[#122820]" value={locale} aria-label={fr?"Langue":"Language"} onChange={event => setLocale(event.target.value==="fr"?"fr":"en")}>
             <option value="en">English (US)</option><option value="fr">Français</option>
           </select>
         </div>

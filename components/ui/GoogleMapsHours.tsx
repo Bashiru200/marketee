@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useEffect } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { getHoursStatus } from '@/lib/businessHours'
@@ -15,6 +16,8 @@ const DAY_ABBR: Record<string, string> = {
 const DAY_ORDER = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
 
 export default function GoogleMapsHours({ hoursOpen, daysOpen }: Props) {
+  const ui = useTranslator()
+
   const [expanded, setExpanded] = useState(false)
   const [tick, setTick]         = useState(0)
 
@@ -130,7 +133,7 @@ export default function GoogleMapsHours({ hoursOpen, daysOpen }: Props) {
                     fontStyle:  !dayOpen ? 'italic' : 'normal',
                     fontWeight: isToday  ? 500      : 400,
                   }}>
-                  {!dayOpen ? 'Closed' : hoursOpen}
+                  {!dayOpen ? ui('Closed') : hoursOpen}
                 </span>
               </div>
             )

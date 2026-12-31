@@ -1,6 +1,9 @@
+import { requestTranslator } from '@/lib/requestLocale'
 import Guide from './Guide'
 
-export const metadata = { title: 'How Markeetee Works' }
+export async function generateMetadata() {
+  return { title: (await requestTranslator())('How Markeetee Works') }
+}
 
 export default function HowItWorksPage() {
   return <Guide />

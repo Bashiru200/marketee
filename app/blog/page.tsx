@@ -1,3 +1,5 @@
+import { requestTranslator } from '@/lib/requestLocale'
+import { Localized } from '@/components/ui/LocaleProvider'
 // app/blog/page.tsx
 
 import Image from 'next/image'
@@ -19,35 +21,38 @@ import { createClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
-  title: 'African Business Guides, Stories & News | Markeetee',
-  description:
-    'Explore city guides, African business spotlights, diaspora stories, and community news from Markeetee.',
-  alternates: {
-    canonical: '/blog',
-  },
-  openGraph: {
-    title: 'Markeetee Blog — African Business Guides and Stories',
+export async function generateMetadata(): Promise<Metadata> {
+  const ui = await requestTranslator()
+  return {
+    title: ui('African Business Guides, Stories & News | Markeetee'),
     description:
-      'Discover African restaurants, grocery stores, beauty businesses, fashion brands, services, and community stories across the United States.',
-    url: '/blog',
-    type: 'website',
-    images: [
-      {
-        url: '/og-default.png',
-        width: 1200,
-        height: 630,
-        alt: 'Markeetee African business guides and stories',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Markeetee Blog — African Business Guides and Stories',
-    description:
-      'Explore African-owned businesses, city guides, diaspora stories, and community news.',
-    images: ['/og-default.png'],
-  },
+      'Explore city guides, African business spotlights, diaspora stories, and community news from Markeetee.',
+    alternates: {
+      canonical: '/blog',
+    },
+    openGraph: {
+      title: 'Markeetee Blog — African Business Guides and Stories',
+      description:
+        'Discover African restaurants, grocery stores, beauty businesses, fashion brands, services, and community stories across the United States.',
+      url: '/blog',
+      type: 'website',
+      images: [
+        {
+          url: '/og-default.png',
+          width: 1200,
+          height: 630,
+          alt: 'Markeetee African business guides and stories',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'Markeetee Blog — African Business Guides and Stories',
+      description:
+        'Explore African-owned businesses, city guides, diaspora stories, and community news.',
+      images: ['/og-default.png'],
+    },
+  }
 }
 
 type BlogCategory =
@@ -211,7 +216,7 @@ export default async function BlogPage({
 }
 
 function BlogHero(){
- return <header className="max-w-7xl mx-auto px-5 pt-12 pb-3"><h1>The Markeetee Journal</h1><p className="mt-3 max-w-3xl text-xl">Stories, guides and neighbourhood picks from the people behind local businesses.</p></header>
+ return <header className="max-w-7xl mx-auto px-5 pt-12 pb-3"><h1><Localized text={"The Markeetee Journal"} /></h1><p className="mt-3 max-w-3xl text-xl"><Localized text={"Stories, guides and neighbourhood picks from the people behind local businesses."} /></p></header>
 }
 
 function CategoryNavigation({
@@ -254,7 +259,7 @@ function CategoryNavigation({
                 }
               >
                 <Icon size={14} />
-                {category.label}
+                <Localized text={category.label} />
               </Link>
             )
           })}
@@ -277,11 +282,11 @@ function FeaturedPost({
             className="text-xs font-bold uppercase tracking-[0.14em]"
             style={{ color: BRAND.green }}
           >
-            Editor&apos;s pick
+            <Localized text={"Editor's pick"} />
           </p>
 
           <h2 className="mt-1 text-2xl font-extrabold text-gray-950">
-            Featured story
+            <Localized text={"Featured story"} />
           </h2>
         </div>
 
@@ -290,7 +295,7 @@ function FeaturedPost({
           className="hidden items-center gap-1 text-sm font-bold sm:inline-flex"
           style={{ color: BRAND.green }}
         >
-          View all stories
+          <Localized text={"View all stories"} />
           <ArrowRight size={15} />
         </Link>
       </div>
@@ -325,7 +330,7 @@ function FeaturedPost({
             className="mt-8 inline-flex items-center gap-2 text-sm font-bold"
             style={{ color: BRAND.green }}
           >
-            Read full story
+            <Localized text={"Read full story"} />
             <ArrowRight
               size={16}
               className="transition-transform group-hover:translate-x-1"
@@ -356,11 +361,11 @@ function PostGrid({
             className="text-xs font-bold uppercase tracking-[0.14em]"
             style={{ color: BRAND.green }}
           >
-            Latest from Markeetee
+            <Localized text={"Latest from Markeetee"} />
           </p>
 
           <h2 className="mt-1 text-2xl font-extrabold text-gray-950 sm:text-3xl">
-            {activeCategoryLabel}
+            <Localized text={activeCategoryLabel} />
           </h2>
         </div>
 
@@ -412,7 +417,7 @@ function PostCard({
             className="mt-5 flex items-center gap-2 text-sm font-bold"
             style={{ color: BRAND.green }}
           >
-            Read story
+            <Localized text={"Read story"} />
             <ArrowRight
               size={15}
               className="transition-transform group-hover:translate-x-1"
@@ -476,7 +481,7 @@ function BlogCoverImage({
       {post.featured ? (
         <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#085041] shadow-sm backdrop-blur">
           <Sparkles size={12} />
-          Featured
+          <Localized text={"Featured"} />
         </span>
       ) : null}
     </div>
@@ -501,7 +506,7 @@ function PostTaxonomy({
           className="font-bold uppercase tracking-[0.1em]"
           style={{ color: BRAND.green }}
         >
-          {category?.label ?? post.category}
+          <Localized text={category?.label ?? post.category} />
         </span>
       ) : null}
 
@@ -541,13 +546,13 @@ function PostMetadata({
       {post.read_time ? (
         <span className="inline-flex items-center gap-1.5">
           <Clock3 size={12} />
-          {post.read_time} min read
+          {post.read_time} <Localized text={"min read"} />
         </span>
       ) : null}
 
       {post.author ? (
         <span className="truncate">
-          By {post.author}
+          <Localized text={"By"} /> {post.author}
         </span>
       ) : null}
     </div>
@@ -570,16 +575,15 @@ function BusinessOwnerCallout() {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-emerald-100">
               <Building2 size={13} />
-              For African business owners
+              <Localized text={"For African business owners"} />
             </span>
 
             <h2 className="mt-5 text-3xl font-extrabold leading-tight">
-              Have a story the community should know?
+              <Localized text={"Have a story the community should know?"} />
             </h2>
 
             <p className="mt-3 max-w-2xl text-sm leading-7 text-emerald-50/80 sm:text-base">
-              List your business on Markeetee and give customers another
-              way to discover your products, services, and story.
+              <Localized text={"List your business on Markeetee and give customers another way to discover your products, services, and story."} />
             </p>
           </div>
 
@@ -587,7 +591,7 @@ function BusinessOwnerCallout() {
             href="/auth/signup?role=owner"
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-[#085041] transition hover:-translate-y-0.5"
           >
-            List your business
+            <Localized text={"List your business"} />
             <ArrowRight size={16} />
           </Link>
         </div>
@@ -617,12 +621,11 @@ function EmptyBlogState({
         </div>
 
         <h2 className="mt-6 text-2xl font-extrabold text-gray-950">
-          No {categoryLabel.toLowerCase()} yet
+          <Localized text={"No stories yet"} /> · <Localized text={categoryLabel} />
         </h2>
 
         <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-gray-500">
-          New guides, stories, and business features are being prepared
-          for the Markeetee community.
+          <Localized text={"New guides, stories, and business features are being prepared for the Markeetee community."} />
         </p>
 
         {showReset ? (
@@ -631,7 +634,7 @@ function EmptyBlogState({
             className="mt-7 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white"
             style={{ backgroundColor: BRAND.primary }}
           >
-            Browse all stories
+            <Localized text={"Browse all stories"} />
             <ArrowRight size={15} />
           </Link>
         ) : (
@@ -640,7 +643,7 @@ function EmptyBlogState({
             className="mt-7 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white"
             style={{ backgroundColor: BRAND.primary }}
           >
-            Explore businesses
+            <Localized text={"Explore businesses"} />
             <ArrowRight size={15} />
           </Link>
         )}
@@ -661,12 +664,11 @@ function BlogErrorState() {
         </div>
 
         <h2 className="mt-6 text-2xl font-extrabold text-gray-950">
-          The blog could not be loaded
+          <Localized text={"The blog could not be loaded"} />
         </h2>
 
         <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-gray-500">
-          Please refresh the page or return later while we reconnect to
-          the latest Markeetee stories.
+          <Localized text={"Please refresh the page or return later while we reconnect to the latest Markeetee stories."} />
         </p>
 
         <Link
@@ -674,7 +676,7 @@ function BlogErrorState() {
           className="mt-7 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white"
           style={{ backgroundColor: BRAND.primary }}
         >
-          Try again
+          <Localized text={"Try again"} />
           <ArrowRight size={15} />
         </Link>
       </div>

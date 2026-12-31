@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useState } from 'react'
 import {
   TrendingUp, Users, Building2, Star,
@@ -37,6 +38,8 @@ const BAR_COLORS: Record<string, string> = {
 }
 
 export default function PlatformAnalytics() {
+  const ui = useTranslator()
+
   const supabase = createClient()
 
   const [overview,    setOverview]    = useState<Overview | null>(null)
@@ -149,11 +152,13 @@ export default function PlatformAnalytics() {
     icon: React.ElementType; label: string; value: string | number
     sub?: string; color: string; up?: boolean
   }) {
+  const ui = useTranslator()
+
     return (
       <div className="bg-white rounded-2xl p-5 border border-gray-100">
         <Icon size={17} className="mb-3" style={{ color }} />
         <p className="text-2xl font-bold text-gray-900">{value}</p>
-        <p className="text-xs text-gray-400 mt-1">{label}</p>
+        <p className="text-xs text-gray-400 mt-1">{ui(label)}</p>
         {sub !== undefined && (
           <div className="flex items-center gap-1 mt-2">
             {up
@@ -161,7 +166,7 @@ export default function PlatformAnalytics() {
               : <ArrowDown size={10} style={{ color:'#EF4444' }} />
             }
             <span className="text-xs font-medium" style={{ color: up ? '#1D9E75' : '#EF4444' }}>
-              {sub} this week
+              {sub} {ui("this week")}
             </span>
           </div>
         )}
@@ -192,14 +197,14 @@ export default function PlatformAnalytics() {
 
       {/* Overview stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Stat icon={Users}        label="Total users"       value={overview.totalUsers}                    color="#1D9E75" up={overview.newUsersWeek > 0}    sub={`+${overview.newUsersWeek}`} />
-        <Stat icon={Building2}    label="Total businesses"  value={overview.totalBusinesses}               color="#085041" up={overview.newBizWeek > 0}      sub={`+${overview.newBizWeek}`} />
-        <Stat icon={MessageSquare}label="Total reviews"     value={overview.totalReviews}                  color="#8B5CF6" up={overview.newReviewsWeek > 0}  sub={`+${overview.newReviewsWeek}`} />
-        <Stat icon={Star}         label="Avg rating"        value={overview.avgRating > 0 ? overview.avgRating.toFixed(1) + ' ★' : '—'} color="#F59E0B" />
-        <Stat icon={Crown}        label="Premium"           value={overview.premiumCount}                  color="#1D9E75" />
-        <Stat icon={ShoppingBag}  label="Storefront"        value={overview.storefrontCount}               color="#085041" />
-        <Stat icon={TrendingUp}   label="Conversion rate"   value={overview.totalBusinesses > 0 ? Math.round(((overview.premiumCount + overview.storefrontCount) / overview.totalBusinesses) * 100) + '%' : '0%'} color="#F59E0B" />
-        <Stat icon={Calendar}     label="New this week"     value={overview.newUsersWeek + overview.newBizWeek} color="#8B5CF6" />
+        <Stat icon={Users}        label={ui("Total users")}       value={overview.totalUsers}                    color="#1D9E75" up={overview.newUsersWeek > 0}    sub={`+${overview.newUsersWeek}`} />
+        <Stat icon={Building2}    label={ui("Total businesses")}  value={overview.totalBusinesses}               color="#085041" up={overview.newBizWeek > 0}      sub={`+${overview.newBizWeek}`} />
+        <Stat icon={MessageSquare}label={ui("Total reviews")}     value={overview.totalReviews}                  color="#8B5CF6" up={overview.newReviewsWeek > 0}  sub={`+${overview.newReviewsWeek}`} />
+        <Stat icon={Star}         label={ui("Avg rating")}        value={overview.avgRating > 0 ? overview.avgRating.toFixed(1) + ' ★' : '—'} color="#F59E0B" />
+        <Stat icon={Crown}        label={ui("Premium")}           value={overview.premiumCount}                  color="#1D9E75" />
+        <Stat icon={ShoppingBag}  label={ui("Storefront")}        value={overview.storefrontCount}               color="#085041" />
+        <Stat icon={TrendingUp}   label={ui("Conversion rate")}   value={overview.totalBusinesses > 0 ? Math.round(((overview.premiumCount + overview.storefrontCount) / overview.totalBusinesses) * 100) + '%' : '0%'} color="#F59E0B" />
+        <Stat icon={Calendar}     label={ui("New this week")}     value={overview.newUsersWeek + overview.newBizWeek} color="#8B5CF6" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -208,7 +213,7 @@ export default function PlatformAnalytics() {
         <div className="bg-white rounded-2xl border border-gray-100 p-6">
           <h3 className="font-semibold text-gray-900 mb-5 flex items-center gap-2">
             <Crown size={16} style={{ color:'#1D9E75' }} />
-            Plan breakdown
+            {ui("Plan breakdown")}
           </h3>
           <div className="space-y-4">
             {plans.map(({ plan, count }) => {
@@ -235,7 +240,7 @@ export default function PlatformAnalytics() {
           </div>
           <div className="mt-5 pt-4 border-t border-gray-100">
             <p className="text-xs text-gray-400">
-              Free → Paid conversion:{' '}
+              {ui("Free → Paid conversion:")}{' '}
               <span className="font-semibold text-gray-700">
                 {Math.round(((overview.premiumCount + overview.storefrontCount) / totalBizForPlan) * 100)}%
               </span>
@@ -247,10 +252,10 @@ export default function PlatformAnalytics() {
         <div className="bg-white rounded-2xl border border-gray-100 p-6">
           <h3 className="font-semibold text-gray-900 mb-5 flex items-center gap-2">
             <MapPin size={16} style={{ color:'#1D9E75' }} />
-            Top cities
+            {ui("Top cities")}
           </h3>
           {cities.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-8">No city data yet</p>
+            <p className="text-sm text-gray-400 text-center py-8">{ui("No city data yet")}</p>
           ) : (
             <div className="space-y-3">
               {cities.map(({ city, count }, i) => (
@@ -276,10 +281,10 @@ export default function PlatformAnalytics() {
         <div className="bg-white rounded-2xl border border-gray-100 p-6">
           <h3 className="font-semibold text-gray-900 mb-5 flex items-center gap-2">
             <ShoppingBag size={16} style={{ color:'#1D9E75' }} />
-            Categories
+            {ui("Categories")}
           </h3>
           {categories.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-8">No category data yet</p>
+            <p className="text-sm text-gray-400 text-center py-8">{ui("No category data yet")}</p>
           ) : (
             <div className="space-y-3">
               {categories.map(({ category, count, avg_rating }) => (
@@ -311,10 +316,10 @@ export default function PlatformAnalytics() {
         <div className="bg-white rounded-2xl border border-gray-100 p-6">
           <h3 className="font-semibold text-gray-900 mb-5 flex items-center gap-2">
             <Calendar size={16} style={{ color:'#1D9E75' }} />
-            Business signups — last 7 days
+            {ui("Business signups — last 7 days")}
           </h3>
           {activity.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-8">No activity data yet</p>
+            <p className="text-sm text-gray-400 text-center py-8">{ui("No activity data yet")}</p>
           ) : (
             <>
               <div className="flex items-end gap-2 h-32">
@@ -329,13 +334,13 @@ export default function PlatformAnalytics() {
                         <div className="w-full rounded-t-lg"
                           style={{ height:`${Math.max(pct, 4)}%`, background: businesses > 0 ? '#1D9E75' : '#E5E7EB', minHeight:'4px' }} />
                       </div>
-                      <span className="text-[10px] text-gray-400">{label}</span>
+                      <span className="text-[10px] text-gray-400">{ui(label)}</span>
                     </div>
                   )
                 })}
               </div>
               <p className="text-xs text-gray-400 mt-3 text-center">
-                Total this week: <strong className="text-gray-700">{activity.reduce((s, d) => s + d.businesses, 0)}</strong> new businesses
+                {ui("Total this week:")} <strong className="text-gray-700">{activity.reduce((s, d) => s + d.businesses, 0)}</strong> {ui("new businesses")}
               </p>
             </>
           )}
@@ -346,7 +351,7 @@ export default function PlatformAnalytics() {
       <div className="bg-white rounded-2xl border border-gray-100 p-6">
         <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
           <TrendingUp size={16} style={{ color:'#1D9E75' }} />
-          Key metrics
+          {ui("Key metrics")}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
@@ -372,7 +377,7 @@ export default function PlatformAnalytics() {
           ].map(({ label, value, desc }) => (
             <div key={label} className="bg-gray-50 rounded-xl p-4">
               <p className="text-2xl font-bold text-gray-900 mb-1">{value}</p>
-              <p className="text-sm font-medium text-gray-700 mb-1">{label}</p>
+              <p className="text-sm font-medium text-gray-700 mb-1">{ui(label)}</p>
               <p className="text-xs text-gray-400">{desc}</p>
             </div>
           ))}

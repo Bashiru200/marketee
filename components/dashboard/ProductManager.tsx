@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useEffect, useRef } from 'react'
 import {
   Plus,
@@ -63,6 +64,8 @@ interface Props {
 const MAX_EXTRA = 5
 
 export default function ProductManager({ businessId, maxProducts = Infinity }: Props) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { user } = useAuth()
 
@@ -429,9 +432,9 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-bold text-gray-900">Products</h3>
+            <h3 className="font-bold text-gray-900">{ui("Products")}</h3>
             <p className="text-xs text-gray-400">
-              {products.length} / {Number.isFinite(maxProducts) ? maxProducts : 'Unlimited'} listed
+              {products.length} / {Number.isFinite(maxProducts) ? maxProducts : ui('Unlimited')} {ui("listed")}
             </p>
           </div>
           <button
@@ -440,7 +443,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
             className="flex items-center gap-2 text-sm font-semibold text-white px-4 py-2 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
             style={{ background: '#1D9E75' }}
           >
-            <Plus size={15} /> Add product
+            <Plus size={15} /> {ui("Add product")}
           </button>
         </div>
 
@@ -451,7 +454,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
             ['Out of stock', products.filter((p) => !p.available).length],
           ].map(([name, n]) => (
             <div key={name} className="bg-white p-3 md:p-6">
-              {name}
+              {ui(name)}
               <strong className="block text-3xl mt-2">{n}</strong>
             </div>
           ))}
@@ -467,13 +470,13 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                   turn(0)
                 }}
               >
-                {f}
+                {ui(f)}
               </button>
             ))}
           </div>
           <input
             className="ml-auto rounded-full bg-white px-6 py-3"
-            placeholder="Search products"
+            placeholder={ui("Search products")}
             value={query}
             onChange={(e) => {
               search(e.target.value)
@@ -481,21 +484,21 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
             }}
           />
           <select
-            aria-label="Sort products"
+            aria-label={ui("Sort products")}
             className="bg-white rounded-full px-5 py-3"
             value={sort}
             onChange={(e) => order(e.target.value)}
           >
             {['Newest', 'Name', 'Price'].map((v) => (
-              <option key={v}>{v}</option>
+              <option key={v} value={v}>{ui(v)}</option>
             ))}
           </select>
         </div>
-        {!loading && products.length > 0 && !matches.length && <p>No matching products</p>}
+        {!loading && products.length > 0 && !matches.length && <p>{ui("No matching products")}</p>}
         {/* Loading */}
         {loading && (
           <div className="flex items-center gap-2 py-8 justify-center text-gray-400">
-            <Loader2 size={18} className="animate-spin" /> Loading products…
+            <Loader2 size={18} className="animate-spin" /> {ui("Loading products…")}
           </div>
         )}
 
@@ -503,15 +506,15 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
         {!loading && products.length === 0 && (
           <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-2xl">
             <Package size={32} className="mx-auto mb-3 text-gray-300" />
-            <p className="text-sm font-medium text-gray-500 mb-1">No products yet</p>
-            <p className="text-xs text-gray-400 mb-4">Add products for customers to browse and enquire about</p>
+            <p className="text-sm font-medium text-gray-500 mb-1">{ui("No products yet")}</p>
+            <p className="text-xs text-gray-400 mb-4">{ui("Add products for customers to browse and enquire about")}</p>
             <button
               onClick={openAdd}
               disabled={products.length >= maxProducts}
               className="text-sm font-semibold text-white px-4 py-2 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
               style={{ background: '#1D9E75' }}
             >
-              Add first product
+              {ui("Add first product")}
             </button>
           </div>
         )}
@@ -548,12 +551,12 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                         className="text-[10px] font-bold px-2 py-0.5 rounded-full"
                         style={{ background: '#FEF3C7', color: '#92400E' }}
                       >
-                        {discount(p)}% OFF
+                        {discount(p)}{ui("% OFF")}
                       </span>
                     )}
                     {!p.available && (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">
-                        Out of stock
+                        {ui("Out of stock")}
                       </span>
                     )}
                     {(p.images?.length ?? 0) > 0 && (
@@ -579,7 +582,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                 </div>
 
                 <button className="text-emerald-700" onClick={() => openEdit(p)}>
-                  Edit
+                  {ui("Edit")}
                 </button>
                 {/* Actions */}
                 <div className="flex items-center gap-1 flex-shrink-0">
@@ -590,7 +593,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                         setNotifyMsg('')
                         setNotifyResult(null)
                       }}
-                      title="Notify customers of sale"
+                      title={ui("Notify customers of sale")}
                       className="p-2 rounded-lg hover:bg-yellow-50 transition-colors"
                     >
                       <Megaphone size={15} style={{ color: '#D97706' }} />
@@ -598,7 +601,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                   )}
                   <button
                     onClick={() => toggleAvailable(p)}
-                    title={p.available ? 'Mark out of stock' : 'Mark available'}
+                    title={p.available ? ui('Mark out of stock') : ui('Mark available')}
                     className="p-2 rounded-lg hover:bg-gray-50 transition-colors"
                   >
                     {p.available ? (
@@ -610,7 +613,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                   <button
                     onClick={() => openInlineEdit(p)}
                     className="p-2 rounded-lg hover:bg-gray-50 transition-colors"
-                    title="Edit product"
+                    title={ui("Edit product")}
                   >
                     <Pencil
                       size={15}
@@ -643,7 +646,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                     style={{ background: '#f0faf6' }}
                   >
                     <p className="text-sm font-semibold" style={{ color: '#085041' }}>
-                      Editing — {p.name}
+                      {ui("Editing —")} {p.name}
                     </p>
                     <button onClick={() => setExpandedId(null)} className="text-gray-400 hover:text-gray-600">
                       <X size={15} />
@@ -671,7 +674,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                           type="text"
                           value={inlineForm.name}
                           onChange={(e) => updInline('name', e.target.value)}
-                          placeholder="Enter product name"
+                          placeholder={ui("Enter product name")}
                           className={inputCls}
                         />
                         <div className="flex gap-3">
@@ -686,7 +689,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                               step="0.01"
                               value={inlineForm.price || ''}
                               onChange={(e) => updInline('price', Number(e.target.value))}
-                              placeholder="Enter price"
+                              placeholder={ui("Enter price")}
                               className={`${inputCls} pl-7`}
                             />
                           </div>
@@ -697,7 +700,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                               onChange={(e) => updInline('available', e.target.checked)}
                               className="accent-green-600 w-4 h-4"
                             />
-                            <span className="text-sm text-gray-700 whitespace-nowrap">In stock</span>
+                            <span className="text-sm text-gray-700 whitespace-nowrap">{ui("In stock")}</span>
                           </label>
                         </div>
                       </div>
@@ -717,7 +720,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                     <textarea
                       value={inlineForm.description ?? ''}
                       onChange={(e) => updInline('description', e.target.value)}
-                      placeholder="Enter description"
+                      placeholder={ui("Enter description")}
                       rows={2}
                       className={`${inputCls} resize-none`}
                     />
@@ -732,7 +735,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                         />
                         <span className="text-sm font-semibold text-amber-800">
                           <Tag size={12} className="inline mr-1" />
-                          Run a sale
+                          {ui("Run a sale")}
                         </span>
                       </label>
                       {inlineForm.sale_active && (
@@ -750,7 +753,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                               onChange={(e) =>
                                 updInline('sale_price', e.target.value ? Number(e.target.value) : null)
                               }
-                              placeholder="Enter sale price"
+                              placeholder={ui("Enter sale price")}
                               className={`${inputCls} pl-7`}
                             />
                           </div>
@@ -758,7 +761,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                             type="text"
                             value={inlineForm.sale_label ?? ''}
                             onChange={(e) => updInline('sale_label', e.target.value)}
-                            placeholder="Enter label e.g. Weekend deal"
+                            placeholder={ui("Enter label e.g. Weekend deal")}
                             className={inputCls}
                           />
                         </div>
@@ -773,11 +776,11 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                       >
                         {inlineSaving ? (
                           <>
-                            <Loader2 size={13} className="animate-spin" /> Saving…
+                            <Loader2 size={13} className="animate-spin" /> {ui("Saving…")}
                           </>
                         ) : (
                           <>
-                            <Save size={13} /> Save changes
+                            <Save size={13} /> {ui("Save changes")}
                           </>
                         )}
                       </button>
@@ -789,7 +792,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                         }}
                         className="px-4 py-2 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50 transition-colors"
                       >
-                        Cancel
+                        {ui("Cancel")}
                       </button>
                     </div>
                   </div>
@@ -801,11 +804,11 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
         {matches.length > 6 && (
           <div className="bg-white p-6 flex justify-between">
             <button disabled={!current} onClick={() => turn(current - 1)}>
-              Previous
+              {ui("Previous")}
             </button>
             {current + 1} / {Math.ceil(matches.length / 6)}
             <button disabled={(current + 1) * 6 >= matches.length} onClick={() => turn(current + 1)}>
-              Next
+              {ui("Next")}
             </button>
           </div>
         )}
@@ -814,7 +817,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
         <div className="workshop grid lg:grid-cols-[5fr_3fr] items-start gap-6">
           <div className="bg-white">
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
-              <h3 className="font-bold text-gray-900">{editing ? 'Edit product' : 'Add product'}</h3>
+              <h3 className="font-bold text-gray-900">{editing ? ui('Edit product') : ui('Add product')}</h3>
               <button onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-600">
                 <X size={18} />
               </button>
@@ -825,18 +828,18 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
 
               {/* Cover image */}
               <div>
-                <label className={labelCls}>Cover photo</label>
+                <label className={labelCls}>{ui("Cover photo")}</label>
                 <div
                   onClick={() => fileRef.current?.click()}
                   className="w-full h-36 border-2 border-dashed border-gray-200 rounded-xl flex items-center justify-center cursor-pointer hover:border-green-300 transition-colors overflow-hidden"
                   style={imgPreview ? { border: 'none' } : {}}
                 >
                   {imgPreview ? (
-                    <img src={imgPreview} alt="Preview" className="w-full h-full object-cover" />
+                    <img src={imgPreview} alt={ui("Preview")} className="w-full h-full object-cover" />
                   ) : (
                     <div className="text-center">
                       <ImageIcon size={24} className="mx-auto mb-2 text-gray-300" />
-                      <p className="text-xs text-gray-400">Click to upload cover photo</p>
+                      <p className="text-xs text-gray-400">{ui("Click to upload cover photo")}</p>
                     </div>
                   )}
                 </div>
@@ -857,7 +860,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
               {/* Extra photos */}
               <div>
                 <label className={labelCls}>
-                  More photos <span className="font-normal normal-case text-gray-400">(up to {MAX_EXTRA})</span>
+                  {ui("More photos")} <span className="font-normal normal-case text-gray-400">{ui("(up to")} {MAX_EXTRA})</span>
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {extraPreviews.map((src, i) => (
@@ -879,7 +882,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                       className="w-20 h-20 rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center gap-1 hover:border-green-300 hover:bg-green-50 transition-colors flex-shrink-0"
                     >
                       <Plus size={20} className="text-gray-300" />
-                      <span className="text-[10px] text-gray-400">Add photo</span>
+                      <span className="text-[10px] text-gray-400">{ui("Add photo")}</span>
                     </button>
                   )}
                 </div>
@@ -896,31 +899,31 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                 />
                 {extraPreviews.length > 0 && (
                   <p className="text-xs text-gray-400 mt-1.5">
-                    {extraPreviews.length}/{MAX_EXTRA} extra photos · hover to remove
+                    {extraPreviews.length}/{MAX_EXTRA} {ui("extra photos · hover to remove")}
                   </p>
                 )}
               </div>
-              <h2>Details</h2>
+              <h2>{ui("Details")}</h2>
 
               {/* Name */}
               <div>
-                <label className={labelCls}>Product name *</label>
+                <label className={labelCls}>{ui("Product name *")}</label>
                 <input
                   type="text"
                   value={form.name}
                   onChange={(e) => upd('name', e.target.value)}
-                  placeholder="Enter product name"
+                  placeholder={ui("Enter product name")}
                   className={inputCls}
                 />
               </div>
 
               {/* Description */}
               <div>
-                <label className={labelCls}>Description</label>
+                <label className={labelCls}>{ui("Description")}</label>
                 <textarea
                   value={form.description ?? ''}
                   onChange={(e) => upd('description', e.target.value)}
-                  placeholder="Enter description"
+                  placeholder={ui("Enter description")}
                   rows={3}
                   className={`${inputCls} resize-none`}
                 />
@@ -929,7 +932,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
               {/* Price + availability */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={labelCls}>Price *</label>
+                  <label className={labelCls}>{ui("Price *")}</label>
                   <div className="relative">
                     <DollarSign size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                     <input
@@ -938,7 +941,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                       step="0.01"
                       value={form.price || ''}
                       onChange={(e) => upd('price', Number(e.target.value))}
-                      placeholder="Enter price"
+                      placeholder={ui("Enter price")}
                       className={`${inputCls} pl-8`}
                     />
                   </div>
@@ -955,14 +958,14 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                   />
                   <span className="text-sm font-semibold text-amber-800">
                     <Tag size={13} className="inline mr-1" />
-                    Run a sale on this product
+                    {ui("Run a sale on this product")}
                   </span>
                 </label>
                 {form.sale_active && (
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className={labelCls}>Sale price *</label>
+                        <label className={labelCls}>{ui("Sale price *")}</label>
                         <div className="relative">
                           <DollarSign
                             size={14}
@@ -980,12 +983,12 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                         </div>
                         {form.sale_price && form.price && Number(form.sale_price) < Number(form.price) && (
                           <p className="text-xs text-amber-700 mt-1 font-medium">
-                            {Math.round(((form.price - Number(form.sale_price)) / form.price) * 100)}% off
+                            {Math.round(((form.price - Number(form.sale_price)) / form.price) * 100)}{ui("% off")}
                           </p>
                         )}
                       </div>
                       <div>
-                        <label className={labelCls}>Sale ends</label>
+                        <label className={labelCls}>{ui("Sale ends")}</label>
                         <input
                           type="date"
                           value={form.sale_ends_at ?? ''}
@@ -995,12 +998,12 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                       </div>
                     </div>
                     <div>
-                      <label className={labelCls}>Sale label</label>
+                      <label className={labelCls}>{ui("Sale label")}</label>
                       <input
                         type="text"
                         value={form.sale_label ?? ''}
                         onChange={(e) => upd('sale_label', e.target.value)}
-                        placeholder="e.g. Weekend deal"
+                        placeholder={ui("e.g. Weekend deal")}
                         className={inputCls}
                       />
                     </div>
@@ -1015,7 +1018,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                   onClick={() => setShowForm(false)}
                   className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-600"
                 >
-                  Cancel
+                  {ui("Cancel")}
                 </button>
                 <button
                   type="submit"
@@ -1025,11 +1028,11 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                 >
                   {saving ? (
                     <>
-                      <Loader2 size={14} className="animate-spin" /> Saving…
+                      <Loader2 size={14} className="animate-spin" /> {ui("Saving…")}
                     </>
                   ) : (
                     <>
-                      <Save size={14} /> {editing ? 'Save changes' : 'Add product'}
+                      <Save size={14} /> {editing ? ui('Save changes') : ui('Add product')}
                     </>
                   )}
                 </button>
@@ -1039,9 +1042,9 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
 
           <aside className="space-y-6">
             <section className="bg-white p-7 space-y-5">
-              <h2>Visibility</h2>
+              <h2>{ui("Visibility")}</h2>
               <label className="flex justify-between">
-                Available
+                {ui("Available")}
                 <input
                   type="checkbox"
                   checked={form.available}
@@ -1049,7 +1052,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                 />
               </label>
               <hr />
-              <strong>Preview</strong>
+              <strong>{ui("Preview")}</strong>
               <div className="flex gap-4 items-center bg-[#f3f7f5] p-3">
                 {imgPreview && <img className="size-24 object-cover" alt="" src={imgPreview} />}
                 <div>
@@ -1059,7 +1062,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
               </div>
             </section>
             <section className="bg-[#d6eee5] p-7">
-              <h2>Tip</h2>Choose a clear cover photo and include other angles.
+              <h2>{ui("Tip")}</h2>{ui("Choose a clear cover photo and include other angles.")}
             </section>
             {editing && (
               <button
@@ -1067,7 +1070,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                 className="text-red-700 w-full rounded-full bg-white py-4"
                 onClick={() => handleDelete(editing.id)}
               >
-                Delete product
+                {ui("Delete product")}
               </button>
             )}
           </aside>
@@ -1093,7 +1096,7 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                   <Megaphone size={17} style={{ color: '#D97706' }} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-900">Notify customers</h3>
+                  <h3 className="font-bold text-gray-900">{ui("Notify customers")}</h3>
                   <p className="text-xs text-gray-400">{notifyModal.name}</p>
                 </div>
               </div>
@@ -1116,11 +1119,11 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                   >
                     <CheckCircle2 size={26} style={{ color: '#0F6E56' }} />
                   </div>
-                  <h4 className="font-bold text-gray-900 mb-1">Notifications sent!</h4>
+                  <h4 className="font-bold text-gray-900 mb-1">{ui("Notifications sent!")}</h4>
                   <p className="text-sm text-gray-500 mb-4">
                     {notifyResult.sent > 0
                       ? `${notifyResult.sent} customer${notifyResult.sent !== 1 ? 's' : ''} notified.`
-                      : 'No customers have saved your business yet.'}
+                      : ui('No customers have saved your business yet.')}
                   </p>
                   <button
                     onClick={() => {
@@ -1130,28 +1133,28 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                     className="text-sm font-semibold text-white px-6 py-2.5 rounded-xl"
                     style={{ background: '#1D9E75' }}
                   >
-                    Done
+                    {ui("Done")}
                   </button>
                 </div>
               ) : (
                 <>
                   <div className="p-4 rounded-xl mb-4" style={{ background: '#FEF3C7' }}>
-                    <p className="text-xs font-bold text-amber-800 uppercase tracking-wide mb-1">Sale active</p>
+                    <p className="text-xs font-bold text-amber-800 uppercase tracking-wide mb-1">{ui("Sale active")}</p>
                     <p className="text-sm text-amber-900">
                       <strong>{notifyModal.name}</strong> ·{' '}
                       <span className="line-through text-amber-700">${notifyModal.price.toFixed(2)}</span>{' '}
                       <span className="font-bold">${notifyModal.sale_price!.toFixed(2)}</span> (
-                      {discount(notifyModal)}% off)
+                      {discount(notifyModal)}{ui("% off)")}
                     </p>
                   </div>
                   <div className="mb-4">
                     <label className={labelCls}>
-                      Personal message <span className="font-normal normal-case text-gray-400">(optional)</span>
+                      {ui("Personal message")} <span className="font-normal normal-case text-gray-400">{ui("(optional)")}</span>
                     </label>
                     <textarea
                       value={notifyMsg}
                       onChange={(e) => setNotifyMsg(e.target.value)}
-                      placeholder="Add a personal message to your customers (e.g. 'Hurry, sale ends this weekend!')"
+                      placeholder={ui("Add a personal message to your customers (e.g. 'Hurry, sale ends this weekend!')")}
                       rows={3}
                       className={`${inputCls} resize-none`}
                     />
@@ -1164,11 +1167,11 @@ export default function ProductManager({ businessId, maxProducts = Infinity }: P
                   >
                     {notifySending ? (
                       <>
-                        <Loader2 size={14} className="animate-spin" /> Sending…
+                        <Loader2 size={14} className="animate-spin" /> {ui("Sending…")}
                       </>
                     ) : (
                       <>
-                        <Megaphone size={14} /> Send sale notification
+                        <Megaphone size={14} /> {ui("Send sale notification")}
                       </>
                     )}
                   </button>

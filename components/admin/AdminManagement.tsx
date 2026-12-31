@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useState } from 'react'
 import {
   Shield, Crown, Plus, X, Check,
@@ -32,6 +33,8 @@ const PERMISSION_ICONS: Record<AdminPermission, React.ElementType> = {
 }
 
 export default function AdminManagement() {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { user, isSuperAdmin } = useAuth()
   const { log } = useAuditLog()
@@ -245,10 +248,9 @@ export default function AdminManagement() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-semibold text-gray-900">Admin team</h3>
+          <h3 className="font-semibold text-gray-900">{ui("Admin team")}</h3>
           <p className="text-sm text-gray-400 mt-0.5">
-            {admins.length} admin{admins.length !== 1 ? 's' : ''} ·
-            Super admins have full access to all features
+            {admins.length} {ui("admin")}{admins.length !== 1 ? 's' : ''} {ui("· Super admins have full access to all features")}
           </p>
         </div>
         {isSuperAdmin && (
@@ -258,14 +260,14 @@ export default function AdminManagement() {
               className="flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl border-2 hover:opacity-90 transition-opacity"
               style={{ borderColor:'#085041', color:'#085041' }}
             >
-              <MailIcon size={15} /> Invite by email
+              <MailIcon size={15} /> {ui("Invite by email")}
             </button>
             <button
               onClick={() => setShowAdd(!showAdd)}
               className="flex items-center gap-2 text-sm font-semibold text-white px-4 py-2.5 rounded-xl hover:opacity-90 transition-opacity"
               style={{ background:'#085041' }}
             >
-              <Plus size={15} /> Add admin
+              <Plus size={15} /> {ui("Add admin")}
             </button>
           </div>
         )}
@@ -283,7 +285,7 @@ export default function AdminManagement() {
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background:'#E1F5EE' }}>
                   <MailIcon size={16} style={{ color:'#085041' }} />
                 </div>
-                <h3 className="font-bold text-gray-900">Invite a new admin</h3>
+                <h3 className="font-bold text-gray-900">{ui("Invite a new admin")}</h3>
               </div>
               <button onClick={() => setShowInvite(false)} className="text-gray-400 hover:text-gray-600">
                 <X size={16} />
@@ -295,32 +297,31 @@ export default function AdminManagement() {
                 <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background:'#E1F5EE' }}>
                   <Send size={20} style={{ color:'#1D9E75' }} />
                 </div>
-                <h4 className="font-bold text-gray-900 mb-2">Invite sent!</h4>
+                <h4 className="font-bold text-gray-900 mb-2">{ui("Invite sent!")}</h4>
                 <p className="text-sm text-gray-500 mb-5">
-                  {inviteEmail} will receive an email with instructions to join as an admin.
+                  {inviteEmail} {ui("will receive an email with instructions to join as an admin.")}
                 </p>
                 <button onClick={() => setShowInvite(false)}
-                  className="text-sm font-medium text-gray-500 hover:text-gray-700">Close</button>
+                  className="text-sm font-medium text-gray-500 hover:text-gray-700">{ui("Close")}</button>
               </div>
             ) : (
               <div className="p-6 space-y-4">
                 <p className="text-sm text-gray-500">
-                  Unlike "Add admin" (which requires an existing account), this sends an
-                  email invitation to someone who doesn't have a Markeetee account yet.
+                  {ui("Unlike \"Add admin\" (which requires an existing account), this sends an email invitation to someone who doesn't have a Markeetee account yet.")}
                 </p>
                 {inviteError && (
                   <div className="px-4 py-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-100">{inviteError}</div>
                 )}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">Email address</label>
+                  <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">{ui("Email address")}</label>
                   <input type="email" value={inviteEmail} onChange={e => setInviteEmail(e.target.value)}
-                    placeholder="Enter email address"
+                    placeholder={ui("Enter email address")}
                     className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent" />
                 </div>
                 <button onClick={sendAdminInvite} disabled={inviteSending || !inviteEmail.trim()}
                   className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-white py-2.5 rounded-xl disabled:opacity-50"
                   style={{ background:'#1D9E75' }}>
-                  {inviteSending ? <><Loader2 size={14} className="animate-spin" /> Sending…</> : <><Send size={14} /> Send invite</>}
+                  {inviteSending ? <><Loader2 size={14} className="animate-spin" /> {ui("Sending…")}</> : <><Send size={14} /> {ui("Send invite")}</>}
                 </button>
               </div>
             )}
@@ -331,9 +332,9 @@ export default function AdminManagement() {
       {/* Add admin form */}
       {showAdd && (
         <div className="bg-white rounded-2xl border-2 border-dashed p-5" style={{ borderColor:'#1D9E75' }}>
-          <h4 className="font-medium text-gray-900 mb-3">Add a new admin</h4>
+          <h4 className="font-medium text-gray-900 mb-3">{ui("Add a new admin")}</h4>
           <p className="text-sm text-gray-500 mb-4">
-            The user must already have a Markeetee account. They will start with no permissions — grant them after adding.
+            {ui("The user must already have a Markeetee account. They will start with no permissions — grant them after adding.")}
           </p>
           {addError && (
             <div className="mb-3 px-4 py-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-100">
@@ -346,13 +347,13 @@ export default function AdminManagement() {
               value={newEmail}
               onChange={e => setNewEmail(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && addAdmin()}
-              placeholder="Enter email address"
+              placeholder={ui("Enter email address")}
               className="flex-1 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent"
             />
             <button onClick={addAdmin} disabled={adding || !newEmail.trim()}
               className="flex items-center gap-2 text-sm font-semibold text-white px-4 py-2.5 rounded-xl disabled:opacity-60"
               style={{ background:'#1D9E75' }}>
-              {adding ? <><Loader2 size={14} className="animate-spin" /> Adding…</> : 'Add admin'}
+              {adding ? <><Loader2 size={14} className="animate-spin" /> {ui("Adding…")}</> : ui('Add admin')}
             </button>
             <button onClick={() => { setShowAdd(false); setAddError(''); setNewEmail('') }}
               className="px-3 py-2.5 text-gray-400 hover:text-gray-600 transition-colors">
@@ -388,27 +389,27 @@ export default function AdminManagement() {
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-sm font-semibold text-gray-900">{admin.name ?? 'Unnamed'}</p>
+                    <p className="text-sm font-semibold text-gray-900">{admin.name ?? ui('Unnamed')}</p>
                     {isSuperA ? (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full text-white"
                         style={{ background:'#085041' }}>
-                        Super admin
+                        {ui("Super admin")}
                       </span>
                     ) : (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
                         style={{ background:'#E1F5EE', color:'#085041' }}>
-                        Admin
+                        {ui("Admin")}
                       </span>
                     )}
                     {isSelf && (
-                      <span className="text-[10px] text-gray-400 px-2 py-0.5 rounded-full bg-gray-100">You</span>
+                      <span className="text-[10px] text-gray-400 px-2 py-0.5 rounded-full bg-gray-100">{ui("You")}</span>
                     )}
                   </div>
                   <p className="text-xs text-gray-400 mt-0.5">{admin.email}</p>
                   {!isSuperA && (
                     <p className="text-xs text-gray-400 mt-0.5">
                       {permissions.length === 0
-                        ? 'No permissions — cannot access any tab'
+                        ? ui('No permissions — cannot access any tab')
                         : `${permissions.length} of ${ADMIN_PERMISSIONS.length} permissions`}
                     </p>
                   )}
@@ -422,7 +423,7 @@ export default function AdminManagement() {
                       className="flex items-center gap-1.5 text-xs font-medium border border-gray-200 px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors text-gray-600"
                     >
                       <Settings size={13} />
-                      Permissions
+                      {ui("Permissions")}
                       {isExpanded_
                         ? <ChevronUp size={12} />
                         : <ChevronDown size={12} />
@@ -435,7 +436,7 @@ export default function AdminManagement() {
                     <button
                       onClick={() => setConfirmRemove(admin)}
                       className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-500 transition-colors"
-                      title="Remove admin access"
+                      title={ui("Remove admin access")}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -448,7 +449,7 @@ export default function AdminManagement() {
                 <div className="border-t border-gray-100 p-5">
                   <div className="flex items-center justify-between mb-4">
                     <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                      Tab permissions
+                      {ui("Tab permissions")}
                     </p>
                     {isSuperAdmin && (
                       <button
@@ -456,7 +457,7 @@ export default function AdminManagement() {
                         disabled={!!updating}
                         className="text-xs font-medium hover:underline"
                         style={{ color:'#1D9E75' }}>
-                        Grant all
+                        {ui("Grant all")}
                       </button>
                     )}
                   </div>
@@ -481,7 +482,7 @@ export default function AdminManagement() {
                             <Icon size={14} style={{ color: granted ? '#1D9E75' : '#9CA3AF' }} />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-xs font-semibold text-gray-800">{info.label}</p>
+                            <p className="text-xs font-semibold text-gray-800">{ui(info.label)}</p>
                             <p className="text-[11px] text-gray-400 mt-0.5 leading-tight">{info.desc}</p>
                           </div>
                           {isSuperAdmin ? (
@@ -529,21 +530,20 @@ export default function AdminManagement() {
             <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 bg-red-50">
               <Shield size={22} className="text-red-500" />
             </div>
-            <h3 className="text-lg font-bold text-gray-900 text-center mb-2">Remove admin access?</h3>
+            <h3 className="text-lg font-bold text-gray-900 text-center mb-2">{ui("Remove admin access?")}</h3>
             <p className="text-sm text-gray-500 text-center mb-6">
-              <strong>{confirmRemove.name ?? confirmRemove.email}</strong> will lose all admin access
-              and all permissions immediately.
+              <strong>{confirmRemove.name ?? confirmRemove.email}</strong> {ui("will lose all admin access and all permissions immediately.")}
             </p>
             <div className="flex gap-3">
               <button onClick={() => setConfirmRemove(null)}
                 className="flex-1 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50">
-                Cancel
+                {ui("Cancel")}
               </button>
               <button
                 onClick={() => removeAdmin(confirmRemove)}
                 disabled={updating === confirmRemove.id + 'remove'}
                 className="flex-1 py-2.5 text-sm font-semibold text-white rounded-xl bg-red-500 hover:bg-red-600 disabled:opacity-60">
-                {updating === confirmRemove.id + 'remove' ? 'Removing…' : 'Remove admin'}
+                {updating === confirmRemove.id + 'remove' ? ui('Removing…') : ui('Remove admin')}
               </button>
             </div>
           </div>

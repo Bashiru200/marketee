@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 
 import {
   useMemo,
@@ -108,6 +109,8 @@ const INTERESTS = [
 ]
 
 export default function SignupPage() {
+  const ui = useTranslator()
+
   const router = useRouter()
   const searchParams = useSearchParams()
   const supabase = useMemo(() => createClient(), [])
@@ -590,36 +593,36 @@ export default function SignupPage() {
               ) : null}
 
       {step === 1 && <>
-        <h1>Create your account</h1>
-        <p className={s.sub}>Already a member? <Link href="/auth/login">Log in</Link></p>
-        <button type="button" className={s.alt} onClick={handleGoogleSignup} disabled={loading}>Sign up with Google</button>
-        <div className={s.divider}>or</div>
+        <h1>{ui("Create your account")}</h1>
+        <p className={s.sub}>{ui("Already a member?")} <Link href="/auth/login">{ui("Log in")}</Link></p>
+        <button type="button" className={s.alt} onClick={handleGoogleSignup} disabled={loading}>{ui("Sign up with Google")}</button>
+        <div className={s.divider}>{ui("or")}</div>
         <form className={s.fields} onSubmit={handleCreateAccount}>
           <fieldset>
-            <legend className={s.desktop}>I’m joining as</legend>
+            <legend className={s.desktop}>{ui("I’m joining as")}</legend>
             <div className={s.roles}>
-              <button type="button" aria-pressed={role === 'customer'} onClick={() => setRole('customer')}>A customer</button>
-              <button type="button" aria-pressed={role === 'owner'} onClick={() => setRole('owner')}>A business owner</button>
+              <button type="button" aria-pressed={role === 'customer'} onClick={() => setRole('customer')}>{ui("A customer")}</button>
+              <button type="button" aria-pressed={role === 'owner'} onClick={() => setRole('owner')}>{ui("A business owner")}</button>
             </div>
           </fieldset>
-          <FormField label="Full name" error={fieldErrors.name}>
+          <FormField label={ui("Full name")} error={fieldErrors.name}>
             <InputWithIcon icon={User} type="text" value={form.name} placeholder="Jane Smith" autoComplete="name"
               onChange={value => updateForm('name',value)} onBlur={() => validateField('name',form.name)} />
           </FormField>
-          <FormField label="Email address" error={fieldErrors.email}>
+          <FormField label={ui("Email address")} error={fieldErrors.email}>
             <InputWithIcon icon={Mail} type="email" value={form.email} placeholder="jane@email.com" autoComplete="email"
               onChange={value => updateForm('email',value)} onBlur={() => validateField('email',form.email)} />
           </FormField>
-          <FormField label="Password" error={fieldErrors.password}>
-            <PasswordField value={form.password} visible={showPassword} placeholder="At least 8 characters" autoComplete="new-password"
+          <FormField label={ui("Password")} error={fieldErrors.password}>
+            <PasswordField value={form.password} visible={showPassword} placeholder={ui("At least 8 characters")} autoComplete="new-password"
               onChange={value => updateForm('password',value)} onBlur={() => validateField('password',form.password)}
               onToggle={() => setShowPassword(current => !current)} />
           </FormField>
-          <details><summary>Optional profile details</summary>
+          <details><summary>{ui("Optional profile details")}</summary>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
-            label="Country or cultural origin"
-            hint="Optional"
+            label={ui("Country or cultural origin")}
+            hint={ui("Optional")}
           >
             <select
               value={form.country}
@@ -632,15 +635,15 @@ export default function SignupPage() {
               className={selectClassName}
             >
               <option value="">
-                Select an option
+                {ui("Select an option")}
               </option>
 
               <option value="pan_african">
-                🌍 Pan-African
+                {ui("🌍 Pan-African")}
               </option>
 
               <option value="multiple">
-                Multiple countries
+                {ui("Multiple countries")}
               </option>
 
               {Object.entries(AFRICAN_FLAGS).map(
@@ -651,16 +654,16 @@ export default function SignupPage() {
                 ),
               )}
 
-              <option value="other">Other</option>
+              <option value="other">{ui("Other")}</option>
               <option value="prefer_not_to_say">
-                Prefer not to say
+                {ui("Prefer not to say")}
               </option>
             </select>
           </FormField>
 
           <FormField
-            label="Background"
-            hint="Optional"
+            label={ui("Background")}
+            hint={ui("Optional")}
           >
             <select
               value={form.origin}
@@ -673,31 +676,31 @@ export default function SignupPage() {
               className={selectClassName}
             >
               <option value="">
-                Select an option
+                {ui("Select an option")}
               </option>
 
               <option value="african">
-                African
+                {ui("African")}
               </option>
 
               <option value="diaspora">
-                African diaspora
+                {ui("African diaspora")}
               </option>
 
               <option value="non_african">
-                Friend of the community
+                {ui("Friend of the community")}
               </option>
 
               <option value="prefer_not_to_say">
-                Prefer not to say
+                {ui("Prefer not to say")}
               </option>
             </select>
           </FormField>
         </div>
 
         <FormField
-          label="Gender"
-          hint="Optional"
+          label={ui("Gender")}
+          hint={ui("Optional")}
         >
           <select
             value={form.gender}
@@ -707,16 +710,16 @@ export default function SignupPage() {
             className={selectClassName}
           >
             <option value="">
-              Prefer not to say
+              {ui("Prefer not to say")}
             </option>
 
-            <option value="female">Female</option>
-            <option value="male">Male</option>
+            <option value="female">{ui("Female")}</option>
+            <option value="male">{ui("Male")}</option>
             <option value="non_binary">
-              Non-binary
+              {ui("Non-binary")}
             </option>
             <option value="self_describe">
-              Prefer to self-describe
+              {ui("Prefer to self-describe")}
             </option>
           </select>
         </FormField>
@@ -724,11 +727,11 @@ export default function SignupPage() {
           </details>
           <label className={s.check}>
             <input required type="checkbox"/>
-            <span>I agree to the <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link></span>
+            <span>{ui("I agree to the")} <Link href="/terms">{ui("Terms")}</Link> {ui("and")} <Link href="/privacy">{ui("Privacy Policy")}</Link></span>
           </label>
-          <button type="submit" className={s.submit} disabled={loading}>{loading ? 'Creating account…' : 'Create account'}</button>
+          <button type="submit" className={s.submit} disabled={loading}>{loading ? ui('Creating account…') : ui('Create account')}</button>
         </form>
-        <p className={s.note}>Free forever for customers. <span className={s.desktop}>Basic business listings are free too.</span></p>
+        <p className={s.note}>{ui("Free forever for customers.")} <span className={s.desktop}>{ui("Basic business listings are free too.")}</span></p>
       </>}
               {step === 2 &&
               confirmationSent ? (
@@ -795,14 +798,16 @@ function BusinessSetupStep({
   onBack: () => void
   onSubmit: (values: BusinessFormValues) => void
 }) {
+  const ui = useTranslator()
+
   return (
     <>
       <BackButton onClick={onBack} />
 
       <FormHeading
         eyebrow="Business profile"
-        title="Tell us about your business"
-        description="Add the details customers need to discover, understand, and contact your business. You can update everything later."
+        title={ui("Tell us about your business")}
+        description={ui("Add the details customers need to discover, understand, and contact your business. You can update everything later.")}
       />
 
       <div className="mt-7">
@@ -843,14 +848,16 @@ function CustomerPreferencesStep({
   onBack: () => void
   onSubmit: () => void
 }) {
+  const ui = useTranslator()
+
   return (
     <>
       <BackButton onClick={onBack} />
 
       <FormHeading
         eyebrow="Personalize your experience"
-        title="What are you interested in?"
-        description="Select the categories you want to discover. You can change these preferences later."
+        title={ui("What are you interested in?")}
+        description={ui("Select the categories you want to discover. You can change these preferences later.")}
       />
 
       <div className="mt-7 grid grid-cols-2 gap-3">
@@ -893,7 +900,7 @@ function CustomerPreferencesStep({
               </span>
 
               <p className="mt-3 pr-5 text-xs font-bold leading-5 text-gray-800">
-                {interest.label}
+                {ui(interest.label)}
               </p>
             </button>
           )
@@ -902,14 +909,14 @@ function CustomerPreferencesStep({
 
       <div className="mt-6">
         <FormField
-          label="Your city"
-          hint="Optional"
+          label={ui("Your city")}
+          hint={ui("Optional")}
         >
           <InputWithIcon
             icon={MapPin}
             type="text"
             value={city}
-            placeholder="e.g. Houston"
+            placeholder={ui("e.g. Houston")}
             onChange={onCityChange}
           />
         </FormField>
@@ -928,11 +935,11 @@ function CustomerPreferencesStep({
               size={16}
               className="animate-spin"
             />
-            Saving preferences…
+            {ui("Saving preferences…")}
           </>
         ) : (
           <>
-            Finish creating my account
+            {ui("Finish creating my account")}
             <ArrowRight size={16} />
           </>
         )}
@@ -944,7 +951,7 @@ function CustomerPreferencesStep({
         onClick={onSubmit}
         className="mt-3 w-full text-center text-xs font-semibold text-gray-400 hover:text-gray-600"
       >
-        Skip for now
+        {ui("Skip for now")}
       </button>
     </>
   )
@@ -957,6 +964,8 @@ function ConfirmationStep({
   email: string
   onBack: () => void
 }) {
+  const ui = useTranslator()
+
   return (
     <div className="py-8 text-center">
       <div
@@ -970,16 +979,15 @@ function ConfirmationStep({
       </div>
 
       <h1 className="mt-6 text-2xl font-extrabold text-gray-950">
-        Check your email
+        {ui("Check your email")}
       </h1>
 
       <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-gray-500">
-        We sent a confirmation link to{' '}
+        {ui("We sent a confirmation link to")}{' '}
         <strong className="text-gray-800">
           {email}
         </strong>
-        . Open the message and confirm your email address to
-        activate your account.
+        {ui(". Open the message and confirm your email address to activate your account.")}
       </p>
 
       <div
@@ -994,12 +1002,11 @@ function ConfirmationStep({
           style={{ color: BRAND.primary }}
         >
           <ShieldCheck size={17} />
-          Didn&apos;t receive it?
+          {ui("Didn't receive it?")}
         </p>
 
         <p className="mt-2 text-xs leading-5 text-gray-500">
-          Check your spam or promotions folder. Make sure the
-          email address above is correct before trying again.
+          {ui("Check your spam or promotions folder. Make sure the email address above is correct before trying again.")}
         </p>
       </div>
 
@@ -1009,7 +1016,7 @@ function ConfirmationStep({
         className="mt-6 text-sm font-bold hover:underline"
         style={{ color: BRAND.primary }}
       >
-        Change email address
+        {ui("Change email address")}
       </button>
     </div>
   )
@@ -1022,6 +1029,8 @@ function SuccessStep({
   role: Role | null
   onContinue: () => void
 }) {
+  const ui = useTranslator()
+
   const owner = role === 'owner'
 
   const ownerBenefits = [
@@ -1056,14 +1065,14 @@ function SuccessStep({
 
       <h1 className="mt-6 text-2xl font-extrabold text-gray-950">
         {owner
-          ? 'Your business profile is ready'
-          : 'Welcome to Markeetee'}
+          ? ui('Your business profile is ready')
+          : ui('Welcome to Markeetee')}
       </h1>
 
       <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-gray-500">
         {owner
-          ? 'You can now manage your business information and start building your visibility on Markeetee.'
-          : 'Your account is ready. Start discovering African-owned businesses near you.'}
+          ? ui('You can now manage your business information and start building your visibility on Markeetee.')
+          : ui('Your account is ready. Start discovering African-owned businesses near you.')}
       </p>
 
       {owner ? (
@@ -1107,8 +1116,8 @@ function SuccessStep({
         style={{ backgroundColor: BRAND.primary }}
       >
         {owner
-          ? 'Go to my dashboard'
-          : 'Explore businesses'}
+          ? ui('Go to my dashboard')
+          : ui('Explore businesses')}
 
         <ArrowRight size={16} />
       </button>
@@ -1125,6 +1134,8 @@ function FormHeading({
   title: string
   description: string
 }) {
+  const ui = useTranslator()
+
   return (
     <div>
       <p
@@ -1135,11 +1146,11 @@ function FormHeading({
       </p>
 
       <h1 className="mt-3 text-2xl font-extrabold leading-tight text-gray-950 sm:text-3xl">
-        {title}
+        {ui(title)}
       </h1>
 
       <p className="mt-3 text-sm leading-7 text-gray-500">
-        {description}
+        {ui(description)}
       </p>
     </div>
   )
@@ -1150,6 +1161,8 @@ function BackButton({
 }: {
   onClick: () => void
 }) {
+  const ui = useTranslator()
+
   return (
     <button
       type="button"
@@ -1157,7 +1170,7 @@ function BackButton({
       className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-gray-400 transition hover:text-gray-700"
     >
       <ChevronLeft size={16} />
-      Back
+      {ui("Back")}
     </button>
   )
 }
@@ -1175,10 +1188,12 @@ function FormField({
   error?: string
   children: React.ReactNode
 }) {
+  const ui = useTranslator()
+
   return (
     <div>
       <label className="mb-2 block text-sm font-bold text-gray-800">
-        {label}
+        {ui(label)}
 
         {required ? (
           <span className="ml-1 text-red-500">
@@ -1188,7 +1203,7 @@ function FormField({
 
         {hint ? (
           <span className="ml-2 text-xs font-normal text-gray-400">
-            {hint}
+            {ui(hint)}
           </span>
         ) : null}
       </label>
@@ -1219,6 +1234,8 @@ function InputWithIcon({
   onChange: (value: string) => void
   onBlur?: () => void
 }) {
+  const ui = useTranslator()
+
   return (
     <div className="relative">
       <Icon
@@ -1229,7 +1246,7 @@ function InputWithIcon({
       <input
         type={type}
         value={value}
-        placeholder={placeholder}
+        placeholder={ui(placeholder)}
         autoComplete={autoComplete}
         onChange={(event) =>
           onChange(event.target.value)
@@ -1258,6 +1275,8 @@ function PasswordField({
   onBlur: () => void
   onToggle: () => void
 }) {
+  const ui = useTranslator()
+
   return (
     <div className="relative">
       <Lock
@@ -1268,7 +1287,7 @@ function PasswordField({
       <input
         type={visible ? 'text' : 'password'}
         value={value}
-        placeholder={placeholder}
+        placeholder={ui(placeholder)}
         autoComplete={autoComplete}
         onChange={(event) =>
           onChange(event.target.value)
@@ -1282,8 +1301,8 @@ function PasswordField({
         onClick={onToggle}
         aria-label={
           visible
-            ? 'Hide password'
-            : 'Show password'
+            ? ui('Hide password')
+            : ui('Show password')
         }
         className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-gray-700"
       >
@@ -1304,6 +1323,8 @@ function ErrorAlert({
   message: string
   onDismiss: () => void
 }) {
+  const ui = useTranslator()
+
   return (
     <div
       role="alert"
@@ -1314,7 +1335,7 @@ function ErrorAlert({
       </div>
 
       <p className="flex-1 text-sm leading-6 text-red-700">
-        {message}
+        {ui(message)}
       </p>
 
       <button
@@ -1322,7 +1343,7 @@ function ErrorAlert({
         onClick={onDismiss}
         className="text-xs font-bold text-red-600"
       >
-        Dismiss
+        {ui("Dismiss")}
       </button>
     </div>
   )

@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 
@@ -10,6 +11,8 @@ interface CookiePrefs {
 const STORAGE_KEY = 'markeetee-cookie-consent'
 
 export default function CookieBanner() {
+  const ui = useTranslator()
+
   const [visible,  setVisible]  = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [prefs,    setPrefs]    = useState<CookiePrefs>({
@@ -73,7 +76,7 @@ export default function CookieBanner() {
       {/* Banner */}
       <div
         role="dialog"
-        aria-label="Cookie consent"
+        aria-label={ui("Cookie consent")}
         aria-modal="true"
         className="fixed bottom-0 left-0 right-0 z-50 md:bottom-6 md:left-6 md:right-auto md:max-w-sm"
         style={{
@@ -111,10 +114,10 @@ export default function CookieBanner() {
               </div>
               <div style={{ flex: 1 }}>
                 <p style={{ fontWeight: 600, fontSize: '14px', color: '#111827', margin: '0 0 3px' }}>
-                  We use cookies
+                  {ui("We use cookies")}
                 </p>
                 <p style={{ fontSize: '12px', color: '#6B7280', margin: 0, lineHeight: 1.6 }}>
-                  Markeetee uses cookies to improve your experience and help the African diaspora community find local businesses.
+                  {ui("Markeetee uses cookies to improve your experience and help the African diaspora community find local businesses.")}
                 </p>
               </div>
             </div>
@@ -133,7 +136,7 @@ export default function CookieBanner() {
                 style={{ transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}>
                 <polyline points="6 9 12 15 18 9"/>
               </svg>
-              {expanded ? 'Hide preferences' : 'Manage preferences'}
+              {expanded ? ui('Hide preferences') : ui('Manage preferences')}
             </button>
 
             {/* Expandable preferences */}
@@ -145,7 +148,7 @@ export default function CookieBanner() {
 
                 {/* Essential — always on */}
                 <CookieRow
-                  label="Essential"
+                  label={ui("Essential")}
                   desc="Login sessions, security, and basic site function"
                   enabled
                   locked
@@ -154,7 +157,7 @@ export default function CookieBanner() {
 
                 {/* Analytics */}
                 <CookieRow
-                  label="Analytics"
+                  label={ui("Analytics")}
                   desc="Understand which businesses and searches are popular"
                   enabled={prefs.analytics}
                   onToggle={() => toggle('analytics')}
@@ -163,7 +166,7 @@ export default function CookieBanner() {
 
                 {/* Marketing */}
                 <CookieRow
-                  label="Marketing"
+                  label={ui("Marketing")}
                   desc="Personalised business recommendations and promotions"
                   enabled={prefs.marketing}
                   onToggle={() => toggle('marketing')}
@@ -180,7 +183,7 @@ export default function CookieBanner() {
               background: '#1D9E75', color: 'white', border: 'none',
               fontSize: '13px', fontWeight: 600, cursor: 'pointer',
             }}>
-              Accept all
+              {ui("Accept all")}
             </button>
 
             <div style={{ display: 'flex', gap: '8px' }}>
@@ -190,7 +193,7 @@ export default function CookieBanner() {
                   background: 'white', border: '0.5px solid #d1d5db',
                   fontSize: '13px', fontWeight: 500, color: '#374151', cursor: 'pointer',
                 }}>
-                  Save preferences
+                  {ui("Save preferences")}
                 </button>
               ) : (
                 <button onClick={() => setExpanded(true)} style={{
@@ -198,7 +201,7 @@ export default function CookieBanner() {
                   background: 'white', border: '0.5px solid #d1d5db',
                   fontSize: '13px', fontWeight: 500, color: '#374151', cursor: 'pointer',
                 }}>
-                  Customise
+                  {ui("Customise")}
                 </button>
               )}
               <button onClick={essentialOnly} style={{
@@ -206,15 +209,15 @@ export default function CookieBanner() {
                 background: 'white', border: '0.5px solid #d1d5db',
                 fontSize: '13px', fontWeight: 500, color: '#374151', cursor: 'pointer',
               }}>
-                Essential only
+                {ui("Essential only")}
               </button>
             </div>
 
             <p style={{ fontSize: '11px', color: '#9CA3AF', textAlign: 'center', margin: 0, lineHeight: 1.5 }}>
-              By clicking "Accept all" you agree to our{' '}
-              <Link href="/privacy" style={{ color: '#1D9E75', textDecoration: 'none' }}>Privacy policy</Link>
-              {' '}and{' '}
-              <Link href="/terms" style={{ color: '#1D9E75', textDecoration: 'none' }}>Terms of service</Link>.
+              {ui("By clicking \"Accept all\" you agree to our")}{' '}
+              <Link href="/privacy" style={{ color: '#1D9E75', textDecoration: 'none' }}>{ui("Privacy policy")}</Link>
+              {' '}{ui("and")}{' '}
+              <Link href="/terms" style={{ color: '#1D9E75', textDecoration: 'none' }}>{ui("Terms of service")}</Link>.
             </p>
           </div>
         </div>
@@ -233,6 +236,8 @@ function CookieRow({
   onToggle: () => void
   border?:  boolean
 }) {
+  const ui = useTranslator()
+
   return (
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -241,14 +246,14 @@ function CookieRow({
     }}>
       <div style={{ flex: 1, paddingRight: '12px' }}>
         <p style={{ fontSize: '13px', fontWeight: 500, color: '#111827', margin: '0 0 2px' }}>
-          {label}
+          {ui(label)}
           {locked && (
             <span style={{
               marginLeft: '6px', fontSize: '10px', fontWeight: 600,
               color: '#085041', background: '#E1F5EE',
               padding: '1px 6px', borderRadius: '4px',
             }}>
-              Always on
+              {ui("Always on")}
             </span>
           )}
         </p>

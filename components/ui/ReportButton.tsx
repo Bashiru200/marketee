@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState } from 'react'
 import { Flag, X, Loader2, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -21,6 +22,8 @@ const REASONS = [
 ]
 
 export default function ReportButton({ entityType, entityId, label }: Props) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { user, isLoggedIn } = useAuth()
 
@@ -83,8 +86,8 @@ export default function ReportButton({ entityType, entityId, label }: Props) {
               <Flag size={16} className="text-red-500" />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900">Report {entityType}</h3>
-              <p className="text-xs text-gray-400">Help us keep Markeetee trustworthy</p>
+              <h3 className="font-bold text-gray-900">{ui("Report")} {entityType}</h3>
+              <p className="text-xs text-gray-400">{ui("Help us keep Markeetee trustworthy")}</p>
             </div>
           </div>
           <button onClick={() => setOpen(false)} className="text-gray-400 hover:text-gray-600">
@@ -96,26 +99,25 @@ export default function ReportButton({ entityType, entityId, label }: Props) {
         {!isLoggedIn ? (
           <div className="p-6 text-center">
             <p className="text-sm text-gray-600 mb-4">
-              You need to be signed in to report content.
+              {ui("You need to be signed in to report content.")}
             </p>
             <Link href="/auth/login"
               className="inline-block text-sm font-semibold text-white px-5 py-2.5 rounded-xl"
               style={{ background:'#1D9E75' }}
               onClick={() => setOpen(false)}>
-              Sign in
+              {ui("Sign in")}
             </Link>
           </div>
         ) : done ? (
           <div className="p-8 text-center">
             <CheckCircle2 size={36} className="mx-auto mb-3" style={{ color:'#1D9E75' }} />
-            <h4 className="font-bold text-gray-900 mb-2">Report submitted</h4>
+            <h4 className="font-bold text-gray-900 mb-2">{ui("Report submitted")}</h4>
             <p className="text-sm text-gray-500 mb-5">
-              Thank you for helping keep Markeetee safe.
-              Our team will review this within 24 hours.
+              {ui("Thank you for helping keep Markeetee safe. Our team will review this within 24 hours.")}
             </p>
             <button onClick={() => { setOpen(false); setDone(false) }}
               className="text-sm font-medium text-gray-600 hover:text-gray-800">
-              Close
+              {ui("Close")}
             </button>
           </div>
         ) : (
@@ -123,14 +125,14 @@ export default function ReportButton({ entityType, entityId, label }: Props) {
 
             {error && (
               <div className="px-4 py-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-100">
-                {error}
+                {ui(error)}
               </div>
             )}
 
             {/* Reason */}
             <div>
               <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
-                Reason *
+                {ui("Reason *")}
               </label>
               <div className="space-y-2">
                 {REASONS.map(r => (
@@ -144,7 +146,7 @@ export default function ReportButton({ entityType, entityId, label }: Props) {
                       checked={reason === r.value}
                       onChange={() => setReason(r.value)}
                       className="accent-red-500" />
-                    <span className="text-sm text-gray-700">{r.label}</span>
+                    <span className="text-sm text-gray-700">{ui(r.label)}</span>
                   </label>
                 ))}
               </div>
@@ -153,13 +155,13 @@ export default function ReportButton({ entityType, entityId, label }: Props) {
             {/* Details */}
             <div>
               <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
-                Additional details
-                <span className="font-normal normal-case ml-1">(optional)</span>
+                {ui("Additional details")}
+                <span className="font-normal normal-case ml-1">{ui("(optional)")}</span>
               </label>
               <textarea
                 value={details}
                 onChange={e => setDetails(e.target.value)}
-                placeholder="Provide any additional information that may help us review this report."
+                placeholder={ui("Provide any additional information that may help us review this report.")}
                 rows={3}
                 maxLength={300}
                 className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent resize-none"
@@ -171,13 +173,13 @@ export default function ReportButton({ entityType, entityId, label }: Props) {
                 className="flex-1 flex items-center justify-center gap-2 text-sm font-semibold text-white py-2.5 rounded-xl disabled:opacity-50"
                 style={{ background:'#EF4444' }}>
                 {loading
-                  ? <><Loader2 size={14} className="animate-spin" /> Submitting…</>
-                  : <><Flag size={14} /> Submit report</>
+                  ? <><Loader2 size={14} className="animate-spin" /> {ui("Submitting…")}</>
+                  : <><Flag size={14} /> {ui("Submit report")}</>
                 }
               </button>
               <button type="button" onClick={() => setOpen(false)}
                 className="px-4 py-2.5 text-sm text-gray-500 border border-gray-200 rounded-xl hover:bg-gray-50">
-                Cancel
+                {ui("Cancel")}
               </button>
             </div>
           </form>

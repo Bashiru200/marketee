@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useState } from 'react'
 import {
   Users,
@@ -49,6 +50,8 @@ interface Stats {
 type FilterTab = 'all' | 'owners' | 'customers' | 'admins' | 'banned'
 
 export default function UserManagement({ initialQuery = '' }: { initialQuery?: string }) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { log } = useAuditLog()
   const { user: adminUser } = useAuth()
@@ -276,7 +279,7 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by name, email, or business"
+              placeholder={ui("Search by name, email, or business")}
               className="flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400"
             />
             {query && (
@@ -294,7 +297,7 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
                 style={tab === t.id ? { background: '#1D9E75', color: 'white' } : { color: '#6B7280' }}
               >
-                {t.label}
+                {ui(t.label)}
                 <span
                   className={`text-[10px] px-1.5 py-0.5 rounded-full ${tab === t.id ? 'bg-white/20 text-white' : 'bg-white text-gray-500'}`}
                 >
@@ -309,16 +312,16 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
         {filtered.length === 0 ? (
           <div className="text-center py-12 text-gray-400">
             <Users size={28} className="mx-auto mb-3 opacity-30" />
-            <p className="text-sm">No users found</p>
+            <p className="text-sm">{ui("No users found")}</p>
           </div>
         ) : (
           <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr] bg-[#f3f7f5]">
             <div className="bg-white">
               <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr] uppercase tracking-widest text-xs p-5">
-                <span>User</span>
-                <span>Role</span>
-                <span>Status</span>
-                <span>Joined</span>
+                <span>{ui("User")}</span>
+                <span>{ui("Role")}</span>
+                <span>{ui("Status")}</span>
+                <span>{ui("Joined")}</span>
               </div>
               {filtered.map((u) => (
                 <button
@@ -335,9 +338,9 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                     <b>{u.name}</b>
                     <small className="block truncate">{u.email}</small>
                   </span>
-                  <span>{u.is_admin ? 'Admin' : u.role}</span>
+                  <span>{u.is_admin ? ui('Admin') : u.role}</span>
                   <strong className={u.is_banned ? 'text-red-700' : 'text-emerald-800'}>
-                    {u.is_banned ? 'Suspended' : 'Active'}
+                    {u.is_banned ? ui('Suspended') : ui('Active')}
                   </strong>
                   <small>{new Date(u.created_at).toLocaleDateString()}</small>
                 </button>
@@ -367,18 +370,18 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                 {/* Info */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-sm font-semibold text-gray-900 truncate">{u.name ?? 'Unnamed user'}</p>
+                    <p className="text-sm font-semibold text-gray-900 truncate">{u.name ?? ui('Unnamed user')}</p>
                     {u.is_admin && (
                       <span
                         className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
                         style={{ background: '#FEF3C7', color: '#D97706' }}
                       >
-                        Admin
+                        {ui("Admin")}
                       </span>
                     )}
                     {u.is_banned && (
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-600">
-                        Banned
+                        {ui("Banned")}
                       </span>
                     )}
                     <span
@@ -400,8 +403,8 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                       </span>
                     )}
                     <span className="text-xs text-gray-400">
-                      Joined{' '}
-                      {new Date(u.created_at).toLocaleDateString('en-US', {
+                      {ui("Joined")}{' '}
+                      {new Date(u.created_at).toLocaleDateString(ui.formatLocale, {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',
@@ -419,7 +422,7 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                       className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                     >
                       <Eye size={14} className="text-gray-400" />
-                      View listing
+                      {ui("View listing")}
                     </Link>
                   )}
 
@@ -435,7 +438,7 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                     className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-40"
                   >
                     <Mail size={14} className="text-gray-400" />
-                    Send email
+                    {ui("Send email")}
                   </button>
 
                   {/* Password reset */}
@@ -449,7 +452,7 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                     ) : (
                       <Key size={14} className="text-gray-400" />
                     )}
-                    Send password reset
+                    {ui("Send password reset")}
                   </button>
 
                   {/* Toggle admin */}
@@ -464,7 +467,7 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                     ) : (
                       <Crown size={14} style={{ color: u.is_admin ? '#D97706' : '#9CA3AF' }} />
                     )}
-                    {u.is_admin ? 'Remove admin' : 'Make admin'}
+                    {u.is_admin ? ui('Remove admin') : ui('Make admin')}
                   </button>
 
                   <div className="border-t border-gray-100" />
@@ -483,7 +486,7 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                     ) : (
                       <Ban size={14} style={{ color: '#EF4444' }} />
                     )}
-                    {u.is_banned ? 'Unban user' : 'Ban user'}
+                    {u.is_banned ? ui('Unban user') : ui('Ban user')}
                   </button>
                 </div>
               </div>
@@ -493,7 +496,7 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
 
         <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
           <p className="text-xs text-gray-400">
-            Showing {filtered.length} of {users.length} users
+            {ui("Showing")} {filtered.length} {ui("of")} {users.length} {ui("users")}
           </p>
         </div>
       </div>
@@ -518,9 +521,9 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                   <Mail size={16} style={{ color: '#085041' }} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-900">Send email</h3>
+                  <h3 className="font-bold text-gray-900">{ui("Send email")}</h3>
                   <p className="text-xs text-gray-400">
-                    To: {emailTarget.name ?? emailTarget.email} · {emailTarget.email}
+                    {ui("To:")} {emailTarget.name ?? emailTarget.email} · {emailTarget.email}
                   </p>
                 </div>
               </div>
@@ -536,26 +539,26 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                 >
                   <Send size={20} style={{ color: '#1D9E75' }} />
                 </div>
-                <h4 className="font-bold text-gray-900 mb-2">Email sent!</h4>
-                <p className="text-sm text-gray-500 mb-4">Message delivered to {emailTarget.email}</p>
+                <h4 className="font-bold text-gray-900 mb-2">{ui("Email sent!")}</h4>
+                <p className="text-sm text-gray-500 mb-4">{ui("Message delivered to")} {emailTarget.email}</p>
                 <button
                   onClick={() => setEmailTarget(null)}
                   className="text-sm font-medium text-gray-500 hover:text-gray-700"
                 >
-                  Close
+                  {ui("Close")}
                 </button>
               </div>
             ) : (
               <div className="p-6 space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
-                    Subject *
+                    {ui("Subject *")}
                   </label>
                   <input
                     type="text"
                     value={emailSubject}
                     onChange={(e) => setEmailSubject(e.target.value)}
-                    placeholder="Enter email subject"
+                    placeholder={ui("Enter email subject")}
                     className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent"
                   />
                 </div>
@@ -566,7 +569,7 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                   <textarea
                     value={emailBody}
                     onChange={(e) => setEmailBody(e.target.value)}
-                    placeholder="Enter email message"
+                    placeholder={ui("Enter email message")}
                     rows={6}
                     className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent resize-none"
                   />
@@ -582,7 +585,7 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                       'Sending…'
                     ) : (
                       <>
-                        <Send size={14} /> Send email
+                        <Send size={14} /> {ui("Send email")}
                       </>
                     )}
                   </button>
@@ -590,7 +593,7 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                     onClick={() => setEmailTarget(null)}
                     className="px-4 py-2.5 text-sm text-gray-500 border border-gray-200 rounded-xl hover:bg-gray-50"
                   >
-                    Cancel
+                    {ui("Cancel")}
                   </button>
                 </div>
               </div>
@@ -614,20 +617,20 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
               <Ban size={22} style={{ color: confirmBan.is_banned ? '#1D9E75' : '#EF4444' }} />
             </div>
             <h3 className="text-lg font-bold text-gray-900 text-center mb-2">
-              {confirmBan.is_banned ? 'Unban this user?' : 'Ban this user?'}
+              {confirmBan.is_banned ? ui('Unban this user?') : ui('Ban this user?')}
             </h3>
             <p className="text-sm text-gray-500 text-center mb-6">
               <strong>{confirmBan.name ?? confirmBan.email}</strong>
               {confirmBan.is_banned
-                ? ' will be able to log in and use Markeetee again.'
-                : ' will be flagged as banned. They can still log in but you can use this to track bad actors.'}
+                ? ui(' will be able to log in and use Markeetee again.')
+                : ui(' will be flagged as banned. They can still log in but you can use this to track bad actors.')}
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setConfirmBan(null)}
                 className="flex-1 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 transition-colors"
               >
-                Cancel
+                {ui("Cancel")}
               </button>
               <button
                 onClick={() => toggleBan(confirmBan)}
@@ -636,10 +639,10 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                 style={{ background: confirmBan.is_banned ? '#1D9E75' : '#EF4444' }}
               >
                 {updating === confirmBan.id + 'ban'
-                  ? 'Updating…'
+                  ? ui('Updating…')
                   : confirmBan.is_banned
-                    ? 'Yes, unban'
-                    : 'Yes, ban'}
+                    ? ui('Yes, unban')
+                    : ui('Yes, ban')}
               </button>
             </div>
           </div>
@@ -661,20 +664,20 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
               <Crown size={22} style={{ color: '#D97706' }} />
             </div>
             <h3 className="text-lg font-bold text-gray-900 text-center mb-2">
-              {confirmAdmin.is_admin ? 'Remove admin access?' : 'Grant admin access?'}
+              {confirmAdmin.is_admin ? ui('Remove admin access?') : ui('Grant admin access?')}
             </h3>
             <p className="text-sm text-gray-500 text-center mb-6">
               <strong>{confirmAdmin.name ?? confirmAdmin.email}</strong>
               {confirmAdmin.is_admin
-                ? ' will lose access to the admin dashboard.'
-                : ' will have full access to the admin dashboard including deleting businesses and managing users.'}
+                ? ui(' will lose access to the admin dashboard.')
+                : ui(' will have full access to the admin dashboard including deleting businesses and managing users.')}
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setConfirmAdmin(null)}
                 className="flex-1 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 transition-colors"
               >
-                Cancel
+                {ui("Cancel")}
               </button>
               <button
                 onClick={() => toggleAdmin(confirmAdmin)}
@@ -683,10 +686,10 @@ export default function UserManagement({ initialQuery = '' }: { initialQuery?: s
                 style={{ background: '#D97706' }}
               >
                 {updating === confirmAdmin.id + 'admin'
-                  ? 'Updating…'
+                  ? ui('Updating…')
                   : confirmAdmin.is_admin
-                    ? 'Remove admin'
-                    : 'Grant admin'}
+                    ? ui('Remove admin')
+                    : ui('Grant admin')}
               </button>
             </div>
           </div>

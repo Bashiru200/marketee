@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 
@@ -27,6 +28,8 @@ const CARD_STRIDE   = CARD_WIDTH + CARD_GAP
 const SCROLL_SPEED  = 0.6   // px per frame — tweak for faster/slower
 
 export default function TrendingCarousel({ categories, title = 'Trending now' }: Props) {
+  const ui = useTranslator()
+
   const trackRef   = useRef<HTMLDivElement>(null)
   const pausedRef  = useRef(false)
   const posRef     = useRef(0)
@@ -70,18 +73,18 @@ export default function TrendingCarousel({ categories, title = 'Trending now' }:
       <div className="flex items-center justify-between mb-5 px-1">
         <div className="flex items-center gap-2">
           <span className="text-xl">🔥</span>
-          <h2 className="text-lg font-bold text-gray-900">{title}</h2>
+          <h2 className="text-lg font-bold text-gray-900">{ui(title)}</h2>
           <span
             className="text-xs font-semibold px-2 py-0.5 rounded-full"
             style={{ background: '#E1F5EE', color: '#085041' }}>
-            {categories.length} categories
+            {categories.length} {ui("categories")}
           </span>
         </div>
         <Link
           href="/search"
           className="text-xs font-semibold hover:underline transition-colors"
           style={{ color: '#1D9E75' }}>
-          Browse all →
+          {ui("Browse all →")}
         </Link>
       </div>
 
@@ -148,7 +151,7 @@ export default function TrendingCarousel({ categories, title = 'Trending now' }:
                 <span
                   className="text-[11px] font-bold text-center leading-tight px-2"
                   style={{ color: meta.color, maxWidth: '100px' }}>
-                  {label}
+                  {ui(label)}
                 </span>
 
                 {/* Hover overlay */}
@@ -164,7 +167,7 @@ export default function TrendingCarousel({ categories, title = 'Trending now' }:
 
       {/* Pause hint */}
       <p className="text-center text-xs text-gray-400 mt-3">
-        Hover to pause · Click to explore
+        {ui("Hover to pause · Click to explore")}
       </p>
     </section>
   )

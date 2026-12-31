@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { Block, Metrics } from '@/components/ui/Skeletons'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -34,6 +35,8 @@ interface Stats {
   savedCount: number
 }
 export default function AnalyticsDashboard({ businessId, overview }: Props) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const [days, range] = useState(30)
   const [stats, setStats] = useState<Stats | null>(null)
@@ -151,7 +154,7 @@ export default function AnalyticsDashboard({ businessId, overview }: Props) {
 
   if (loading)
     return (
-      <div role="status" aria-label="Loading analytics" className="space-y-5">
+      <div role="status" aria-label={ui("Loading analytics")} className="space-y-5">
         <Metrics />
         <div className="skeleton-card hidden lg:block p-6">
           <Block className="h-64" />
@@ -173,13 +176,13 @@ export default function AnalyticsDashboard({ businessId, overview }: Props) {
           ].map(([label, value]) => (
             <div className="bg-white p-5" key={label}>
               <p className="font-bold">{value}</p>
-              <p>{label}</p>
+              <p>{ui(label)}</p>
             </div>
           ))}
         </div>
         <section className="bg-white p-6 hidden lg:block">
-          <h2>Profile views</h2>
-          <p>Last 30 days</p>
+          <h2>{ui("Profile views")}</h2>
+          <p>{ui("Last 30 days")}</p>
           <svg
             viewBox="0 0 620 200"
             className="mt-6 w-full max-h-72"
@@ -200,7 +203,7 @@ export default function AnalyticsDashboard({ businessId, overview }: Props) {
             {stats.viewsByDay.map((day, i) => (
               <circle key={day.date} cx={20 + i * 20} cy={190 - (day.count / peak) * 180} r="4" fill="#099f79">
                 <title>
-                  {day.date} · {day.count} views
+                  {day.date} · {day.count} {ui("views")}
                 </title>
               </circle>
             ))}
@@ -230,34 +233,34 @@ export default function AnalyticsDashboard({ businessId, overview }: Props) {
   return (
     <div className="space-y-6">
       <select
-        aria-label="Date range"
+        aria-label={ui("Date range")}
         className="block ml-auto px-6 py-3 bg-white rounded-full"
         value={days}
         onChange={(e) => range(Number(e.target.value))}
       >
         {[7, 30, 90].map((n) => (
           <option key={n} value={n}>
-            Last {n} days
+            {ui("Last")} {n} {ui("days")}
           </option>
         ))}
       </select>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
         {['Profile views', 'Phone calls', 'WhatsApp chats', 'Directions'].map((title, i) => (
           <div key={title} className="bg-white p-6">
-            {title}
+            {ui(title)}
             <strong className="block mt-3 text-4xl">{[views.reduce((a, b) => a + b, 0), ...counts][i]}</strong>
           </div>
         ))}
       </div>
       <div className="grid lg:grid-cols-[2fr_1fr] gap-6">
         <section className="bg-white p-6">
-          <h2>Views and contacts</h2>
+          <h2>{ui("Views and contacts")}</h2>
           <p className="text-center my-6">
-            <span className="text-emerald-700">● Profile views</span>　● Contact clicks
+            <span className="text-emerald-700">{ui("● Profile views")}</span>　{ui("● Contact clicks")}
           </p>
           <svg
             role="img"
-            aria-label="Daily profile views and contact clicks"
+            aria-label={ui("Daily profile views and contact clicks")}
             viewBox="0 0 600 270"
             className="w-full"
           >
@@ -296,7 +299,7 @@ export default function AnalyticsDashboard({ businessId, overview }: Props) {
           </svg>
         </section>
         <section className="bg-white p-6">
-          <h2>Contact methods</h2>
+          <h2>{ui("Contact methods")}</h2>
           <div className="my-6 flex flex-wrap gap-3">
             {counts.map((v, i) => (
               <span key={i}>
@@ -314,15 +317,15 @@ export default function AnalyticsDashboard({ businessId, overview }: Props) {
       </div>
       {busiest >= 0 && (
         <section className="bg-[#d6eee5] p-8">
-          <h2>Your busiest day was {stats.viewsByDay[busiest].date}</h2>
-          {views[busiest]} profile views
+          <h2>{ui("Your busiest day was")} {stats.viewsByDay[busiest].date}</h2>
+          {views[busiest]} {ui("profile views")}
         </section>
       )}
       <section className="bg-white p-6 grid md:grid-cols-[1fr_2fr] gap-5">
         <div>
-          <h2>Review summary</h2>
+          <h2>{ui("Review summary")}</h2>
           <strong className="block my-4 text-5xl text-emerald-800">{stats.avgRating.toFixed(1)}</strong>
-          {stats.totalReviews} reviews · {stats.weekReviews} new this week · {stats.savedCount} saves
+          {stats.totalReviews} {ui("reviews ·")} {stats.weekReviews} {ui("new this week ·")} {stats.savedCount} {ui("saves")}
         </div>
         <div>
           {stats.ratings.map((v, i) => (

@@ -1,5 +1,6 @@
 // components/dashboard/PromotionsManager.tsx
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState, useEffect } from 'react'
 import { Plus, Trash2, Tag, Loader2, Save, X, CheckCircle2, AlertCircle, Eye, EyeOff } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -24,6 +25,8 @@ const EMPTY = {
 }
 
 export default function PromotionsManager({ businessId }: { businessId: string }) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const [promos,    setPromos]   = useState<Promotion[]>([])
   const [loading,   setLoading]  = useState(true)
@@ -96,27 +99,27 @@ export default function PromotionsManager({ businessId }: { businessId: string }
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-bold text-gray-900">Promotions</h3>
-          <p className="text-xs text-gray-400">{promos.filter(p => p.active).length} active</p>
+          <p className="text-xs text-gray-400">{promos.filter(p => p.active).length} {ui("active")}</p>
         </div>
         <button onClick={() => setShowForm(true)}
           className="flex items-center gap-2 text-sm font-semibold text-white px-4 py-2 rounded-xl"
           style={{ background: '#1D9E75' }}>
-          <Plus size={14} /> Add promotion
+          <Plus size={14} /> {ui("Add promotion")}
         </button>
       </div>
 
       {loading ? (
         <div className="flex items-center justify-center gap-2 py-8 text-gray-400">
-          <Loader2 size={16} className="animate-spin" /> Loading…
+          <Loader2 size={16} className="animate-spin" /> {ui("Loading…")}
         </div>
       ) : promos.length === 0 ? (
         <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-2xl">
           <Tag size={28} className="mx-auto mb-2 text-gray-300" />
-          <p className="text-sm text-gray-400 mb-4">No promotions yet — run a deal to attract customers</p>
+          <p className="text-sm text-gray-400 mb-4">{ui("No promotions yet — run a deal to attract customers")}</p>
           <button onClick={() => setShowForm(true)}
             className="text-sm font-semibold text-white px-4 py-2 rounded-xl"
             style={{ background: '#1D9E75' }}>
-            Create first promotion
+            {ui("Create first promotion")}
           </button>
         </div>
       ) : (
@@ -133,12 +136,12 @@ export default function PromotionsManager({ businessId }: { businessId: string }
                   {p.discount_pct && (
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
                       style={{ background: '#FEF3C7', color: '#92400E' }}>
-                      {p.discount_pct}% OFF
+                      {p.discount_pct}{ui("% OFF")}
                     </span>
                   )}
                   {!p.active && (
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">
-                      Inactive
+                      {ui("Inactive")}
                     </span>
                   )}
                 </div>
@@ -152,7 +155,7 @@ export default function PromotionsManager({ businessId }: { businessId: string }
                   )}
                   {p.ends_at && (
                     <span className="text-[10px] text-gray-400">
-                      Ends {new Date(p.ends_at).toLocaleDateString('en-US', { month:'short', day:'numeric' })}
+                      {ui("Ends")} {new Date(p.ends_at).toLocaleDateString(ui.formatLocale, { month:'short', day:'numeric' })}
                     </span>
                   )}
                 </div>
@@ -184,44 +187,44 @@ export default function PromotionsManager({ businessId }: { businessId: string }
           <div className="bg-white rounded-2xl w-full max-w-md shadow-xl"
             onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-              <h3 className="font-bold text-gray-900">New promotion</h3>
+              <h3 className="font-bold text-gray-900">{ui("New promotion")}</h3>
               <button onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-600">
                 <X size={18} />
               </button>
             </div>
             <form onSubmit={handleSave} className="p-6 space-y-4">
               <div>
-                <label className={labelCls}>Title *</label>
+                <label className={labelCls}>{ui("Title *")}</label>
                 <input type="text" value={form.title} onChange={e => upd('title', e.target.value)}
-                  placeholder="e.g. Weekend Flash Sale, Eid Special" className={inputCls} />
+                  placeholder={ui("e.g. Weekend Flash Sale, Eid Special")} className={inputCls} />
               </div>
               <div>
-                <label className={labelCls}>Description</label>
+                <label className={labelCls}>{ui("Description")}</label>
                 <textarea value={form.description} onChange={e => upd('description', e.target.value)}
-                  placeholder="Tell customers what the deal is…" rows={2}
+                  placeholder={ui("Tell customers what the deal is…")} rows={2}
                   className={`${inputCls} resize-none`} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={labelCls}>Discount %</label>
+                  <label className={labelCls}>{ui("Discount %")}</label>
                   <input type="number" min="1" max="100" value={form.discount_pct}
                     onChange={e => upd('discount_pct', e.target.value)}
                     placeholder="e.g. 20" className={inputCls} />
                 </div>
                 <div>
-                  <label className={labelCls}>Promo code</label>
+                  <label className={labelCls}>{ui("Promo code")}</label>
                   <input type="text" value={form.code} onChange={e => upd('code', e.target.value.toUpperCase())}
-                    placeholder="e.g. SAVE20" className={`${inputCls} font-mono`} />
+                    placeholder={ui("e.g. SAVE20")} className={`${inputCls} font-mono`} />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={labelCls}>Start date</label>
+                  <label className={labelCls}>{ui("Start date")}</label>
                   <input type="date" value={form.starts_at} onChange={e => upd('starts_at', e.target.value)}
                     className={inputCls} />
                 </div>
                 <div>
-                  <label className={labelCls}>End date</label>
+                  <label className={labelCls}>{ui("End date")}</label>
                   <input type="date" value={form.ends_at} onChange={e => upd('ends_at', e.target.value)}
                     className={inputCls} />
                 </div>
@@ -229,12 +232,12 @@ export default function PromotionsManager({ businessId }: { businessId: string }
               <div className="flex gap-3 pt-2">
                 <button type="button" onClick={() => setShowForm(false)}
                   className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-600">
-                  Cancel
+                  {ui("Cancel")}
                 </button>
                 <button type="submit" disabled={saving}
                   className="flex-1 flex items-center justify-center gap-2 py-2.5 text-white rounded-xl text-sm font-semibold disabled:opacity-60"
                   style={{ background: '#1D9E75' }}>
-                  {saving ? <><Loader2 size={14} className="animate-spin" /> Saving…</> : <><Save size={14} /> Create promotion</>}
+                  {saving ? <><Loader2 size={14} className="animate-spin" /> {ui("Saving…")}</> : <><Save size={14} /> {ui("Create promotion")}</>}
                 </button>
               </div>
             </form>

@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useState } from 'react'
 import {
   Flag, Search, X, Eye, CheckCircle2,
@@ -40,6 +41,8 @@ const STATUS_STYLES = {
 }
 
 export default function ReportsQueue() {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { user } = useAuth()
 
@@ -151,13 +154,13 @@ export default function ReportsQueue() {
 
       {/* Header */}
       <div>
-        <h3 className="font-semibold text-gray-900">Content reports</h3>
+        <h3 className="font-semibold text-gray-900">{ui("Content reports")}</h3>
         <p className="text-sm text-gray-400 mt-0.5">
           {pendingCount > 0
-            ? <span className="text-red-500 font-medium">{pendingCount} report{pendingCount !== 1 ? 's' : ''} pending review</span>
-            : 'No pending reports'
+            ? <span className="text-red-500 font-medium">{pendingCount} {ui("report")}{pendingCount !== 1 ? 's' : ''} {ui("pending review")}</span>
+            : ui('No pending reports')
           }
-          {' · '}{reports.length} total
+          {' · '}{reports.length} {ui("total")}
         </p>
       </div>
 
@@ -166,7 +169,7 @@ export default function ReportsQueue() {
         <div className="flex items-center gap-2 flex-1 bg-white border border-gray-200 rounded-xl px-3 py-2">
           <Search size={14} className="text-gray-400 flex-shrink-0" />
           <input value={query} onChange={e => setQuery(e.target.value)}
-            placeholder="Search by business name, review content, or reporter email"
+            placeholder={ui("Search by business name, review content, or reporter email")}
             className="flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400" />
           {query && <button onClick={() => setQuery('')}><X size={13} className="text-gray-400" /></button>}
         </div>
@@ -191,7 +194,7 @@ export default function ReportsQueue() {
         <div className="bg-white rounded-2xl border border-gray-100 text-center py-16">
           <Flag size={32} className="mx-auto mb-3 text-gray-200" />
           <p className="text-sm text-gray-400">
-            {filter === 'pending' ? 'No pending reports — all clear!' : 'No reports found'}
+            {filter === 'pending' ? ui('No pending reports — all clear!') : ui('No reports found')}
           </p>
         </div>
       ) : (
@@ -222,7 +225,7 @@ export default function ReportsQueue() {
                       <span className="text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full"
                         style={{ background: style.bg, color: style.color }}>
                         <StatusIcon size={9} className="inline mr-1" />
-                        {style.label}
+                        {ui(style.label)}
                       </span>
                       <span className="text-xs font-medium text-gray-700 capitalize">{report.entity_type}</span>
                       {entityName && (
@@ -255,13 +258,13 @@ export default function ReportsQueue() {
                     )}
 
                     <div className="flex items-center gap-3 mt-2 text-xs text-gray-400 flex-wrap">
-                      <span>Reported by {report.reported_by?.email ?? 'unknown'}</span>
+                      <span>{ui("Reported by")} {report.reported_by?.email ?? 'unknown'}</span>
                       <span>·</span>
-                      <span>{new Date(report.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span>
+                      <span>{new Date(report.created_at).toLocaleDateString(ui.formatLocale,{month:'short',day:'numeric',year:'numeric'})}</span>
                       {report.reviewed_at && (
                         <>
                           <span>·</span>
-                          <span>Reviewed {new Date(report.reviewed_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>
+                          <span>{ui("Reviewed")} {new Date(report.reviewed_at).toLocaleDateString(ui.formatLocale,{month:'short',day:'numeric'})}</span>
                         </>
                       )}
                     </div>
@@ -288,7 +291,7 @@ export default function ReportsQueue() {
                         <button
                           onClick={() => updateStatus(report, 'reviewed')}
                           disabled={!!updating}
-                          title="Mark as reviewed"
+                          title={ui("Mark as reviewed")}
                           className="w-8 h-8 flex items-center justify-center rounded-lg border transition-colors"
                           style={{ background:'#E1F5EE', borderColor:'#1D9E75', color:'#1D9E75' }}>
                           {updating === report.id + 'reviewed'
@@ -299,7 +302,7 @@ export default function ReportsQueue() {
                         <button
                           onClick={() => updateStatus(report, 'dismissed')}
                           disabled={!!updating}
-                          title="Dismiss report"
+                          title={ui("Dismiss report")}
                           className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-400 hover:border-gray-300 hover:text-gray-600 transition-colors">
                           {updating === report.id + 'dismissed'
                             ? <Loader2 size={13} className="animate-spin" />

@@ -1,8 +1,14 @@
-export const metadata = {
-  title: 'Terms of Service — Markeetee',
+import { requestTranslator } from '@/lib/requestLocale'
+export async function generateMetadata() {
+  const ui = await requestTranslator()
+  return {
+    title: ui('Terms of Service — Markeetee'),
+  }
 }
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const ui = await requestTranslator()
+
   const sections = [
     {
       title: '1. Agreement to These Terms',
@@ -95,30 +101,28 @@ export default function TermsPage() {
       <div className="paper legal">
         <div className="mb-12">
           <h1 className="text-4xl font-bold text-gray-900">
-            Terms of Service
+            {ui("Terms of Service")}
           </h1>
 
           <p className="mt-3 text-gray-500">
-            Last updated: July 2026
+            {ui("Last updated: July 2026")}
           </p>
 
           <p className="mt-6 text-gray-600 leading-8">
-            These Terms of Service govern your use of Markeetee and describe the
-            rights and responsibilities of customers, business owners, and
-            visitors using our platform.
+            {ui("These Terms of Service govern your use of Markeetee and describe the rights and responsibilities of customers, business owners, and visitors using our platform.")}
           </p>
         </div>
 
-        <nav className="index"><strong>On this page</strong>{sections.map((item,i)=><a key={item.title} href={'#section-'+i}>{item.title}</a>)}</nav>
+        <nav className="index"><strong>{ui("On this page")}</strong>{sections.map((item,i)=><a key={item.title} href={'#section-'+i}>{ui(item.title)}</a>)}</nav>
         <div className="space-y-16">
           {sections.map((section,i) => (
             <section id={"section-"+i} key={section.title}>
               <h2 className="text-xl font-semibold text-gray-900 mb-3">
-                {section.title}
+                {ui(section.title)}
               </h2>
 
               <p className="text-gray-600 leading-8">
-                {section.body}
+                {ui(section.body)}
               </p>
             </section>
           ))}
@@ -129,12 +133,11 @@ export default function TermsPage() {
           style={{ background: '#085041' }}
         >
           <h3 className="text-2xl font-bold mb-3">
-            Questions about these Terms?
+            {ui("Questions about these Terms?")}
           </h3>
 
           <p className="leading-7 mb-6" style={{ color: '#C5EADB' }}>
-            If you have questions about these Terms of Service or your use of
-            Markeetee, our team is here to help.
+            {ui("If you have questions about these Terms of Service or your use of Markeetee, our team is here to help.")}
           </p>
 
           <a
@@ -142,7 +145,7 @@ export default function TermsPage() {
             className="inline-flex items-center px-6 py-3 rounded-xl bg-white font-semibold"
             style={{ color: '#085041' }}
           >
-            Contact Us
+            {ui("Contact Us")}
           </a>
         </div>
       </div>

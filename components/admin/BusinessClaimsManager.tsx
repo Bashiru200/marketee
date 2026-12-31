@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Building2, CheckCircle2, XCircle, Loader2, Eye, MessageSquare, Search, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -30,6 +31,8 @@ const STATUS_STYLES = {
 }
 
 export default function BusinessClaimsManager({ initialQuery = '' }: { initialQuery?: string }) {
+  const ui = useTranslator()
+
   const supabase = useMemo(() => createClient(), [])
   const { log } = useAuditLog()
 
@@ -168,15 +171,15 @@ export default function BusinessClaimsManager({ initialQuery = '' }: { initialQu
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-semibold text-gray-900">Business approvals</h3>
+          <h3 className="font-semibold text-gray-900">{ui("Business approvals")}</h3>
           <p className="text-sm text-gray-400 mt-0.5">
             {pendingCount > 0 ? (
-              <span className="text-amber-600 font-medium">{pendingCount} pending review</span>
+              <span className="text-amber-600 font-medium">{pendingCount} {ui("pending review")}</span>
             ) : (
               'No pending claims'
             )}
             {' · '}
-            {claims.length} total
+            {claims.length} {ui("total")}
           </p>
         </div>
       </div>
@@ -188,7 +191,7 @@ export default function BusinessClaimsManager({ initialQuery = '' }: { initialQu
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by business name or claimant email"
+            placeholder={ui("Search by business name or claimant email")}
             className="flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400"
           />
           {query && (
@@ -205,7 +208,7 @@ export default function BusinessClaimsManager({ initialQuery = '' }: { initialQu
               className="px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors"
               style={filter === f ? { background: '#085041', color: 'white' } : { color: '#6B7280' }}
             >
-              {f}
+              {ui(f)}
               {f === 'pending' && pendingCount > 0 && (
                 <span className="ml-1.5 bg-amber-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">
                   {pendingCount}
@@ -220,7 +223,7 @@ export default function BusinessClaimsManager({ initialQuery = '' }: { initialQu
       {filtered.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-100 text-center py-16">
           <Building2 size={32} className="mx-auto mb-3 text-gray-200" />
-          <p className="text-sm text-gray-400">No claims found</p>
+          <p className="text-sm text-gray-400">{ui("No claims found")}</p>
         </div>
       ) : (
         <div className="grid gap-6 items-start lg:grid-cols-[39fr_61fr] workshop">
@@ -244,7 +247,7 @@ export default function BusinessClaimsManager({ initialQuery = '' }: { initialQu
                 <span>
                   <strong>{c.businesses?.name}</strong>
                   <small className="block my-2">{c.profiles?.name}</small>
-                  <small>Submitted {new Date(c.created_at).toLocaleDateString()}</small>
+                  <small>{ui("Submitted")} {new Date(c.created_at).toLocaleDateString()}</small>
                 </span>
               </button>
             ))}
@@ -260,16 +263,16 @@ export default function BusinessClaimsManager({ initialQuery = '' }: { initialQu
                   {c.businesses?.city} · {c.profiles?.name} · {c.profiles?.email}
                 </p>
                 <hr />
-                <strong>Verification checklist</strong>
+                <strong>{ui("Verification checklist")}</strong>
                 <p>
-                  {c.phone_verified ? '✓' : '○'} Contact verified {c.verification_channel}
+                  {c.phone_verified ? '✓' : '○'} {ui("Contact verified")} {c.verification_channel}
                 </p>
-                <p>{c.businesses?.owner_id ? 'Already linked to an owner' : 'No linked owner'}</p>
+                <p>{c.businesses?.owner_id ? ui('Already linked to an owner') : ui('No linked owner')}</p>
                 <p>{c.message}</p>
                 {c.status === 'pending' && (
                   <>
                     <label>
-                      Note to owner for information request
+                      {ui("Note to owner for information request")}
                       <textarea
                         value={expanded === c.id ? note : ''}
                         onChange={(e) => {
@@ -284,7 +287,7 @@ export default function BusinessClaimsManager({ initialQuery = '' }: { initialQu
                         disabled={!!updating}
                         onClick={() => handleDecision(c, 'approved')}
                       >
-                        Approve
+                        {ui("Approve")}
                       </button>
                       {c.profiles?.email && (
                         <a
@@ -295,7 +298,7 @@ export default function BusinessClaimsManager({ initialQuery = '' }: { initialQu
                             encodeURIComponent(expanded === c.id ? note : '')
                           }
                         >
-                          Request info
+                          {ui("Request info")}
                         </a>
                       )}
                       <button
@@ -303,7 +306,7 @@ export default function BusinessClaimsManager({ initialQuery = '' }: { initialQu
                         className="text-red-700"
                         onClick={() => handleDecision(c, 'rejected')}
                       >
-                        Reject
+                        {ui("Reject")}
                       </button>
                     </div>
                   </>

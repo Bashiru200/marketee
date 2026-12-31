@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 
 import Image from 'next/image'
 import Link from 'next/link'
@@ -38,6 +39,8 @@ export function isOpen(b: Listing) {
 }
 
 export function DirectoryCard({ b, wide, ready, save }: { b: Listing; wide?: boolean; ready?: boolean; save?: boolean }) {
+  const ui = useTranslator()
+
   const localTime = useLocalHours(wide)
   const hours = (ready || localTime) && getHoursStatus(b.hours_open, b.days_open)
   return <article className="relative bg-white dark:bg-[#101b17] transition-shadow hover:shadow-md">
@@ -47,10 +50,10 @@ export function DirectoryCard({ b, wide, ready, save }: { b: Listing; wide?: boo
       </div>
       <div className="flex min-w-0 flex-col justify-center gap-1 px-4 py-3 lg:gap-2 lg:px-7 lg:py-5">
         <h3 className="line-clamp-2 text-[17px] lg:text-2xl leading-tight font-bold tracking-tight">{b.name}</h3>
-        <p className="truncate text-[13px] lg:text-base capitalize text-[#50645a] dark:text-gray-300">{[b.subcategory || b.category, b.city].filter(Boolean).join(' · ')}</p>
-        <p className="text-sm lg:text-lg font-semibold">{b.review_count && b.rating ? `${Number(b.rating).toFixed(1)} · ${b.review_count}${wide || save ? ' reviews' : ''}` : 'No reviews yet'}{b.price_range && ' · ' + b.price_range}</p>
-        {hours && hours.label && <p className={`${wide ? "hidden lg:block" : ""} text-[13px] lg:text-base font-medium text-[#007358] dark:text-emerald-300`}>{hours.label.replace('Open · Closes', 'Open until')}</p>}
-        {save && <span className="hidden lg:block bg-[#099f79] text-white rounded-full w-fit px-7 py-2 font-semibold">View details</span>}
+        <p className="truncate text-[13px] lg:text-base capitalize text-[#50645a] dark:text-gray-300">{[b.subcategory || ui(b.category), b.city].filter(Boolean).join(' · ')}</p>
+        <p className="text-sm lg:text-lg font-semibold">{b.review_count && b.rating ? `${Number(b.rating).toFixed(1)} · ${b.review_count}${wide || save ? ' '+ui(b.review_count===1?'review':'reviews') : ''}` : ui('No reviews yet')}{b.price_range && ' · ' + b.price_range}</p>
+        {hours && hours.label && <p className={`${wide ? "hidden lg:block" : ""} text-[13px] lg:text-base font-medium text-[#007358] dark:text-emerald-300`}>{ui(hours.label.replace('Open · Closes', 'Open until'))}</p>}
+        {save && <span className="hidden lg:block bg-[#099f79] text-white rounded-full w-fit px-7 py-2 font-semibold">{ui("View details")}</span>}
       </div>
     </Link>
     {save && <div className="absolute left-2 top-2 lg:left-auto lg:right-8 lg:top-auto lg:bottom-6"><SaveButton businessId={b.id} size="responsive" /></div>}
@@ -58,11 +61,13 @@ export function DirectoryCard({ b, wide, ready, save }: { b: Listing; wide?: boo
 }
 
 export function OpenListings({ rows }: { rows: Listing[] }) {
+  const ui = useTranslator()
+
   const time = useLocalHours()
   const open = time ? rows.filter(isOpen).slice(0, 6) : []
   if (!open.length) return null
   return <section className="mt-7">
-    <h2 className="mb-4 text-xl font-bold">Open now</h2>
+    <h2 className="mb-4 text-xl font-bold">{ui("Open now")}</h2>
     <div className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
       {open.map(b => <DirectoryCard key={b.id} b={b} ready />)}
     </div>

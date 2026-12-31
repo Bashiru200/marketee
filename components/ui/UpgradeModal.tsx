@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useState } from 'react'
 import { X, Check, Zap, Star, Shield, ArrowRight, Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -75,6 +76,8 @@ const PLANS = [
 ]
 
 export default function UpgradeModal({ onClose, businessId, currentPlan = 'free', businessName }: Props) {
+  const ui = useTranslator()
+
   const supabase = createClient()
   const { refreshProfile } = useAuth()
 
@@ -127,11 +130,11 @@ export default function UpgradeModal({ onClose, businessId, currentPlan = 'free'
         {/* Header */}
         <div className="flex items-start justify-between p-6 border-b border-gray-100">
           <div>
-            <h2 className="text-xl font-bold text-gray-900 mb-1">Upgrade your listing</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-1">{ui("Upgrade your listing")}</h2>
             <p className="text-sm text-gray-500">
               {businessName
                 ? `Get more customers for ${businessName}`
-                : 'Choose a plan to grow your African business'}
+                : ui('Choose a plan to grow your African business')}
             </p>
           </div>
           <button onClick={onClose}
@@ -148,9 +151,9 @@ export default function UpgradeModal({ onClose, businessId, currentPlan = 'free'
               <Check size={28} style={{ color:'#1D9E75' }} />
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-2">
-              Plan updated to {PLANS.find(p => p.id === selected)?.name}!
+              {ui("Plan updated to")} {PLANS.find(p => p.id === selected)?.name}!
             </h3>
-            <p className="text-sm text-gray-500">Your listing features have been activated.</p>
+            <p className="text-sm text-gray-500">{ui("Your listing features have been activated.")}</p>
           </div>
         ) : (
           <>
@@ -159,7 +162,7 @@ export default function UpgradeModal({ onClose, businessId, currentPlan = 'free'
               <div className="mx-6 mt-5 px-4 py-3 rounded-xl text-sm flex items-center gap-2"
                 style={{ background:'#E1F5EE', color:'#085041' }}>
                 <Check size={15} />
-                You&apos;re currently on the <strong>{PLANS.find(p => p.id === currentPlan)?.name}</strong> plan
+                {ui("You're currently on the")} <strong>{PLANS.find(p => p.id === currentPlan)?.name}</strong> plan
               </div>
             )}
 
@@ -187,7 +190,7 @@ export default function UpgradeModal({ onClose, businessId, currentPlan = 'free'
                     )}
                     {isCurrent && (
                       <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-semibold text-white px-3 py-1 rounded-full bg-gray-400">
-                        Current plan
+                        {ui("Current plan")}
                       </span>
                     )}
 
@@ -217,7 +220,7 @@ export default function UpgradeModal({ onClose, businessId, currentPlan = 'free'
                         border:     `1.5px solid ${isCurrent ? '#E5E7EB' : plan.color}`,
                       }}
                     >
-                      {isCurrent ? 'Active' : isSelected ? '✓ Selected' : 'Select'}
+                      {isCurrent ? ui('Active') : isSelected ? ui('✓ Selected') : ui('Select')}
                     </div>
                   </div>
                 )
@@ -228,18 +231,18 @@ export default function UpgradeModal({ onClose, businessId, currentPlan = 'free'
             <div className="px-6 pb-6">
               {error && (
                 <div className="mb-4 px-4 py-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-100">
-                  {error}
+                  {ui(error)}
                 </div>
               )}
               <div className="bg-gray-50 rounded-xl p-4 flex flex-col sm:flex-row items-center gap-4">
                 <div className="flex-1 text-center sm:text-left">
                   <p className="text-sm font-semibold text-gray-900">
-                    {isCurrentPlan ? 'Already on this plan' : selectedPlan.cta}
+                    {isCurrentPlan ? ui('Already on this plan') : selectedPlan.cta}
                   </p>
                   <p className="text-xs text-gray-500 mt-0.5">
                     {isCurrentPlan
-                      ? 'Select a different plan to upgrade'
-                      : 'Cancel anytime · No long-term contract · Instant activation'}
+                      ? ui('Select a different plan to upgrade')
+                      : ui('Cancel anytime · No long-term contract · Instant activation')}
                   </p>
                 </div>
                 <button
@@ -249,8 +252,8 @@ export default function UpgradeModal({ onClose, businessId, currentPlan = 'free'
                   style={{ background: selectedPlan.color }}
                 >
                   {loading
-                    ? <><Loader2 size={14} className="animate-spin" /> Updating…</>
-                    : <>{isCurrentPlan ? 'Select a plan' : 'Confirm upgrade'} <ArrowRight size={14} /></>
+                    ? <><Loader2 size={14} className="animate-spin" /> {ui("Updating…")}</>
+                    : <>{isCurrentPlan ? ui('Select a plan') : ui('Confirm upgrade')} <ArrowRight size={14} /></>
                   }
                 </button>
               </div>
@@ -263,7 +266,7 @@ export default function UpgradeModal({ onClose, businessId, currentPlan = 'free'
                 ] as [React.ElementType, string][]).map(([Icon, label]) => (
                   <div key={label} className="flex items-center gap-1.5 text-xs text-gray-400">
                     <Icon size={12} />
-                    {label}
+                    {ui(label)}
                   </div>
                 ))}
               </div>

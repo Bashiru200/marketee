@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { AFRICAN_FLAGS } from '@/lib/africanFlags'
 import { useState } from 'react'
 import {
@@ -127,6 +128,8 @@ export default function BusinessDetailsForm({
   submitLabel = 'Save business',
   imageFolder = 'general',
 }: Props) {
+  const ui = useTranslator()
+
   const [form, setForm] = useState<BusinessFormValues>({
     ...EMPTY_BUSINESS_FORM,
     ...initialValues,
@@ -182,48 +185,48 @@ export default function BusinessDetailsForm({
         currentUrl={form.cover_image || null}
         onUpload={url => upd('cover_image', url)}
         onRemove={() => upd('cover_image', '')}
-        label="Business cover photo (optional)" />
+        label={ui("Business cover photo (optional)")} />
 
       {/* ══════════ Basic info ══════════ */}
       <div className="rounded-xl border border-green-100 bg-green-50 p-4 text-xs leading-relaxed text-green-900">
-        Create the listing in minutes: business name, category, location or service area, and one contact method. Photos, hours, tags, logo, and description can be completed later from your dashboard.
+        {ui("Create the listing in minutes: business name, category, location or service area, and one contact method. Photos, hours, tags, logo, and description can be completed later from your dashboard.")}
       </div>
 
-      <p className={sectionCls} style={{ color:'#085041' }}>Basic information</p>
+      <p className={sectionCls} style={{ color:'#085041' }}>{ui("Basic information")}</p>
 
       <div>
-        <label className={labelCls}>Business name *</label>
+        <label className={labelCls}>{ui("Business name *")}</label>
         <div className="relative">
           <Building2 size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
           <input type="text" value={form.name}
             onChange={e => { upd('name', e.target.value); clearError('name') }}
             onBlur={() => validate('name', form.name)}
-            placeholder="Enter your business name" className={`${inputCls} pl-9`} />
+            placeholder={ui("Enter your business name")} className={`${inputCls} pl-9`} />
         </div>
         {errors.name && <FieldError message={errors.name} />}
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className={labelCls}>Category *</label>
+          <label className={labelCls}>{ui("Category *")}</label>
           <select value={form.category}
             onChange={e => { upd('category', e.target.value); upd('subcategory', ''); clearError('category') }}
             onBlur={() => validate('category', form.category)}
             className={inputCls}>
-            <option value="">Select category</option>
-            {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
+            <option value="">{ui("Select category")}</option>
+            {CATEGORIES.map(c => <option key={c.id} value={c.id}>{ui(c.label)}</option>)}
           </select>
           {errors.category && <FieldError message={errors.category} />}
         </div>
         <div>
-          <label className={labelCls}>Subcategory <span className="font-normal normal-case text-gray-400">(optional)</span></label>
+          <label className={labelCls}>{ui("Subcategory")} <span className="font-normal normal-case text-gray-400">{ui("(optional)")}</span></label>
           {form.category && SUBCATEGORIES[form.category]?.length ? (
             <select
               value={form.subcategory}
               onChange={e => upd('subcategory', e.target.value)}
               className={inputCls}
             >
-              <option value="">Select subcategory</option>
+              <option value="">{ui("Select subcategory")}</option>
               {SUBCATEGORIES[form.category].map(s => (
                 <option key={s} value={s}>{s}</option>
               ))}
@@ -233,7 +236,7 @@ export default function BusinessDetailsForm({
               type="text"
               value={form.subcategory}
               onChange={e => upd('subcategory', e.target.value)}
-              placeholder={form.category ? 'Enter subcategory' : 'Select a category first'}
+              placeholder={form.category ? ui('Enter subcategory') : ui('Select a category first')}
               disabled={!form.category}
               className={`${inputCls} ${!form.category ? 'opacity-50 cursor-not-allowed' : ''}`}
             />
@@ -242,28 +245,28 @@ export default function BusinessDetailsForm({
       </div>
 
       <div>
-        <label className={labelCls}>Description <span className="font-normal normal-case text-gray-400">(optional - complete later)</span></label>
+        <label className={labelCls}>{ui("Description")} <span className="font-normal normal-case text-gray-400">{ui("(optional - complete later)")}</span></label>
         <textarea value={form.description} onChange={e => upd('description', e.target.value)}
-          placeholder="Tell customers about your business..." rows={3}
+          placeholder={ui("Tell customers about your business...")} rows={3}
           className={`${inputCls} resize-none`} />
       </div>
 
       <div>
-        <label className={labelCls}>Country of origin <span className="font-normal normal-case text-gray-400">(optional)</span></label>
+        <label className={labelCls}>{ui("Country of origin")} <span className="font-normal normal-case text-gray-400">{ui("(optional)")}</span></label>
         <select value={form.country}
           onChange={e => upd('country', e.target.value)}
           className={inputCls}>
-          <option value="">Select country</option>
+          <option value="">{ui("Select country")}</option>
           {Object.entries(AFRICAN_FLAGS).map(([name, flag]) => <option key={name} value={name}>{flag} {name}</option>)}
         </select>
       </div>
 
       {/* ══════════ Location ══════════ */}
-      <p className={sectionCls} style={{ color:'#085041' }}>Location</p>
+      <p className={sectionCls} style={{ color:'#085041' }}>{ui("Location")}</p>
 
       {/* Location type selector */}
       <div>
-        <label className={labelCls}>Where do you operate? *</label>
+        <label className={labelCls}>{ui("Where do you operate? *")}</label>
         <div className="grid grid-cols-3 gap-2">
           {([
             ['physical', '🏪', 'In-person',    'Customers visit in person'],
@@ -280,7 +283,7 @@ export default function BusinessDetailsForm({
                   background:      selected ? '#F4FBF8'   : 'white',
                 }}>
                 <div className="text-xl mb-1">{icon}</div>
-                <p className="text-xs font-bold text-gray-900">{title}</p>
+                <p className="text-xs font-bold text-gray-900">{ui(title)}</p>
                 <p className="text-[10px] text-gray-500 mt-0.5 leading-tight">{desc}</p>
               </button>
             )
@@ -290,11 +293,11 @@ export default function BusinessDetailsForm({
 
       {(form.location_type === 'physical' || form.location_type === 'both') && (
       <div>
-        <label className={labelCls}>Street address <span className="font-normal normal-case text-gray-400">(optional)</span></label>
+        <label className={labelCls}>{ui("Street address")} <span className="font-normal normal-case text-gray-400">{ui("(optional)")}</span></label>
         <div className="relative">
           <Home size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
           <input type="text" value={form.street} onChange={e => upd('street', e.target.value)}
-            placeholder="Enter your street address" className={`${inputCls} pl-9`} />
+            placeholder={ui("Enter your street address")} className={`${inputCls} pl-9`} />
         </div>
       </div>
       )}
@@ -302,15 +305,15 @@ export default function BusinessDetailsForm({
       {(form.location_type === 'physical' || form.location_type === 'both') && (
       <div className="grid grid-cols-3 gap-3">
         <div className="col-span-1">
-          <label className={labelCls}>City *</label>
+          <label className={labelCls}>{ui("City *")}</label>
           <input type="text" value={form.city}
             onChange={e => { upd('city', e.target.value); clearError('city') }}
             onBlur={() => validate('city', form.city)}
-            placeholder="City" className={inputCls} />
+            placeholder={ui("City")} className={inputCls} />
           {errors.city && <FieldError message={errors.city} />}
         </div>
         <div>
-          <label className={labelCls}>State *</label>
+          <label className={labelCls}>{ui("State *")}</label>
           <input type="text" value={form.state}
             onChange={e => { upd('state', e.target.value); clearError('state') }}
             onBlur={() => validate('state', form.state)}
@@ -318,7 +321,7 @@ export default function BusinessDetailsForm({
           {errors.state && <FieldError message={errors.state} />}
         </div>
         <div>
-          <label className={labelCls}>ZIP code <span className="font-normal normal-case text-gray-400">(optional)</span></label>
+          <label className={labelCls}>{ui("ZIP code")} <span className="font-normal normal-case text-gray-400">{ui("(optional)")}</span></label>
           <input type="text" value={form.zip} onChange={e => upd('zip', e.target.value)}
             placeholder="77001" maxLength={10} className={inputCls} />
         </div>
@@ -327,10 +330,9 @@ export default function BusinessDetailsForm({
 
       {form.location_type === 'online' && (
         <div className="rounded-xl p-4" style={{ background: '#F0FAF6', border: '1px solid #9FE1CB' }}>
-          <p className="text-sm font-semibold" style={{ color: '#085041' }}>💻 Online only</p>
+          <p className="text-sm font-semibold" style={{ color: '#085041' }}>{ui("💻 Online only")}</p>
           <p className="text-xs mt-1" style={{ color: '#085041', opacity: 0.7 }}>
-            Great — customers will reach you through your website, phone, or online store links below.
-            You won&apos;t appear on the map, but you&apos;ll show up in search and category listings.
+            {ui("Great — customers will reach you through your website, phone, or online store links below. You won't appear on the map, but you'll show up in search and category listings.")}
           </p>
         </div>
       )}
@@ -339,19 +341,19 @@ export default function BusinessDetailsForm({
       <p className={sectionCls} style={{ color:'#085041' }}>Contact</p>
 
       <div>
-        <label className={labelCls}>Phone number <span className="font-normal normal-case text-gray-400">(phone, email, or website required)</span></label>
+        <label className={labelCls}>{ui("Phone number")} <span className="font-normal normal-case text-gray-400">{ui("(phone, email, or website required)")}</span></label>
         <div className="relative">
           <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
           <input type="tel" value={form.phone}
             onChange={e => { upd('phone', e.target.value); clearError('phone') }}
-            placeholder="Used for WhatsApp & calls" className={`${inputCls} pl-9`} />
+            placeholder={ui("Used for WhatsApp & calls")} className={`${inputCls} pl-9`} />
         </div>
         {contactError && <FieldError message={contactError} />}
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className={labelCls}>Email <span className="font-normal normal-case text-gray-400">(optional)</span></label>
+          <label className={labelCls}>{ui("Email")} <span className="font-normal normal-case text-gray-400">{ui("(optional)")}</span></label>
           <div className="relative">
             <Mail size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             <input type="email" value={form.email} onChange={e => upd('email', e.target.value)}
@@ -359,7 +361,7 @@ export default function BusinessDetailsForm({
           </div>
         </div>
         <div>
-          <label className={labelCls}>Website <span className="font-normal normal-case text-gray-400">(optional)</span></label>
+          <label className={labelCls}>{ui("Website")} <span className="font-normal normal-case text-gray-400">{ui("(optional)")}</span></label>
           <div className="relative">
             <Globe size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             <input type="url" value={form.website} onChange={e => upd('website', e.target.value)}
@@ -369,17 +371,17 @@ export default function BusinessDetailsForm({
       </div>
 
       {/* ══════════ Details ══════════ */}
-      <p className={sectionCls} style={{ color:'#085041' }}>Additional details <span className="font-normal text-gray-400">(optional)</span></p>
+      <p className={sectionCls} style={{ color:'#085041' }}>{ui("Additional details")} <span className="font-normal text-gray-400">{ui("(optional)")}</span></p>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className={labelCls}>Price range</label>
+          <label className={labelCls}>{ui("Price range")}</label>
           <div className="relative">
             <DollarSign size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             <select value={form.price_range} onChange={e => upd('price_range', e.target.value)}
               className={`${inputCls} pl-9`}>
-              <option value="">Select</option>
-              {PRICE_RANGES.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
+              <option value="">{ui("Select")}</option>
+              {PRICE_RANGES.map(p => <option key={p.value} value={p.value}>{ui(p.label)}</option>)}
             </select>
           </div>
         </div>
@@ -395,25 +397,25 @@ export default function BusinessDetailsForm({
       </div>
 
       <div>
-        <label className={labelCls}>Tags <span className="font-normal normal-case text-gray-400">(comma-separated, e.g. jollof, catering, halal)</span></label>
+        <label className={labelCls}>{ui("Tags")} <span className="font-normal normal-case text-gray-400">{ui("(comma-separated, e.g. jollof, catering, halal)")}</span></label>
         <div className="relative">
           <Tag size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
           <input type="text" value={form.tags} onChange={e => upd('tags', e.target.value)}
-            placeholder="jollof, catering, halal" className={`${inputCls} pl-9`} />
+            placeholder={ui("jollof, catering, halal")} className={`${inputCls} pl-9`} />
         </div>
       </div>
 
       <div>
-        <label className={labelCls}>Opening hours</label>
+        <label className={labelCls}>{ui("Opening hours")}</label>
         <div className="relative">
           <Clock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
           <input type="text" value={form.hours_open} onChange={e => upd('hours_open', e.target.value)}
-            placeholder="e.g. 9:00 AM – 6:00 PM" className={`${inputCls} pl-9`} />
+            placeholder={ui("e.g. 9:00 AM – 6:00 PM")} className={`${inputCls} pl-9`} />
         </div>
       </div>
 
       <div>
-        <label className={labelCls}>Days open</label>
+        <label className={labelCls}>{ui("Days open")}</label>
         <div className="flex gap-1.5 flex-wrap">
           {DAYS.map(day => {
             const active = form.days_open.includes(day)
@@ -435,7 +437,7 @@ export default function BusinessDetailsForm({
       <button type="submit" disabled={loading}
         className="w-full py-2.5 text-white rounded-xl text-sm font-semibold disabled:opacity-60 mt-6"
         style={{ background: '#1D9E75' }}>
-        {loading ? 'Saving…' : submitLabel}
+        {loading ? ui('Saving…') : submitLabel}
       </button>
     </form>
   )

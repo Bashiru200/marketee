@@ -1,4 +1,5 @@
 'use client'
+import { useTranslator } from '@/lib/useLocale'
 import { useEffect, useState } from 'react'
 import {
   Users, Mail, Clock, Download, RefreshCw,
@@ -25,6 +26,8 @@ interface BetaCode {
 }
 
 export default function BetaList() {
+  const ui = useTranslator()
+
   const supabase = createClient()
 
   // Waitlist
@@ -161,9 +164,9 @@ export default function BetaList() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Beta Access</h2>
+          <h2 className="text-xl font-bold text-gray-900">{ui("Beta Access")}</h2>
           <p className="text-sm text-gray-400">
-            {waitlist.length} on waitlist · {codes.filter(c => c.active).length} active codes
+            {waitlist.length} {ui("on waitlist ·")} {codes.filter(c => c.active).length} {ui("active codes")}
           </p>
         </div>
         <div className="flex gap-2">
@@ -175,7 +178,7 @@ export default function BetaList() {
             <button onClick={exportCSV}
               className="flex items-center gap-2 text-sm font-semibold text-white px-4 py-2 rounded-xl"
               style={{ background: '#1D9E75' }}>
-              <Download size={14} /> Export CSV
+              <Download size={14} /> {ui("Export CSV")}
             </button>
           )}
         </div>
@@ -192,7 +195,7 @@ export default function BetaList() {
             style={tab === t.id
               ? { background: 'white', color: '#085041', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }
               : { color: '#6B7280' }}>
-            <t.icon size={14} /> {t.label}
+            <t.icon size={14} /> {ui(t.label)}
           </button>
         ))}
       </div>
@@ -206,7 +209,7 @@ export default function BetaList() {
             <input
               type="text" value={wSearch}
               onChange={e => setWSearch(e.target.value)}
-              placeholder="Search emails…"
+              placeholder={ui("Search emails…")}
               className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:border-transparent"
             />
           </div>
@@ -220,7 +223,7 @@ export default function BetaList() {
             ].map(s => (
               <div key={s.label} className="bg-white rounded-xl p-4 border border-gray-100 text-center">
                 <p className="text-2xl font-bold text-gray-900">{s.value}</p>
-                <p className="text-xs text-gray-400 mt-0.5">{s.label}</p>
+                <p className="text-xs text-gray-400 mt-0.5">{ui(s.label)}</p>
               </div>
             ))}
           </div>
@@ -228,13 +231,13 @@ export default function BetaList() {
           {/* Waitlist table */}
           {wLoading ? (
             <div className="flex items-center justify-center gap-2 py-8 text-gray-400">
-              <Loader2 size={16} className="animate-spin" /> Loading…
+              <Loader2 size={16} className="animate-spin" /> {ui("Loading…")}
             </div>
           ) : filteredWaitlist.length === 0 ? (
             <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-2xl">
               <Mail size={28} className="mx-auto mb-2 text-gray-300" />
               <p className="text-sm text-gray-400">
-                {wSearch ? 'No emails match your search' : 'No waitlist signups yet'}
+                {wSearch ? ui('No emails match your search') : ui('No waitlist signups yet')}
               </p>
             </div>
           ) : (
@@ -242,9 +245,9 @@ export default function BetaList() {
               <table className="w-full text-sm">
                 <thead className="sticky top-[129px] lg:top-[145px] z-10">
                   <tr style={{ background: '#f9fafb' }}>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Email</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">{ui("Email")}</th>
                     <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide hidden sm:table-cell">Source</th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide hidden md:table-cell">Signed up</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide hidden md:table-cell">{ui("Signed up")}</th>
                     <th className="px-4 py-3" />
                   </tr>
                 </thead>
@@ -259,7 +262,7 @@ export default function BetaList() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-gray-400 hidden md:table-cell">
-                        {new Date(w.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}
+                        {new Date(w.created_at).toLocaleDateString(ui.formatLocale, { month:'short', day:'numeric', year:'numeric' })}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <button onClick={() => deleteWaitlist(w.id)}
@@ -282,31 +285,31 @@ export default function BetaList() {
 
           {/* Add new code form */}
           <div className="bg-white rounded-2xl border border-gray-100 p-5">
-            <h3 className="font-semibold text-gray-900 mb-4">Create new code</h3>
+            <h3 className="font-semibold text-gray-900 mb-4">{ui("Create new code")}</h3>
             <form onSubmit={addCode} className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <input
                 type="text" value={newCode}
                 onChange={e => setNewCode(e.target.value.toUpperCase())}
-                placeholder="Code (e.g. BETA2024)"
+                placeholder={ui("Code (e.g. BETA2024)")}
                 className="sm:col-span-2 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent font-mono tracking-wider"
               />
               <input
                 type="text" value={newLabel}
                 onChange={e => setNewLabel(e.target.value)}
-                placeholder="Label (optional)"
+                placeholder={ui("Label (optional)")}
                 className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent"
               />
               <div className="flex gap-2">
                 <input
                   type="number" value={newMax} min="1"
                   onChange={e => setNewMax(e.target.value)}
-                  placeholder="Max uses"
+                  placeholder={ui("Max uses")}
                   className="w-24 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent"
                 />
                 <button type="submit" disabled={adding}
                   className="flex-1 flex items-center justify-center gap-1 text-sm font-semibold text-white rounded-xl disabled:opacity-60"
                   style={{ background: '#1D9E75' }}>
-                  {adding ? <Loader2 size={14} className="animate-spin" /> : '+ Add'}
+                  {adding ? <Loader2 size={14} className="animate-spin" /> : ui('+ Add')}
                 </button>
               </div>
             </form>
@@ -315,12 +318,12 @@ export default function BetaList() {
           {/* Codes list */}
           {cLoading ? (
             <div className="flex items-center justify-center gap-2 py-8 text-gray-400">
-              <Loader2 size={16} className="animate-spin" /> Loading…
+              <Loader2 size={16} className="animate-spin" /> {ui("Loading…")}
             </div>
           ) : codes.length === 0 ? (
             <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-2xl">
               <Key size={28} className="mx-auto mb-2 text-gray-300" />
-              <p className="text-sm text-gray-400">No beta codes yet</p>
+              <p className="text-sm text-gray-400">{ui("No beta codes yet")}</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -335,11 +338,11 @@ export default function BetaList() {
                         <span className="font-mono font-bold text-gray-900 tracking-wider">{c.code}</span>
                         {!c.active && (
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">
-                            Disabled
+                            {ui("Disabled")}
                           </span>
                         )}
                       </div>
-                      {c.label && <p className="text-xs text-gray-400">{c.label}</p>}
+                      {c.label && <p className="text-xs text-gray-400">{ui(c.label)}</p>}
                       {/* Usage bar */}
                       <div className="flex items-center gap-2 mt-2">
                         <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
@@ -352,7 +355,7 @@ export default function BetaList() {
                           />
                         </div>
                         <span className="text-xs text-gray-500 flex-shrink-0">
-                          {c.uses}/{c.max_uses} used
+                          {c.uses}/{c.max_uses} {ui("used")}
                         </span>
                       </div>
                     </div>
@@ -360,7 +363,7 @@ export default function BetaList() {
                     {/* Actions */}
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button onClick={() => toggleCode(c.id, c.active)}
-                        title={c.active ? 'Disable code' : 'Enable code'}
+                        title={c.active ? ui('Disable code') : ui('Enable code')}
                         className="p-2 rounded-lg hover:bg-gray-50 transition-colors">
                         {c.active
                           ? <ToggleRight size={18} style={{ color: '#1D9E75' }} />
