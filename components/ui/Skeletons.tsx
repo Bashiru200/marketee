@@ -84,7 +84,7 @@ export function BusinessSkeleton({store=false}: {store?:boolean}) {
   return <div role="status" aria-label="Loading business" className="loading-page min-h-screen">
     <div className="mx-auto max-w-7xl px-5 2xl:px-0">
       {!store&&<Block className="hidden md:block my-5 h-4 w-1/3 rounded-full" />}
-      <div className={store?'h-[260px] lg:h-[300px] -mx-5':'grid h-[260px] -mx-5 md:mx-0 md:h-[440px] md:grid-cols-[58fr_42fr] gap-4'}>
+      <div className={store?'h-[150px] md:h-[260px] lg:h-[300px] -mx-5':'grid h-[260px] -mx-5 md:mx-0 md:h-[440px] md:grid-cols-[58fr_42fr] gap-4'}>
         <Block className="h-full" />
         {!store&&<div className="hidden md:grid grid-rows-2 gap-4"><Block/><Block/></div>}
       </div>
@@ -92,7 +92,7 @@ export function BusinessSkeleton({store=false}: {store?:boolean}) {
         <div className="w-full lg:w-1/2 space-y-4"><Heading/><Copy/></div>
         <Pills/>
       </div>
-      {store?<Cards/>:<div className="grid lg:grid-cols-[58fr_36fr] gap-8 lg:gap-[6%]">
+      {store?<div className="store-loading"><Cards/></div>:<div className="grid lg:grid-cols-[58fr_36fr] gap-8 lg:gap-[6%]">
         <div className="space-y-10 py-6"><Copy/><Copy/><Copy/></div>
         <div className="skeleton-card p-7"><Fields count={2}/></div>
       </div>}

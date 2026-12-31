@@ -9,7 +9,7 @@ export default function MobileBottomNav() {
   const { isLoggedIn, isOwner } = useAuth()
 
   // Hide on admin, auth, and dashboard pages
-  const hidden = ['/admin', '/auth', '/dashboard'].some(p => pathname.startsWith(p))
+  const hidden = ['/store/', '/admin', '/auth', '/dashboard'].some(p => pathname.startsWith(p))
   if (hidden || ["/about","/contact","/how-it-works","/faq"].includes(pathname) || /^\/businesses\/[^/]+$/.test(pathname)) return null
 
   const customerNav = [

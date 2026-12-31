@@ -363,3 +363,42 @@ html:not(.dark) body>main:has(.paper,.state-panel) {background:#f3f7f5}
 @media (prefers-reduced-motion: reduce) {
   .skeleton, .animate-pulse {animation:none}
 }
+
+.workshop :is(input:not([type=checkbox],[type=file],[type=radio]),textarea,select) {
+  width:100%;min-height:52px;border:2px solid #b9ccc3;border-radius:10px;font-size:16px;text-indent:2px
+}
+.workshop :is(input,textarea,select):focus {border-color:#099f79;outline:1px solid #099f79}
+.workshop textarea {min-height:124px;padding:14px 18px}
+.workshop :is(label,h3) {font-size:15px;font-weight:600;color:inherit}
+.workshop h3 {font-size:22px}
+.workshop section>.mb-5>div:first-child {display:none}
+.workshop form>.chips button:not([aria-pressed=true]) {background:#f3f7f5}
+.workshop form>.chips {flex-wrap:wrap}
+.workshop input[type=checkbox] {accent-color:#099f79}
+.workshop ol li {position:relative}
+.inventory .chips {margin:0}
+.inventory .space-y-0>div:first-child {border:0;border-bottom:1px solid #d6e3dd;border-radius:0;flex-wrap:wrap}
+.inventory .space-y-0 .font-semibold {font-size:18px}
+.inventory .space-y-0 .flex-1 {min-width:115px}
+.billing>div:first-child {padding:28px;background:white!important;border:0!important;border-radius:0}
+.workspace .billing .grid>.border {border:2px solid #b9ccc3;border-radius:14px;min-height:400px}
+.billing li {margin-block:16px}
+.billing button {border-radius:100px;min-height:46px}
+.drawer>.space-y-1>a {font-weight:550;padding:14px 18px;border:0;border-radius:12px;font-size:18px;display:flex}
+.drawer>.space-y-1>a:after {content:'›';margin-left:auto}
+.drawer>.space-y-1>a:is(:hover,[aria-current=page]) {background:#d6eee5;color:#132820}
+@media(min-width:1024px){
+ .workshop ol li:not(:last-child):after {content:'';position:absolute;top:56px;height:32px;left:17px;border-left:2px solid #d6e3dd}
+}
+@media(max-width:767px){
+ .business[data-store=true] .gallery {height:150px}
+ .business[data-store=true] .monogram {position:relative;margin-bottom:14px}
+ .business[data-store=true] .catalog {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-bottom:90px}
+ .business[data-store=true] .catalog button>div:first-child {aspect-ratio:1.04}
+ .business[data-store=true] .catalog button>.p-3 {padding:12px 10px 18px}
+ .business[data-store=true] .catalog .truncate {font-size:14px}
+ .business[data-store=true] .catalog :is(.line-clamp-1,.justify-between>span) {display:none}
+ .business[data-store=true] .catalog .justify-between {padding-right:34px}
+ .business[data-store=true] .tabs {justify-content:space-between;gap:8px;font-size:14px}
+}
+@media(max-width:767px){.store-loading>.grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}

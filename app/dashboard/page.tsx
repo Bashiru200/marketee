@@ -53,14 +53,14 @@ type TabId   = 'overview' | 'listing' | 'products' | 'analytics' | 'locations' |
 // ── Sidebar nav items ─────────────────────────────────────────────────────
 const NAV_ITEMS: { id: TabId; label: string; icon: React.ElementType; feature?: Feature; planRequired?: PlanId }[] = [
   { id:'overview',   label:'Overview',    icon: LayoutDashboard },
-  { id:'listing',    label:'Listing',     icon: Edit            },
+  { id:'listing',    label:'Profile',     icon: Edit            },
   { id:'products',   label:'Products',    icon: Package,      feature:'products',           planRequired:'growth'    },
-  { id:'analytics',  label:'Analytics',   icon: BarChart2,    feature:'analytics_basic',    planRequired:'growth'    },
+  { id:'analytics',  label:'Insights',   icon: BarChart2,    feature:'analytics_basic',    planRequired:'growth'    },
   { id:'locations',  label:'Locations',   icon: MapPin,       feature:'multiple_locations', planRequired:'pro_store' },
   { id:'promotions', label:'Promotions',  icon: Tag,          feature:'promotions',         planRequired:'pro_store' },
   { id:'enquiries',  label:'Enquiries',   icon: Mail,         feature:'lead_enquiry_form',  planRequired:'pro_store' },
   { id:'reviews',    label:'Reviews',     icon: Star            },
-  { id:'upgrade',    label:'Upgrade',     icon: Crown           },
+  { id:'upgrade',    label:'Billing',     icon: Crown           },
 ]
 
 // ── Plan helpers ──────────────────────────────────────────────────────────
@@ -563,7 +563,7 @@ export default function DashboardPage() {
       </div>
 
       <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#cbdad4] flex justify-around text-xs py-5 lg:hidden">
-        {(['overview','listing','products','reviews'] as const).map(id=><button className="capitalize aria-pressed:text-emerald-700" key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{id==='listing'?'Profile':id}</button>)}
+        {(['overview','products','reviews','analytics'] as const).map(id=><button className="capitalize aria-pressed:text-emerald-700" key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{id==='analytics'?'Insights':id}</button>)}
         <button onClick={()=>setMobileOpen(true)}>More</button>
       </nav>
       <div className="px-4 pt-6 pb-24 lg:p-0">
@@ -583,7 +583,7 @@ export default function DashboardPage() {
                   currentUrl={avatarUrl} onUpload={handleAvatarUpload} shape="circle" />
                 <div>
                   <h1 className="text-xl font-bold text-gray-900">
-                    {tab==='listing'?'Edit profile':profile?.name?.split(' ')[0] ? `Welcome, ${profile.name.split(' ')[0]}` : 'Dashboard'}
+                    {tab==='upgrade'?'Subscription and billing':tab==='products'?'Products':tab==='analytics'?'Insights':tab==='listing'?'Edit profile':profile?.name?.split(' ')[0] ? `Welcome, ${profile.name.split(' ')[0]}` : 'Dashboard'}
                   </h1>
                   <p className="text-sm text-gray-400">{biz.name}</p>
                 </div>
@@ -1063,13 +1063,13 @@ export default function DashboardPage() {
 
             {/* ── UPGRADE ── */}
             {tab === 'upgrade' && (
-              <div className="space-y-6">
+              <div className="billing space-y-6">
                 {/* Current plan banner */}
                 <div className="rounded-2xl p-4 flex items-center justify-between gap-3"
                   style={{ background:'#f0faf6', border:'1px solid #9FE1CB' }}>
                   <div>
                     <p className="font-semibold text-gray-900">
-                      You are on the <strong>{planLabel(plan)}</strong> plan
+                      Current plan <strong className="block text-3xl">{planLabel(plan)}</strong>
                     </p>
                     <p className="text-xs text-gray-500 mt-0.5">
                       {plan === 'pro_store' ? 'You have access to all Markeetee features.'
@@ -1107,7 +1107,8 @@ export default function DashboardPage() {
 
                 {/* Plan cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                  {getPlans(biz.plan).map(p => {
+                  {getPlans(plan).map(item => {
+ const p={...item,highlight:false}
                     const price = billing === 'annual' ? p.annualPrice : p.monthlyPrice
                     const annualNote = billing === 'annual' && p.monthlyPrice > 0 ? `Billed $${p.annualPrice * 12}/year` : ''
                     return (
@@ -1115,7 +1116,7 @@ export default function DashboardPage() {
                         style={p.highlight
                           ? { background:'#085041', borderColor:'#085041', color:'white' }
                           : p.current
-                          ? { background:'#f9fafb', borderColor:'#1D9E75', borderWidth:2 }
+                          ? { background:'#d6eee5', borderColor:'#1D9E75', borderWidth:2 }
                           : { background:'white', borderColor:'#F3F4F6' }}>
                         <div className="flex items-center gap-2 mb-3">
                           {p.highlight && <div className="text-xs font-bold bg-amber-400 text-amber-900 px-2.5 py-0.5 rounded-full">Popular</div>}
@@ -1158,6 +1159,8 @@ export default function DashboardPage() {
                   })}
                 </div>
 
+ <div className="grid md:grid-cols-2 gap-6"><section className="p-6 bg-white"><h2>Payment method and invoices</h2>{plan!=='starter'?<button disabled={portalLoad} onClick={handlePortal} className="mt-6 bg-[#f3f7f5] px-6 py-4 rounded-full">Manage payments and receipts in Stripe</button>:<p>No paid subscription required.</p>}</section>
+ <section className="p-6 bg-white"><h2>Business details</h2>{biz.name}<p>{biz.city}</p><button className="mt-6 text-emerald-700" onClick={()=>setTab('listing')}>Edit profile</button></section></div>
                 <div className="rounded-2xl border border-gray-100 p-5 bg-gray-50 text-center">
                   <p className="text-sm text-gray-600 mb-1">Need help or want to pay by bank transfer?</p>
                   <a href="mailto:hello@markeetee.com" className="text-sm font-semibold" style={{ color:'#1D9E75' }}>

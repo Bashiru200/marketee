@@ -1,43 +1,47 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  Building2, CheckCircle2, XCircle,
-  Loader2, Eye, MessageSquare, Search, X
-} from 'lucide-react'
+import { Building2, CheckCircle2, XCircle, Loader2, Eye, MessageSquare, Search, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useAuditLog } from '@/lib/useAuditLog'
 import Link from 'next/link'
 
 interface Claim {
-  id:          string
-  status:      'pending' | 'approved' | 'rejected'
-  message:       string | null
+  id: string
+  status: 'pending' | 'approved' | 'rejected'
+  message: string | null
   phone_verified: boolean
   verification_channel: 'sms' | 'email' | null
-  created_at:  string
+  created_at: string
   reviewed_at: string | null
-  businesses:  { id: string; name: string; city: string | null; cover_image: string | null; owner_id: string | null } | null
-  profiles:    { name: string | null; email: string | null; avatar_url: string | null } | null
+  businesses: {
+    id: string
+    name: string
+    city: string | null
+    cover_image: string | null
+    owner_id: string | null
+  } | null
+  profiles: { name: string | null; email: string | null; avatar_url: string | null } | null
 }
 
 const STATUS_STYLES = {
-  pending:  { label:'Pending',  color:'#D97706', bg:'#FEF3C7' },
-  approved: { label:'Approved', color:'#1D9E75', bg:'#E1F5EE' },
-  rejected: { label:'Rejected', color:'#EF4444', bg:'#FEE2E2' },
+  pending: { label: 'Pending', color: '#D97706', bg: '#FEF3C7' },
+  approved: { label: 'Approved', color: '#1D9E75', bg: '#E1F5EE' },
+  rejected: { label: 'Rejected', color: '#EF4444', bg: '#FEE2E2' },
 }
 
-export default function BusinessClaimsManager({initialQuery = ''}: {initialQuery?: string}) {
+export default function BusinessClaimsManager({ initialQuery = '' }: { initialQuery?: string }) {
   const supabase = useMemo(() => createClient(), [])
-  const { log }  = useAuditLog()
+  const { log } = useAuditLog()
 
-  const [claims,   setClaims]   = useState<Claim[]>([])
-  const [loading,  setLoading]  = useState(true)
+  const [claims, setClaims] = useState<Claim[]>([])
+  const [loading, setLoading] = useState(true)
   const [updating, setUpdating] = useState<string | null>(null)
-  const [toast,    setToast]    = useState<string | null>(null)
-  const [filter,   setFilter]   = useState<'all' | 'pending' | 'approved' | 'rejected'>('pending')
-  const [query,    setQuery]    = useState(initialQuery)
+  const [toast, setToast] = useState<string | null>(null)
+  const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('pending')
+  const [query, setQuery] = useState(initialQuery)
   const [expanded, setExpanded] = useState<string | null>(null)
 
+  const [note, setNote] = useState('')
   function showToast(msg: string) {
     setToast(msg)
     setTimeout(() => setToast(null), 3000)
@@ -47,11 +51,13 @@ export default function BusinessClaimsManager({initialQuery = ''}: {initialQuery
     setLoading(true)
     const { data } = await supabase
       .from('business_claims')
-      .select(`
+      .select(
+        `
         id, status, message, phone_verified, verification_channel, created_at, reviewed_at,
         businesses(id, name, city, cover_image, owner_id),
         profiles(name, email, avatar_url)
-      `)
+      `,
+      )
       .order('created_at', { ascending: false })
     setClaims((data ?? []) as Claim[])
     setLoading(false)
@@ -73,7 +79,7 @@ export default function BusinessClaimsManager({initialQuery = ''}: {initialQuery
     const { error } = await supabase
       .from('business_claims')
       .update({
-        status:      decision,
+        status: decision,
         reviewed_at: new Date().toISOString(),
       })
       .eq('id', claim.id)
@@ -94,64 +100,65 @@ export default function BusinessClaimsManager({initialQuery = ''}: {initialQuery
         .single()
 
       if (profile) {
-        await supabase.from('businesses')
-          .update({ owner_id: profile.id })
-          .eq('id', claim.businesses.id)
+        await supabase.from('businesses').update({ owner_id: profile.id }).eq('id', claim.businesses.id)
 
-        await supabase.from('profiles')
+        await supabase
+          .from('profiles')
           .update({ role: 'owner', business_id: claim.businesses.id })
           .eq('id', profile.id)
       }
     }
 
-    setClaims(cs => cs.map(c => c.id === claim.id
-      ? { ...c, status: decision, reviewed_at: new Date().toISOString() }
-      : c
-    ))
+    setClaims((cs) =>
+      cs.map((c) => (c.id === claim.id ? { ...c, status: decision, reviewed_at: new Date().toISOString() } : c)),
+    )
 
     await log({
-      action:      decision === 'approved' ? 'verify_business' : 'unverify_business',
-      entityType:  'business',
-      entityId:    claim.businesses?.id,
-      entityName:  claim.businesses?.name,
-      details:     { claim_id: claim.id, claimant: claim.profiles?.email ?? '', decision },
+      action: decision === 'approved' ? 'verify_business' : 'unverify_business',
+      entityType: 'business',
+      entityId: claim.businesses?.id,
+      entityName: claim.businesses?.name,
+      details: { claim_id: claim.id, claimant: claim.profiles?.email ?? '', decision },
     })
 
-    showToast(decision === 'approved'
-      ? `✓ Claim approved — ${claim.businesses?.name} linked to ${claim.profiles?.email}`
-      : `Claim rejected`
+    showToast(
+      decision === 'approved'
+        ? `✓ Claim approved — ${claim.businesses?.name} linked to ${claim.profiles?.email}`
+        : `Claim rejected`,
     )
     setUpdating(null)
   }
 
-  const pendingCount  = claims.filter(c => c.status === 'pending').length
-  const filtered = claims.filter(c => {
+  const pendingCount = claims.filter((c) => c.status === 'pending').length
+  const filtered = claims.filter((c) => {
     const mf = filter === 'all' ? true : c.status === filter
-    const mq = !query
-      || (c.businesses?.name ?? '').toLowerCase().includes(query.toLowerCase())
-      || (c.profiles?.email  ?? '').toLowerCase().includes(query.toLowerCase())
+    const mq =
+      !query ||
+      (c.businesses?.name ?? '').toLowerCase().includes(query.toLowerCase()) ||
+      (c.profiles?.email ?? '').toLowerCase().includes(query.toLowerCase())
     return mf && mq
   })
 
-  if (loading) return (
-    <div className="space-y-3">
-      {[1,2,3].map(i => (
-        <div key={i} className="bg-white rounded-2xl border border-gray-100 p-5">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 skeleton rounded-xl" />
-            <div className="flex-1 space-y-2">
-              <div className="h-4 w-48 skeleton rounded" />
-              <div className="h-3 w-64 skeleton rounded" />
+  const activeClaim = filtered.find((c) => c.id === expanded) || filtered[0]
+  if (loading)
+    return (
+      <div className="space-y-3">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="bg-white rounded-2xl border border-gray-100 p-5">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 skeleton rounded-xl" />
+              <div className="flex-1 space-y-2">
+                <div className="h-4 w-48 skeleton rounded" />
+                <div className="h-3 w-64 skeleton rounded" />
+              </div>
             </div>
           </div>
-        </div>
-      ))}
-    </div>
-  )
+        ))}
+      </div>
+    )
 
   return (
     <div className="space-y-6">
-
       {toast && (
         <div className="fixed bottom-6 right-6 z-50 bg-gray-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg">
           {toast}
@@ -161,13 +168,15 @@ export default function BusinessClaimsManager({initialQuery = ''}: {initialQuery
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-semibold text-gray-900">Business claims</h3>
+          <h3 className="font-semibold text-gray-900">Business approvals</h3>
           <p className="text-sm text-gray-400 mt-0.5">
-            {pendingCount > 0
-              ? <span className="text-amber-600 font-medium">{pendingCount} pending review</span>
-              : 'No pending claims'
-            }
-            {' · '}{claims.length} total
+            {pendingCount > 0 ? (
+              <span className="text-amber-600 font-medium">{pendingCount} pending review</span>
+            ) : (
+              'No pending claims'
+            )}
+            {' · '}
+            {claims.length} total
           </p>
         </div>
       </div>
@@ -176,19 +185,26 @@ export default function BusinessClaimsManager({initialQuery = ''}: {initialQuery
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex items-center gap-2 flex-1 bg-white border border-gray-200 rounded-xl px-3 py-2">
           <Search size={14} className="text-gray-400 flex-shrink-0" />
-          <input value={query} onChange={e => setQuery(e.target.value)}
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by business name or claimant email"
-            className="flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400" />
-          {query && <button onClick={() => setQuery('')}><X size={13} className="text-gray-400" /></button>}
+            className="flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400"
+          />
+          {query && (
+            <button onClick={() => setQuery('')}>
+              <X size={13} className="text-gray-400" />
+            </button>
+          )}
         </div>
         <div className="flex gap-1 bg-white border border-gray-200 rounded-xl p-1">
-          {(['all','pending','approved','rejected'] as const).map(f => (
-            <button key={f} onClick={() => setFilter(f)}
+          {(['all', 'pending', 'approved', 'rejected'] as const).map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
               className="px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors"
-              style={filter === f
-                ? { background:'#085041', color:'white' }
-                : { color:'#6B7280' }
-              }>
+              style={filter === f ? { background: '#085041', color: 'white' } : { color: '#6B7280' }}
+            >
               {f}
               {f === 'pending' && pendingCount > 0 && (
                 <span className="ml-1.5 bg-amber-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">
@@ -207,120 +223,94 @@ export default function BusinessClaimsManager({initialQuery = ''}: {initialQuery
           <p className="text-sm text-gray-400">No claims found</p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {filtered.map(claim => {
-            const style = STATUS_STYLES[claim.status]
-            return (
-              <div key={claim.id}
-                className="bg-white rounded-2xl border border-gray-100 overflow-hidden"
-                style={{ borderLeftWidth:'3px', borderLeftColor: style.color }}>
-
-                <div className="flex items-center gap-4 p-5">
-                  {/* Business thumbnail */}
-                  <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0">
-                    {claim.businesses?.cover_image
-                          // eslint-disable-next-line @next/next/no-img-element -- Admin thumbnails render arbitrary stored business image URLs.
-                      ? <img src={claim.businesses.cover_image} alt=""
-                          className="w-full h-full object-cover" />
-                      : <div className="w-full h-full flex items-center justify-center text-xl"
-                          style={{ background:'#E1F5EE' }}>🏪</div>
-                    }
-                  </div>
-
-                  {/* Info */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm font-semibold text-gray-900">{claim.businesses?.name}</p>
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-                        style={{ background: style.bg, color: style.color }}>
-                        {style.label}
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-400 mt-0.5">
-                      Claimed by <strong>{claim.profiles?.name ?? claim.profiles?.email}</strong>
-                      {claim.businesses?.city ? ` · ${claim.businesses.city}` : ''}
-                    </p>
-                    <p className="text-xs text-gray-400">
-                      Submitted {new Date(claim.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
-                      {claim.reviewed_at && ` · Reviewed ${new Date(claim.reviewed_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`}
-                    </p>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    {/* View listing */}
-                    {claim.businesses && (
-                      <Link href={`/businesses/${claim.businesses.id}`} target="_blank"
-                        className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:border-green-300 hover:text-green-600 transition-colors">
-                        <Eye size={14} />
-                      </Link>
-                    )}
-
-                    {/* View message */}
-                    {/* Phone verified badge */}
-                    {(claim.phone_verified || claim.verification_channel) && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full"
-                        style={{ background:'#E1F5EE', color:'#085041' }}>
-                        {claim.verification_channel === 'email' ? 'Email verified' : 'Phone verified'}
-                      </span>
-                    )}
-                    {!claim.phone_verified && !claim.verification_channel && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full"
-                        style={{ background:'#FEF3C7', color:'#92400E' }}>
-                        ⚠ Unverified
-                      </span>
-                    )}
-
-                    {claim.message && (
+        <div className="grid gap-6 items-start lg:grid-cols-[39fr_61fr] workshop">
+          <div className="space-y-4">
+            {filtered.map((c) => (
+              <button
+                key={c.id}
+                aria-pressed={c.id === activeClaim.id}
+                className="flex items-center gap-4 text-left w-full bg-white aria-pressed:bg-[#d6eee5]"
+                onClick={() => {
+                  setExpanded(c.id)
+                  setNote('')
+                  if(window.innerWidth<1024)requestAnimationFrame(()=>document.getElementById('claim-detail')?.scrollIntoView())
+                }}
+              >
+                {c.businesses?.cover_image ? (
+                  <img className="size-27 object-cover" src={c.businesses.cover_image} alt="" />
+                ) : (
+                  <span className="size-27 bg-[#edf4f0]" />
+                )}
+                <span>
+                  <strong>{c.businesses?.name}</strong>
+                  <small className="block my-2">{c.profiles?.name}</small>
+                  <small>Submitted {new Date(c.created_at).toLocaleDateString()}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+          {[activeClaim].map((c) => (
+            <article id="claim-detail" key={c.id} className="bg-white">
+              {c.businesses?.cover_image && (
+                <img src={c.businesses.cover_image} alt="" className="w-full h-58 object-cover" />
+              )}
+              <div className="p-7 space-y-5">
+                <h2>{c.businesses?.name}</h2>
+                <p>
+                  {c.businesses?.city} · {c.profiles?.name} · {c.profiles?.email}
+                </p>
+                <hr />
+                <strong>Verification checklist</strong>
+                <p>
+                  {c.phone_verified ? '✓' : '○'} Contact verified {c.verification_channel}
+                </p>
+                <p>{c.businesses?.owner_id ? 'Already linked to an owner' : 'No linked owner'}</p>
+                <p>{c.message}</p>
+                {c.status === 'pending' && (
+                  <>
+                    <label>
+                      Note to owner for information request
+                      <textarea
+                        value={expanded === c.id ? note : ''}
+                        onChange={(e) => {
+                          setExpanded(c.id)
+                          setNote(e.target.value)
+                        }}
+                      />
+                    </label>
+                    <div className="flex flex-wrap items-center gap-5">
                       <button
-                        onClick={() => setExpanded(expanded === claim.id ? null : claim.id)}
-                        className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:border-blue-300 hover:text-blue-600 transition-colors">
-                        <MessageSquare size={14} />
+                        className="rounded-full bg-[#099f79] text-white px-8 py-4"
+                        disabled={!!updating}
+                        onClick={() => handleDecision(c, 'approved')}
+                      >
+                        Approve
                       </button>
-                    )}
-
-                    {/* Approve / Reject — only for pending */}
-                    {claim.status === 'pending' && (
-                      <>
-                        <button
-                          onClick={() => handleDecision(claim, 'approved')}
-                          disabled={!!updating}
-                          title="Approve claim"
-                          className="w-8 h-8 flex items-center justify-center rounded-lg border transition-colors"
-                          style={{ background:'#E1F5EE', borderColor:'#1D9E75', color:'#1D9E75' }}>
-                          {updating === claim.id + 'approved'
-                            ? <Loader2 size={13} className="animate-spin" />
-                            : <CheckCircle2 size={14} />
+                      {c.profiles?.email && (
+                        <a
+                          href={
+                            'mailto:' +
+                            encodeURIComponent(c.profiles.email) +
+                            '?subject=Business%20claim&body=' +
+                            encodeURIComponent(expanded === c.id ? note : '')
                           }
-                        </button>
-                        <button
-                          onClick={() => handleDecision(claim, 'rejected')}
-                          disabled={!!updating}
-                          title="Reject claim"
-                          className="w-8 h-8 flex items-center justify-center rounded-lg border transition-colors"
-                          style={{ background:'#FEE2E2', borderColor:'#EF4444', color:'#EF4444' }}>
-                          {updating === claim.id + 'rejected'
-                            ? <Loader2 size={13} className="animate-spin" />
-                            : <XCircle size={14} />
-                          }
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {/* Expanded message */}
-                {expanded === claim.id && claim.message && (
-                  <div className="mx-5 mb-5 px-4 py-3 rounded-xl bg-gray-50 border border-gray-100">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
-                      Claimant message
-                    </p>
-                    <p className="text-sm text-gray-700 leading-relaxed">{claim.message}</p>
-                  </div>
+                        >
+                          Request info
+                        </a>
+                      )}
+                      <button
+                        disabled={!!updating}
+                        className="text-red-700"
+                        onClick={() => handleDecision(c, 'rejected')}
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </>
                 )}
               </div>
-            )
-          })}
+            </article>
+          ))}
         </div>
       )}
     </div>

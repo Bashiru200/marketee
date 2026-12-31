@@ -125,7 +125,7 @@ const NAV_TABS: {
   { id: 'announcements', label: 'Announcements', icon: Megaphone, permission: '__super_admin__' },
   { id: 'flags', label: 'Feature flags', icon: Zap, permission: '__super_admin__' },
   { id: 'broadcast', label: 'Send email', icon: Mail, permission: '__super_admin__' },
-  { id: 'claims', label: 'Claims', icon: Building2, permission: 'manage_businesses' },
+  { id: 'claims', label: 'Approvals', icon: Building2, permission: 'manage_businesses' },
   { id: 'reports', label: 'Reports', icon: Flag, permission: 'moderate_reviews' },
   { id: 'beta', label: 'Beta & Waitlist', icon: Users, permission: '__super_admin__' },
   { id: 'agents', label: 'Agents', icon: Users, permission: '__super_admin__' },
@@ -565,7 +565,7 @@ export default function AdminPage() {
                 listings={()=>{navigate('businesses'); updateFilters('',defaults)}}
                 flagged={()=>{navigate('reviews');setFlaggedOnly(true)}}/>)}
           {current?.id === 'businesses' && !allowed && <p>Select an authorised section from the admin menu.</p>}
-          {current?.id === 'users' && <UserManagement key={searchVersion} initialQuery={searchText} />}
+          {current?.id === 'users' && <>{isSuperAdmin&&<button className="block ml-auto bg-[#099f79] text-white px-8 py-3 rounded-full" onClick={()=>navigate("admins")}>Invite admin</button>}<UserManagement key={searchVersion} initialQuery={searchText} /></>}
           {current?.id === 'reviews' && <ReviewModeration key={searchVersion} initialQuery={searchText} flaggedOnly={flaggedOnly} />}
           {current?.id === 'analytics' && <PlatformAnalytics />}
           {current?.id === 'imports' && <ImportRuns />}

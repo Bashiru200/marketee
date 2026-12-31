@@ -592,7 +592,8 @@ export default function SearchClient({
       </div>
       {/* Filter panel */}
       {showFilters && (
-        <div className="bg-white dark:bg-[#101b17] rounded-2xl border border-[#E7DDCA] dark:border-[#20362d] p-5 mb-6 shadow-sm dark:shadow-black/20">
+        <div className="max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-50 max-sm:overflow-auto max-sm:max-h-[90dvh] bg-white dark:bg-[#101b17] rounded-2xl border border-[#E7DDCA] dark:border-[#20362d] p-5 mb-6 shadow-sm dark:shadow-black/20">
+<div className="flex justify-between mb-6 sm:hidden"><strong>Filters</strong><button onClick={clearAll}>Reset</button></div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
 
             {/* Category */}
@@ -678,6 +679,7 @@ export default function SearchClient({
               </button>
             </div>
           )}
+<button className="sm:hidden bg-[#099f79] text-white py-4 w-full rounded-full mt-6" onClick={()=>setShowFilters(false)}>Show {openOnly?visible.length:total} results</button>
         </div>
       )}
 

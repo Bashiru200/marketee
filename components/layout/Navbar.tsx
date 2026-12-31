@@ -205,7 +205,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[#E7DDCA] bg-[#FBF7EF] dark:border-[#20362d] dark:bg-[#081913]">
+        <div className="drawer lg:hidden fixed left-0 top-18 bottom-0 w-full max-w-[390px] overflow-auto bg-white shadow-xl pb-24 dark:border-[#20362d] dark:bg-[#081913]">
           {isLoggedIn && (
             <div className="px-4 py-4 border-b border-gray-100 flex items-center gap-3" style={{ background: '#f0faf6' }}>
               {profile?.avatar_url ? (
@@ -218,7 +218,7 @@ export default function Navbar() {
               )}
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-gray-900 truncate">{profile?.name ?? displayName}</p>
-                <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+                <p className="text-xs text-gray-500 truncate">{user?.email}</p><Link href="/account/profile" onClick={()=>setMobileOpen(false)}>View profile ›</Link>
                 <span className="inline-block text-[10px] font-medium px-2 py-0.5 rounded-full mt-0.5 capitalize"
                   style={{ background: isOwner ? '#1D9E75' : '#E1F5EE', color: isOwner ? '#fff' : '#085041' }}>
                   {isOwner ? 'Business owner' : 'Customer'}
@@ -228,7 +228,7 @@ export default function Navbar() {
           )}
 
           <div className="px-4 py-3 space-y-1">
-            <Link href="/search" onClick={() => setMobileOpen(false)}
+            <Link aria-current={pathname==="/search"?"page":undefined} href="/search" onClick={() => setMobileOpen(false)}
               className="flex items-center gap-2 py-2.5 text-sm font-medium text-[#31594E] border-b border-[#E7DDCA] dark:border-[#20362d] dark:text-[#b8cec5]">
               <Search size={14} className="text-[#085041]" /> Explore businesses
             </Link>
