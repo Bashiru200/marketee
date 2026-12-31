@@ -1,26 +1,27 @@
 'use client'
+import { Cards, Rows } from '@/components/ui/Skeletons'
 import { cuisines } from '@/lib/cuisines'
 import { businessKeywordFilters } from '@/lib/businessKeywords'
 import { AFRICAN_FLAGS } from '@/lib/africanFlags'
 import { useState, useEffect, useRef, useCallback } from 'react'
-import type { ElementType } from 'react'
+import { DirectoryCard, isOpen, useLocalHours } from '@/components/businesses/DirectoryCards'
 import { useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
   Search, X, MapPin, Star, BadgeCheck,
   SlidersHorizontal, Loader2, ChevronDown,
-  Store, Utensils, ShoppingBag, Scissors, Shirt,
-  Leaf, Music, Palette, Wrench
+
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { rankBusinesses } from '@/lib/businessRanking'
-import SaveButton from '@/components/ui/SaveButton'
+
 
 // ── Types ─────────────────────────────────────────────────────────────────
 interface Business {
   id: string; name: string; category: string | null; subcategory: string | null
   description: string | null; city: string | null; state: string | null
+  hours_open: string | null; days_open: string[] | null
   cover_image: string | null; rating: number; review_count: number
   price_range: string | null; tags: string[] | null; country: string | null
   verified: boolean; premium: boolean; featured: boolean
@@ -70,148 +71,12 @@ interface Props {
 // ── Constants ─────────────────────────────────────────────────────────────
 
 
-const GRADIENTS: Record<string, string> = {
-  food:'linear-gradient(135deg,#c5eadb,#9fdcc3)',
-  restaurant:'linear-gradient(135deg,#EEEDFE,#AFA9EC)',
-  fashion:'linear-gradient(135deg,#FAEEDA,#FAC775)',
-  beauty:'linear-gradient(135deg,#FBEAF0,#ED93B1)',
-  herbs:'linear-gradient(135deg,#EAF3DE,#C0DD97)',
-  music:'linear-gradient(135deg,#FAECE7,#F0997B)',
-  crafts:'linear-gradient(135deg,#E6F1FB,#85B7EB)',
-  services:'linear-gradient(135deg,#F1EFE8,#B4B2A9)',
-  nightlife:'linear-gradient(135deg,#2D1B69,#6B46C1)',
-}
-
 const SORT_OPTIONS = [
   { value:'featured', label:'Featured first' },
   { value:'rating',   label:'Highest rated'  },
   { value:'newest',   label:'Newest first'   },
   { value:'reviews',  label:'Most reviewed'  },
 ]
-
-const CATEGORY_META: Record<string, { label: string; icon: ElementType; tone: string }> = {
-  food:       { label:'Food & Groceries', icon: ShoppingBag, tone:'#0F6E56' },
-  restaurant: { label:'Restaurants',      icon: Utensils,    tone:'#7C3AED' },
-  fashion:   { label:'Fashion',          icon: Shirt,       tone:'#B45309' },
-  beauty:    { label:'Beauty & Hair',    icon: Scissors,    tone:'#BE185D' },
-  herbs:     { label:'Herbs & Wellness', icon: Leaf,        tone:'#4D7C0F' },
-  music:     { label:'Music & Arts',     icon: Music,       tone:'#C2410C' },
-  crafts:    { label:'Crafts & Decor',   icon: Palette,     tone:'#0369A1' },
-  services:  { label:'Services',         icon: Wrench,      tone:'#475569' },
-  nightlife: { label:'Bars & Nightlife', icon: Store,       tone:'#5B21B6' },
-}
-
-function getCategoryMeta(category: string | null) {
-  return CATEGORY_META[category ?? ''] ?? { label: category ?? 'Business', icon: Store, tone:'#085041' }
-}
-
-function BusinessImageFallback({ business }: { business: Business }) {
-  const meta = getCategoryMeta(business.category)
-  const Icon = meta.icon
-
-  return (
-    <div className="flex h-full w-full items-center justify-center" style={{ background: GRADIENTS[business.category ?? ''] ?? GRADIENTS.services }}>
-      <div className="flex h-20 w-20 items-center justify-center rounded-3xl border border-white/50 bg-white/80 shadow-lg backdrop-blur-sm">
-        <Icon size={34} style={{ color: meta.tone }} aria-hidden="true" />
-      </div>
-    </div>
-  )
-}
-
-// ── Card component ────────────────────────────────────────────────────────
-function BizCard({ b }: { b: Business }) {
-  const meta = getCategoryMeta(b.category)
-
-  return (
-    <article className="group overflow-hidden rounded-3xl border border-[#E7DDCA] bg-[#FFFDF8] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#9FDCC3] hover:shadow-xl hover:shadow-[#085041]/10 dark:border-[#20362d] dark:bg-[#101b17] dark:shadow-black/20 dark:hover:border-[#9FE1CB]/45">
-      {/* Cover */}
-      <Link href={`/businesses/${b.id}`} className="relative block h-48 overflow-hidden bg-gray-100 outline-none focus:ring-2 focus:ring-[#085041] focus:ring-offset-2 dark:bg-[#0c1713] dark:focus:ring-[#9FE1CB] dark:focus:ring-offset-[#07130f]">
-        {b.cover_image ? (
-          <Image
-            src={b.cover_image}
-            alt={b.name}
-            fill
-            sizes="(max-width:640px) 100vw,(max-width:1024px) 50vw,33vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-          />
-        ) : <BusinessImageFallback business={b} />}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
-
-        {/* Badges */}
-        <div className="absolute left-3 top-3 flex gap-1.5">
-          {b.featured && (
-            <span className="rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm">
-              Featured
-            </span>
-          )}
-          {b.verified && (
-            <span className="flex items-center gap-0.5 rounded-full px-2.5 py-1 text-[10px] font-bold text-white shadow-sm"
-              style={{ background:'#1D9E75' }}>
-              <BadgeCheck size={9} /> Verified
-            </span>
-          )}
-        </div>
-
-        <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <span className="inline-flex max-w-full items-center rounded-full bg-white/92 px-2.5 py-1 text-[11px] font-bold text-[#085041] shadow-sm dark:bg-[#10231d]/92 dark:text-[#9FE1CB]">
-              <span className="truncate">{b.subcategory ?? meta.label}</span>
-            </span>
-          </div>
-          {b.country && (
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/95 text-sm shadow dark:bg-[#10231d]/95">
-              {AFRICAN_FLAGS[b.country] ?? '🌍'}
-            </div>
-          )}
-        </div>
-      </Link>
-
-      {/* Info */}
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <Link
-              href={`/businesses/${b.id}`}
-              className="line-clamp-1 text-lg font-bold text-gray-950 transition-colors hover:text-[#085041] dark:text-gray-100"
-            >
-              {b.name}
-            </Link>
-            <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-              <MapPin size={12} className="shrink-0 text-[#1D9E75]" />
-              <span className="truncate">
-                {[b.city, b.state].filter(Boolean).join(', ') || 'Location available on profile'}
-              </span>
-            </p>
-          </div>
-          <SaveButton businessId={b.id} size="sm" />
-        </div>
-
-        <div className="mt-4 flex items-center justify-between gap-3 border-t border-gray-100 pt-4 dark:border-[#20362d]">
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5" aria-label={`${b.rating ?? 0} out of 5 stars`}>
-              <Star size={14} className="fill-amber-400 text-amber-400" />
-              <span className="text-sm font-bold text-gray-900 dark:text-gray-100">
-                {b.rating > 0 ? b.rating.toFixed(1) : 'New'}
-              </span>
-              <span className="text-xs text-gray-400">({b.review_count ?? 0})</span>
-            </div>
-            {b.price_range && (
-              <p className="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">{b.price_range}</p>
-            )}
-          </div>
-
-          <Link
-            href={`/businesses/${b.id}`}
-            className="shrink-0 rounded-xl bg-[#085041] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#053528] focus:outline-none focus:ring-2 focus:ring-[#085041] focus:ring-offset-2 dark:bg-[#1D9E75] dark:text-[#03110d] dark:hover:bg-[#9FE1CB] dark:focus:ring-[#9FE1CB] dark:focus:ring-offset-[#07130f]"
-          >
-            View
-          </Link>
-        </div>
-      </div>
-    </article>
-  )
-}
-
 
 // ── Product card ──────────────────────────────────────────────────────────
 function ProductCard({ p, onOpen }: { p: Product; onOpen: (p: Product) => void }) {
@@ -224,7 +89,7 @@ function ProductCard({ p, onOpen }: { p: Product; onOpen: (p: Product) => void }
 
   return (
     <button type="button"
-      className="bg-[#FFFDF8] dark:bg-gray-800 rounded-2xl border border-[#E7DDCA] dark:border-gray-700 overflow-hidden hover:border-green-200 hover:shadow-md hover:shadow-[#085041]/10 transition-all flex flex-col cursor-pointer text-left w-full"
+      className="bg-white dark:bg-gray-800 rounded-2xl border border-[#E7DDCA] dark:border-gray-700 overflow-hidden hover:border-green-200 hover:shadow-md hover:shadow-[#085041]/10 transition-all flex flex-col cursor-pointer text-left w-full"
       onClick={() => onOpen(p)}>
       {/* Product image */}
       <div className="relative h-44 overflow-hidden bg-[#F8F2E8] dark:bg-gray-700 pointer-events-none">
@@ -247,13 +112,13 @@ function ProductCard({ p, onOpen }: { p: Product; onOpen: (p: Product) => void }
         {((p.like_count ?? 0) > 0 || (p.rating_count ?? 0) > 0) && (
           <div className="absolute bottom-2 left-2 flex gap-1.5 pointer-events-none">
             {(p.rating_count ?? 0) > 0 && (
-              <div className="flex items-center gap-1 bg-[#FFFDF8] dark:bg-gray-800/95 backdrop-blur-sm px-2 py-1 rounded-full">
+              <div className="flex items-center gap-1 bg-white dark:bg-gray-800/95 backdrop-blur-sm px-2 py-1 rounded-full">
                 <Star size={10} fill="#F59E0B" style={{ color: '#F59E0B' }} />
                 <span className="text-[10px] font-semibold text-gray-700 dark:text-gray-300">{p.rating_avg?.toFixed(1)}</span>
               </div>
             )}
             {(p.like_count ?? 0) > 0 && (
-              <div className="flex items-center gap-1 bg-[#FFFDF8] dark:bg-gray-800/95 backdrop-blur-sm px-2 py-1 rounded-full">
+              <div className="flex items-center gap-1 bg-white dark:bg-gray-800/95 backdrop-blur-sm px-2 py-1 rounded-full">
                 <Heart size={10} fill="#D4537E" style={{ color: '#D4537E' }} />
                 <span className="text-[10px] font-semibold text-gray-700 dark:text-gray-300">{p.like_count}</span>
               </div>
@@ -363,8 +228,11 @@ export default function SearchClient({
   const [city,     setCity]     = useState(searchParams.get('city')     ?? '')
   const [cat,      setCat]      = useState(searchParams.get('category') ?? '')
   const [country,  setCountry]  = useState('')
-  const [sort,     setSort]     = useState('featured')
-  const [minRating,setMinRating]= useState(0)
+  const [sort,     setSort]     = useState(searchParams.get('sort') || 'featured')
+  const [minRating,setMinRating]= useState(searchParams.get('rating') === '4' ? 4 : 0)
+  const time = useLocalHours()
+  const [openOnly, setOpenOnly] = useState(false)
+  const visible = openOnly ? businesses.filter(isOpen) : businesses
   const [price,    setPrice]    = useState('')
   const [verified, setVerified] = useState(false)
   const [showFilters,setShowFilters] = useState(false)
@@ -386,7 +254,7 @@ export default function SearchClient({
       .select(`
         id, name, category, subcategory, description,
         address, city, state, zip, country,
-        cover_image, rating, review_count,
+        hours_open, days_open, cover_image, rating, review_count,
         price_range, tags, lat, lng,
         verified, premium, featured, plan, created_at, logo_url, images
       `, { count: 'exact' })
@@ -536,21 +404,36 @@ export default function SearchClient({
   }, [productHasMore, productLoadingMore, productLoading, productPage, fetchProducts])
 
   // ── Active filter count ───────────────────────────────────────────────
-  const activeFilters = [cat, country, price, verified, minRating > 0].filter(Boolean).length
+  const activeFilters = [openOnly, cat, country, price, verified, minRating > 0].filter(Boolean).length
 
   function clearAll() {
     setQuery(''); setCity(''); setCat(''); setCountry('')
-    setPrice(''); setVerified(false); setMinRating(0)
+    setOpenOnly(false); setPrice(''); setVerified(false); setMinRating(0)
   }
 
   const COUNTRIES = ['Nigeria','Ghana','Kenya','Senegal','South Africa','Ethiopia','Cameroon']
 
   return (
-    <div className="min-h-screen bg-[#FBF7EF] px-4 py-8 dark:bg-[#07130f]">
-      <div className="mx-auto max-w-7xl">
+    <div className="min-h-screen bg-[#f3f7f5] text-[#132820] dark:text-white pb-12 dark:bg-[#07130f]">
+      <section className="bg-[#096451] py-7 hidden lg:block">
+        <div className="mx-auto w-[89%] max-w-7xl flex justify-between items-center gap-8">
+          <form className="bg-white text-[#132820] flex items-center rounded-full w-[65%] pl-9 pr-2 py-2 text-lg" onSubmit={e => {
+            e.preventDefault()
+            if (activeTab === 'businesses') void fetchPage(0, true)
+            else void fetchProducts(0, true)
+          }}>
+            <input aria-label="Search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search businesses or products" className="min-w-0 w-[36%] border-r border-[#ccdcd4] py-2 pr-3"/>
+            <input aria-label="Location" value={city} onChange={e => setCity(e.target.value)} placeholder="City, state or ZIP" className="min-w-0 flex-1 px-6"/>
+            <button className="rounded-full bg-[#099f79] py-3.5 px-10 font-semibold text-white">Search</button>
+          </form>
+          <p className="text-white text-lg">{activeTab === 'products' ? productTotal + ' products' : openOnly ? visible.length + ' open in loaded results' : total + ' businesses'}</p>
+        </div>
+      </section>
+      <div className="mx-auto max-w-7xl w-[89%] pt-5 lg:pt-9">
+
 
       {/* Tab switcher */}
-      <div className="flex gap-1 bg-[#FFFDF8] dark:bg-[#101b17] border border-[#E7DDCA] dark:border-[#20362d] rounded-2xl p-1 mb-5 w-fit shadow-sm dark:shadow-black/20">
+      <div className="flex lg:hidden gap-1 bg-white dark:bg-[#101b17] border border-[#E7DDCA] dark:border-[#20362d] rounded-2xl p-1 mb-5 w-fit shadow-sm dark:shadow-black/20">
         {([
           ['businesses', '🏪', 'Businesses'],
           ['products',   '📦', 'Products'  ],
@@ -567,8 +450,8 @@ export default function SearchClient({
       </div>
 
       {/* Search bar */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
-        <div className="flex items-center gap-2 flex-1 bg-[#FFFDF8] dark:bg-[#101b17] border border-[#D9CBB4] dark:border-[#20362d] rounded-xl px-4 py-3 shadow-sm dark:shadow-black/15">
+      <div className="grid grid-cols-[1fr_auto] lg:hidden gap-2 mb-4">
+        <div className="col-span-2 flex items-center gap-2 flex-1 bg-white dark:bg-[#101b17] border border-transparent dark:border-[#20362d] rounded-full px-4 py-3 shadow-sm dark:shadow-black/15">
           <Search size={16} className="text-gray-400 dark:text-gray-500 flex-shrink-0" />
           <input
             list="business-keywords"
@@ -584,7 +467,7 @@ export default function SearchClient({
           </datalist>
           {query && <button onClick={() => setQuery('')}><X size={14} className="text-gray-400 dark:text-gray-500" /></button>}
         </div>
-        <div className="flex items-center gap-2 bg-[#FFFDF8] dark:bg-[#101b17] border border-[#D9CBB4] dark:border-[#20362d] rounded-xl px-4 py-3 shadow-sm dark:shadow-black/15 sm:w-52">
+        <div className="flex items-center gap-2 bg-white dark:bg-[#101b17] border border-transparent dark:border-[#20362d] rounded-full px-4 py-3 shadow-sm dark:shadow-black/15 sm:w-52">
           <MapPin size={14} style={{ color:'#1D9E75' }} className="flex-shrink-0" />
           <input
             value={city}
@@ -596,7 +479,7 @@ export default function SearchClient({
         </div>
         <button
           onClick={() => setShowFilters(!showFilters)}
-          className="flex items-center gap-2 px-4 py-3 rounded-xl border border-[#D9CBB4] bg-[#FFFDF8] dark:bg-[#101b17] text-sm font-medium transition-colors hover:border-green-300 shadow-sm dark:border-[#20362d] dark:text-[#b8cec5] dark:shadow-black/15 dark:hover:border-[#9FE1CB]/45"
+          className="flex items-center gap-2 px-4 py-3 rounded-xl border border-transparent bg-white dark:bg-[#101b17] text-sm font-medium transition-colors hover:border-green-300 shadow-sm dark:border-[#20362d] dark:text-[#b8cec5] dark:shadow-black/15 dark:hover:border-[#9FE1CB]/45"
           style={activeFilters > 0 ? { borderColor:'#1D9E75', color:'#1D9E75', background:'#f0faf6' } : { color:'#374151' }}
         >
           <SlidersHorizontal size={15} />
@@ -611,12 +494,13 @@ export default function SearchClient({
         </button>
       </div>
 
+      {activeTab === 'products' && <button className="hidden lg:block mb-6 font-semibold" onClick={() => setActiveTab('businesses')}>← Business results</button>}
       {/* Products tab content */}
       {activeTab === 'products' && (
         <div>
           {/* Product filters */}
           <div className="flex flex-col sm:flex-row gap-3 mb-5">
-            <div className="flex items-center gap-2 bg-[#FFFDF8] dark:bg-[#101b17] border border-[#D9CBB4] dark:border-[#20362d] rounded-xl px-3 py-2">
+            <div className="flex items-center gap-2 bg-white dark:bg-[#101b17] border border-transparent dark:border-[#20362d] rounded-xl px-3 py-2">
               <span className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide whitespace-nowrap">Max price</span>
               <input type="number" min={0} max={500} step={5}
                 value={maxPrice || ''}
@@ -629,7 +513,7 @@ export default function SearchClient({
                 </button>
               )}
             </div>
-            <label className="flex items-center gap-2 bg-[#FFFDF8] dark:bg-[#101b17] border border-[#D9CBB4] dark:border-[#20362d] rounded-xl px-4 py-2 cursor-pointer hover:border-green-300 transition-colors dark:hover:border-[#9FE1CB]/45">
+            <label className="flex items-center gap-2 bg-white dark:bg-[#101b17] border border-transparent dark:border-[#20362d] rounded-xl px-4 py-2 cursor-pointer hover:border-green-300 transition-colors dark:hover:border-[#9FE1CB]/45">
               <input type="checkbox" checked={inStockOnly} onChange={e => setInStockOnly(e.target.checked)}
                 className="rounded accent-green-600" />
               <span className="text-sm text-gray-700 dark:text-gray-300">In stock only</span>
@@ -646,18 +530,7 @@ export default function SearchClient({
 
           {/* Product grid */}
           {productLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {Array.from({ length:6 }).map((_, i) => (
-                <div key={i} className="bg-[#FFFDF8] dark:bg-gray-800 rounded-2xl border border-[#E7DDCA] dark:border-gray-700 dark:border-gray-700 overflow-hidden">
-                  <div className="h-44 bg-gray-200 dark:bg-gray-600" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-                  <div className="p-4 space-y-2">
-                    <div className="h-5 w-2/3 bg-gray-200 dark:bg-gray-600 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-                    <div className="h-4 w-1/3 bg-gray-200 dark:bg-gray-600 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-                  </div>
-                </div>
-              ))}
-              <style dangerouslySetInnerHTML={{ __html:'@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}' }} />
-            </div>
+            <Cards/>
           ) : products.length === 0 ? (
             <div className="text-center py-24">
               <div className="text-5xl mb-4">📦</div>
@@ -688,9 +561,38 @@ export default function SearchClient({
       {/* Businesses tab content */}
       {activeTab === 'businesses' && (
       <>
+      <div className="lg:grid lg:grid-cols-[25%_75%]">
+      <aside className="directory-sidebar hidden lg:block px-6 py-7 mr-6 self-start">
+        <h2 className="text-[26px] font-bold">Filters</h2>
+        {[
+          { label: 'Category', items: categories.map(c => [c.id,c.name]), current: cat, change: setCat },
+          { label: 'Price', items: ['$','$$','$$$'].map(p => [p,p]), current: price, change: setPrice },
+          { label: 'Rating', items: [['4.5','4.5 and up'],['4','4.0 and up']], current: String(minRating), change: (v:string) => setMinRating(Number(v)) }
+        ].map(group => <fieldset key={group.label} className="mt-7 space-y-3">
+          <legend className="text-sm tracking-widest uppercase font-semibold mb-3 opacity-70">{group.label}</legend>
+          {group.items.map(([value,label]) => <label key={value} className="flex items-center gap-4 text-lg cursor-pointer">
+            <input type="checkbox" className="appearance-none size-6 rounded-md bg-white checked:bg-[#099f79] shrink-0" checked={group.current === value} onChange={() => group.change(group.current === value ? '' : value)} />
+            {label}
+          </label>)}
+        </fieldset>)}
+        <div className="mt-9 grid gap-4 font-semibold">
+          <button aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)} className="bg-white text-[#132820] rounded-full py-4 aria-pressed:bg-[#099f79] aria-pressed:text-white">Open now only</button>
+          <button onClick={() => setShowFilters(!showFilters)}>More filters</button>
+          {!!activeFilters && <button onClick={clearAll}>Clear filters</button>}
+          <button onClick={() => setActiveTab('products')}>Search products</button>
+          <Link className="text-center" href="/map">Map view</Link>
+        </div>
+      </aside>
+      <div className="min-w-0">
+      <div className="lg:hidden flex overflow-auto whitespace-nowrap gap-2 mb-3 text-sm">
+        <button aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)} className="bg-white dark:bg-[#101b17] rounded-full py-2 px-4 aria-pressed:bg-[#099f79] aria-pressed:text-white">Open now</button>
+        <button onClick={() => setShowFilters(!showFilters)} className="bg-white dark:bg-[#101b17] rounded-full px-4">Price {price}</button>
+        <button aria-pressed={minRating === 4} onClick={() => setMinRating(minRating === 4 ? 0 : 4)} className="bg-white dark:bg-[#101b17] rounded-full px-4 aria-pressed:bg-[#099f79] aria-pressed:text-white">Rating 4+</button>
+        <Link href="/map" className="bg-white dark:bg-[#101b17] rounded-full px-4 py-2">Map</Link>
+      </div>
       {/* Filter panel */}
       {showFilters && (
-        <div className="bg-[#FFFDF8] dark:bg-[#101b17] rounded-2xl border border-[#E7DDCA] dark:border-[#20362d] p-5 mb-6 shadow-sm dark:shadow-black/20">
+        <div className="bg-white dark:bg-[#101b17] rounded-2xl border border-[#E7DDCA] dark:border-[#20362d] p-5 mb-6 shadow-sm dark:shadow-black/20">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
 
             {/* Category */}
@@ -781,10 +683,11 @@ export default function SearchClient({
 
       {/* Sort + results count */}
       <div className="flex items-center justify-between mb-5">
-        <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500">
+        <span className="hidden lg:block opacity-75 text-lg">Sorted by {SORT_OPTIONS.find(o => o.value === sort)?.label.toLowerCase()}</span>
+        <p className="lg:hidden text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500">
           {loading ? 'Searching…' : (
             <>
-              <span className="font-semibold text-gray-900 dark:text-gray-100">{total}</span>
+              <span className="font-semibold text-gray-900 dark:text-gray-100">{openOnly ? visible.length : total}</span>
               {' '}business{total !== 1 ? 'es' : ''}
               {cat     ? ` in ${categories.find(c => c.id === cat)?.name ?? cat}` : ''}
               {city    ? ` near ${city}`   : ''}
@@ -795,7 +698,7 @@ export default function SearchClient({
         <div className="flex items-center gap-2">
           <span className="text-xs text-gray-400 dark:text-gray-500 hidden sm:inline">Sort:</span>
           <select value={sort} onChange={e => setSort(e.target.value)}
-            className="text-sm border border-gray-200 dark:border-[#20362d] dark:bg-[#101b17] dark:text-gray-100 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:border-transparent cursor-pointer">
+            aria-label="Sort results" className="lg:text-lg lg:bg-transparent lg:border-none text-sm border border-gray-200 dark:border-[#20362d] dark:bg-[#101b17] dark:text-gray-100 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:border-transparent cursor-pointer">
             {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </div>
@@ -803,29 +706,17 @@ export default function SearchClient({
 
       {/* Results grid */}
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="bg-[#FFFDF8] dark:bg-gray-800 rounded-2xl border border-[#E7DDCA] dark:border-gray-700 dark:border-gray-700 overflow-hidden">
-              <div className="h-44 bg-gray-200 dark:bg-gray-600" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-              <div className="p-4 space-y-2">
-                <div className="h-5 w-2/3 bg-gray-200 dark:bg-gray-600 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-                <div className="h-3 w-1/2 bg-gray-200 dark:bg-gray-600 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-                <div className="h-3 w-1/3 bg-gray-200 dark:bg-gray-600 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-              </div>
-            </div>
-          ))}
-          <style dangerouslySetInnerHTML={{ __html:'@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}' }} />
-        </div>
+        <Rows/>
       ) : businesses.length === 0 ? (
-        <div className="text-center py-24">
-          <div className="text-5xl mb-4">🔍</div>
-          <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">No businesses found</h3>
+        <div className="state-panel text-center">
+          {query&&<p className="rounded-full bg-[#f3f7f5] py-4 mb-8">{query}</p>}
+          <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">No results found</h3>
           <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500 mb-6">
             Try a different search term, city, or remove some filters
           </p>
-          {activeFilters > 0 && (
+          {(activeFilters>0||query||city)&&(
             <button onClick={clearAll}
-              className="text-sm font-semibold text-white px-5 py-2.5 rounded-xl"
+              className="font-semibold text-white px-8 py-4 rounded-full"
               style={{ background:'#1D9E75' }}>
               Clear all filters
             </button>
@@ -833,8 +724,9 @@ export default function SearchClient({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {businesses.map(b => <BizCard key={b.id} b={b} />)}
+          <div className="grid gap-3.5 lg:gap-6">
+            {visible.map(b => <DirectoryCard key={b.id} b={b} ready={!!time} save />)}
+            {!visible.length && <p>No open businesses among the listings loaded so far.</p>}
           </div>
 
           {/* Infinite scroll sentinel */}
@@ -853,6 +745,7 @@ export default function SearchClient({
           </div>
         </>
       )}
+      </div></div>
       </>
       )}
 

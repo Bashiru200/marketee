@@ -1,20 +1,10 @@
-import Image from 'next/image'
+import { DirectoryCard, OpenListings } from '@/components/businesses/DirectoryCards'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
-import {
-  ArrowRight,
-  Building2,
-  CheckCircle2,
-  Map,
-  MapPin,
-  Search,
-  Sparkles,
-  Store,
-} from 'lucide-react'
-
+import Image from 'next/image'
+import { MapPin, Search } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { rankBusinesses } from '@/lib/businessRanking'
-import BusinessCard from '@/components/businesses/BusinessCard'
+
 import ListBusinessButton from '@/components/ui/ListBusinessButton'
 
 export const dynamic = 'force-dynamic'
@@ -37,11 +27,14 @@ interface HomepageBusiness {
   verified: boolean | null
   premium: boolean | null
   featured: boolean | null
+  hours_open: string | null
+  days_open: string[] | null
   country: string | null
 }
 
 interface HomepageData {
   featuredBusinesses: HomepageBusiness[]
+  counts: (number | null)[]
   featuredError: boolean
 }
 
@@ -87,28 +80,77 @@ const CATEGORIES = [
 export default async function HomePage() {
   const data = await getHomepageData()
 
+  const rated = data.featuredBusinesses.filter(b => Number(b.rating) >= 4 && b.review_count)
+  const cards = (rated.length ? rated : data.featuredBusinesses).slice(0, 8)
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#FBF7EF] text-gray-950 dark:bg-[#07130f] dark:text-[#edf7f2]">
-      <HeroSection />
-
-      <CategoryShortcuts />
-
-      <FeaturedBusinessesSection
-        businesses={data.featuredBusinesses}
-        hasError={data.featuredError}
-      />
-
-      <MapDiscoverySection />
-
-      <BusinessOwnerSection />
-    </main>
+    <div className="min-h-screen bg-[#f3f7f5] text-[#132820] dark:bg-[#07130f] dark:text-white">
+      <section className="hidden lg:grid grid-cols-[57%_43%]">
+        <div className="py-20 pr-10 pl-[max(5.55vw,calc(50vw-640px))]">
+          <h1 className="text-[clamp(48px,4.75vw,68px)] leading-[1.04] tracking-tight font-extrabold">Find the local<br/>businesses worth<br/>walking into.</h1>
+          <p className="mt-6 max-w-xl text-xl text-[#50645a] dark:text-gray-300">Discover African-owned shops, restaurants and services near you, with reviews from your community.</p>
+          <form action="/search" className="mt-14 flex items-center bg-white dark:bg-[#101b17] rounded-full p-3 pl-8 xl:text-xl">
+            <input type="search" aria-label="Search businesses" name="q" placeholder="What are you looking for?" className="w-[45%] min-w-0 py-3 border-r border-[#ccdcd4]"/>
+            <input name="city" aria-label="Location" placeholder="City or ZIP" className="min-w-0 flex-1 px-5"/>
+            <button className="rounded-full bg-[#099f79] px-8 xl:px-10 py-5 font-semibold text-white hover:bg-[#096451]">Search</button>
+          </form>
+          <p className="mt-8 text-[#50645a] dark:text-gray-300 text-lg">Popular {['Barbers','Groceries','Bakeries','Tailors'].map(term => <Link className="ml-4 hover:underline" href={`/search?q=${term}`} key={term}>{term}</Link>)}</p>
+        </div>
+        <div className="relative"><Image src="/images/slideshow/slideshow4.jpeg" alt="Local shop interior" fill priority sizes="43vw" className="object-cover"/></div>
+      </section>
+      <div className="mx-auto max-w-7xl w-[89%] py-7 lg:pt-14 lg:pb-20">
+        <div className="lg:hidden">
+        <h1 className="max-w-xl text-[31px] font-extrabold leading-[1.05] tracking-tight md:text-5xl">What are you looking for today?</h1>
+        <form action="/search" className="mt-8 flex gap-3">
+          <label className="flex min-w-0 flex-1 items-center rounded-full bg-white px-6 dark:bg-[#101b17]">
+            <input aria-label="Search businesses or services" type="search" name="q" placeholder="Search businesses or services" className="h-14 min-w-0 flex-1 bg-transparent placeholder:text-[#50645a] dark:placeholder:text-gray-300" />
+            <button aria-label="Search" className="p-2"><Search size={19} /></button>
+          </label>
+          <label className="hidden items-center gap-2 rounded-full bg-white px-5 sm:flex dark:bg-[#101b17]"><MapPin size={17}/><input aria-label="Location" name="city" placeholder="City, state or ZIP" className="bg-transparent"/></label>
+        </form>
+        <div className="my-5 flex gap-2.5 overflow-x-auto whitespace-nowrap text-sm font-medium">
+          <Link href="/search" className="rounded-full bg-[#099f79] px-5 py-2.5 text-white">All</Link>
+          {CATEGORIES.map(c => <Link key={c.id} href={`/search?category=${c.id}`} className="rounded-full bg-white px-5 py-2.5 hover:text-emerald-600 dark:bg-[#101b17]">{c.name}</Link>)}
+        </div>
+        </div>
+        <section id="categories" className="hidden lg:block mb-20 scroll-mt-28">
+          <h2 className="text-4xl font-bold tracking-tight mb-7">Browse by category</h2>
+          <div className="grid grid-cols-6 gap-5">{CATEGORIES.map(c => <Link key={c.id} href={`/search?category=${c.id}`} className="flex items-center justify-center text-center px-2 h-[120px] font-bold xl:text-xl odd:bg-[#d6eee5] even:bg-white dark:odd:bg-[#154738] dark:even:bg-[#101b17] hover:underline">{c.name}</Link>)}</div>
+        </section>
+        <div className="mb-4 lg:mb-12 flex items-center justify-between">
+          <h2 className="text-xl lg:text-4xl font-bold tracking-tight">{rated.length ? 'Highly rated' : 'Explore businesses'}</h2>
+          <Link className="text-sm font-medium text-[#007358] dark:text-emerald-300" href={rated.length ? '/search?rating=4' : '/search'}>See all<span className="hidden lg:inline"> listings</span></Link>
+        </div>
+        <div className="-mr-5 grid snap-x auto-cols-[min(280px,84vw)] grid-flow-col gap-5 overflow-x-auto pr-5 md:auto-cols-[32%] lg:mr-0 lg:pr-0 lg:gap-8 lg:grid-flow-row lg:grid-cols-3">
+          {cards.map((b,i) => <div key={b.id} className={i >= 3 ? "snap-start lg:hidden" : "snap-start"}><DirectoryCard b={b} wide /></div>)}
+        </div>
+        {!cards.length && <p>{data.featuredError ? 'Could not load listings.' : 'No listings yet.'} <Link href="/search">Search directory</Link></p>}
+        <div className="lg:hidden"><OpenListings rows={data.featuredBusinesses} /></div>
+      </div>
+      {data.counts.every(n => n != null) && <section className="hidden lg:block bg-[#096451] text-white py-14">
+        <div className="mx-auto max-w-7xl w-[89%] grid grid-cols-3 gap-8">
+          {['verified businesses','community reviews','local listings'].map((label,i) => <div key={label} className="text-xl"><strong className="block text-6xl xl:text-7xl mb-3">{data.counts[i]?.toLocaleString('en-US')}</strong>{label}</div>)}
+        </div>
+      </section>}
+      <section id="for-business" className="grid lg:grid-cols-[55.55%_1fr] bg-[#d6eee5] dark:bg-[#154738]">
+        <div className="py-14 pl-[max(5.55vw,calc(50vw-640px))] pr-10">
+          <h2 className="text-3xl lg:text-[44px] font-bold tracking-tight leading-tight">Own a business? Get listed in five minutes.</h2>
+          <p className="my-7 text-lg">Claim your free profile, add photos and hours, and start collecting reviews today.</p>
+          <ListBusinessButton className="inline-block rounded-full bg-[#096451] text-white px-7 py-4 font-semibold text-lg">Add your business</ListBusinessButton>
+        </div>
+        <div className="relative hidden lg:block"><Image src="/images/categories/restaurants.jpeg" fill sizes="45vw" className="object-cover" alt="Restaurant meal"/></div>
+      </section>
+    </div>
   )
 }
 
 async function getHomepageData(): Promise<HomepageData> {
   const supabase = await createClient()
 
-  const featuredResult = await supabase
+  const [verified, reviews, businesses, featuredResult] = await Promise.all([
+    supabase.from('businesses').select('id', { count: 'exact', head: true }).eq('status', 'active').eq('verified', true),
+    supabase.from('reviews').select('id', { count: 'exact', head: true }),
+    supabase.from('businesses').select('id', { count: 'exact', head: true }).eq('status', 'active'),
+    supabase
     .from('businesses')
     .select(`
       id,
@@ -121,7 +163,7 @@ async function getHomepageData(): Promise<HomepageData> {
       cover_image,
       rating,
       review_count,
-      price_range,
+      hours_open, days_open, price_range,
       tags,
       lat,
       lng,
@@ -135,10 +177,11 @@ async function getHomepageData(): Promise<HomepageData> {
       logo_url,
       images
     `)
-    .or('featured.eq.true,plan.eq.storefront,plan.eq.premium')
+    .eq('status', 'active')
     .order('featured', { ascending: false })
     .order('rating', { ascending: false, nullsFirst: false })
-    .limit(6)
+    .limit(60),
+  ])
 
   if (featuredResult.error) {
     console.error(
@@ -148,488 +191,10 @@ async function getHomepageData(): Promise<HomepageData> {
   }
 
   return {
+    counts: [verified.count, reviews.count, businesses.count],
     featuredBusinesses: rankBusinesses(
       (featuredResult.data as HomepageBusiness[] | null) ?? [],
-    ).slice(0, 6),
+    ),
     featuredError: Boolean(featuredResult.error),
   }
-}
-
-function HeroSection() {
-  return (
-    <section className="relative isolate overflow-hidden border-b border-[#E7DDCA] bg-[#FBF7EF] dark:border-[#20362d] dark:bg-[#07130f]">
-      <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl grid-cols-1 gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:py-14">
-        <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#DCCFB8] bg-white/75 px-3 py-1.5 text-xs font-bold text-[#085041] shadow-sm dark:border-[#294239] dark:bg-[#10231d]/85 dark:text-[#9FE1CB]">
-            <Sparkles size={14} aria-hidden="true" />
-            Find African-owned businesses near you
-          </div>
-
-          <h1 className="mt-6 max-w-3xl text-5xl font-black leading-[0.96] tracking-tight text-[#053528] dark:text-[#f4faf7] sm:text-6xl lg:text-7xl">
-            Find African-owned businesses near you.
-          </h1>
-
-          <p className="mt-6 max-w-2xl text-base leading-8 text-[#31594E] dark:text-[#b8cec5] sm:text-lg">
-            Discover African-owned restaurants, groceries, beauty
-            services, fashion, wellness, and local professionals across
-            the United States. For owners, Markeetee helps customers find
-            and contact your business.
-          </p>
-
-          <SearchPanel />
-
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[#45675E] dark:text-[#9fb5ac]">
-            <Link
-              href="/search"
-              className="inline-flex items-center gap-2 font-bold text-[#085041] underline-offset-4 hover:underline dark:text-[#9FE1CB]"
-            >
-              Browse all businesses
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-            <Link
-              href="/businesses/new"
-              className="inline-flex items-center gap-2 font-bold text-[#085041] underline-offset-4 hover:underline dark:text-[#9FE1CB]"
-            >
-              List or claim your business
-              <Building2 size={15} aria-hidden="true" />
-            </Link>
-            <Link
-              href="/map"
-              className="inline-flex items-center gap-2 font-bold text-[#085041] underline-offset-4 hover:underline dark:text-[#9FE1CB]"
-            >
-              Explore the map
-              <MapPin size={15} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-
-        <div className="relative min-h-[460px] lg:min-h-[620px]">
-          <div className="absolute left-0 top-6 h-[72%] w-[58%] overflow-hidden rounded-[1.75rem] border-8 border-white bg-white shadow-2xl shadow-[#085041]/10 dark:border-[#172a23] dark:bg-[#101b17] dark:shadow-black/35">
-            <Image
-              src="/images/slideshow/slideshow1.jpeg"
-              alt="African food and market goods"
-              fill
-              priority
-              sizes="(max-width: 1024px) 60vw, 360px"
-              className="object-cover"
-            />
-          </div>
-
-          <div className="absolute right-0 top-0 h-[48%] w-[52%] overflow-hidden rounded-[1.5rem] border-8 border-white bg-white shadow-xl shadow-[#085041]/10 dark:border-[#172a23] dark:bg-[#101b17] dark:shadow-black/35">
-            <Image
-              src="/images/categories/fashion.jpeg"
-              alt="African fashion and fabric"
-              fill
-              priority
-              sizes="(max-width: 1024px) 50vw, 320px"
-              className="object-cover"
-            />
-          </div>
-
-          <div className="absolute bottom-4 right-4 h-[43%] w-[58%] overflow-hidden rounded-[1.5rem] border-8 border-white bg-white shadow-xl shadow-[#085041]/10 dark:border-[#172a23] dark:bg-[#101b17] dark:shadow-black/35">
-            <Image
-              src="/images/categories/beauty.jpeg"
-              alt="African beauty and hair services"
-              fill
-              sizes="(max-width: 1024px) 58vw, 350px"
-              className="object-cover"
-            />
-          </div>
-
-          <div className="absolute bottom-0 left-5 max-w-[250px] rounded-2xl border border-[#D9CBB4] bg-white/95 p-4 shadow-xl backdrop-blur dark:border-[#294239] dark:bg-[#10231d]/95">
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E1F5EE] text-[#085041] dark:bg-[#17382f] dark:text-[#9FE1CB]">
-                <Store size={20} aria-hidden="true" />
-              </span>
-              <p className="text-sm font-bold leading-5 text-[#053528] dark:text-[#edf7f2]">
-                One place for customers to discover, save, review, and support African-owned businesses.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function SearchPanel() {
-  return (
-    <form
-      action="/search"
-      method="GET"
-      role="search"
-      className="mt-8 rounded-[1.5rem] border border-[#E0D4C0] bg-white p-3 shadow-xl shadow-[#085041]/10 dark:border-[#294239] dark:bg-[#101b17] dark:shadow-black/30"
-    >
-      <div className="grid gap-3 lg:grid-cols-[1fr_0.74fr_0.74fr_auto]">
-        <label className="group flex min-h-16 items-center gap-3 rounded-2xl bg-[#F8F2E8] px-4 focus-within:ring-2 focus-within:ring-[#085041] dark:bg-[#0c1713]">
-          <Search
-            size={20}
-            className="shrink-0 text-[#085041]"
-            aria-hidden="true"
-          />
-          <span className="sr-only">Business name or category</span>
-          <input
-            name="q"
-            type="search"
-            placeholder="Search food, fashion, salons..."
-            className="w-full bg-transparent text-base font-semibold text-[#153B32] placeholder:text-[#7A8C86] focus:outline-none"
-          />
-        </label>
-
-        <label className="group flex min-h-16 items-center gap-3 rounded-2xl bg-[#F8F2E8] px-4 focus-within:ring-2 focus-within:ring-[#085041] dark:bg-[#0c1713]">
-          <Store
-            size={20}
-            className="shrink-0 text-[#085041]"
-            aria-hidden="true"
-          />
-          <span className="sr-only">Category</span>
-          <select
-            name="category"
-            defaultValue=""
-            className="w-full bg-transparent text-base font-semibold text-[#153B32] focus:outline-none"
-          >
-            <option value="">Any category</option>
-            {CATEGORIES.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="group flex min-h-16 items-center gap-3 rounded-2xl bg-[#F8F2E8] px-4 focus-within:ring-2 focus-within:ring-[#085041] dark:bg-[#0c1713]">
-          <MapPin
-            size={20}
-            className="shrink-0 text-[#085041]"
-            aria-hidden="true"
-          />
-          <span className="sr-only">Location</span>
-          <input
-            name="city"
-            type="search"
-            placeholder="City, state, or ZIP"
-            className="w-full bg-transparent text-base font-semibold text-[#153B32] placeholder:text-[#7A8C86] focus:outline-none"
-          />
-        </label>
-
-        <button
-          type="submit"
-          className="inline-flex min-h-16 items-center justify-center gap-2 rounded-2xl bg-[#085041] px-7 text-base font-bold text-white transition hover:bg-[#053528] focus:outline-none focus:ring-2 focus:ring-[#085041] focus:ring-offset-2"
-        >
-          Search
-          <ArrowRight size={18} aria-hidden="true" />
-        </button>
-      </div>
-    </form>
-  )
-}
-
-function CategoryShortcuts() {
-  return (
-    <PageSection className="bg-[#FBF7EF] dark:bg-[#07130f]">
-      <SectionHeading
-        eyebrow="Browse by need"
-        title="Customers search by what they need"
-        description="Food, beauty, fashion, wellness, groceries, and services are organized for quick discovery."
-        action={
-          <Link
-            href="/search"
-            className="hidden text-sm font-bold text-[#085041] underline-offset-4 hover:underline dark:text-[#9FE1CB] sm:inline-flex"
-          >
-            View all businesses
-          </Link>
-        }
-      />
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {CATEGORIES.map((category) => (
-          <Link
-            key={category.id}
-            href={`/search?category=${category.id}`}
-            className="group relative min-h-[210px] overflow-hidden rounded-2xl bg-[#085041] shadow-sm outline-none transition focus:ring-2 focus:ring-[#085041] focus:ring-offset-2 focus:ring-offset-[#FBF7EF] dark:shadow-black/25 dark:focus:ring-offset-[#07130f] sm:min-h-[230px]"
-          >
-            <Image
-              src={category.image}
-              alt=""
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover transition duration-500 group-hover:scale-[1.03]"
-            />
-            <div className="absolute inset-0 bg-[#052F26]/55" />
-            <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-              <h3 className="text-2xl font-black tracking-tight">
-                {category.name}
-              </h3>
-              <p className="mt-2 max-w-sm text-sm leading-6 text-white/82">
-                {category.description}
-              </p>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </PageSection>
-  )
-}
-
-function FeaturedBusinessesSection({
-  businesses,
-  hasError,
-}: {
-  businesses: HomepageBusiness[]
-  hasError: boolean
-}) {
-  return (
-    <PageSection className="border-y border-[#E7DDCA] bg-[#F8F2E8] dark:border-[#20362d] dark:bg-[#0b1512]">
-      <SectionHeading
-        eyebrow="Featured on Markeetee"
-        title="Fresh places to discover"
-        description="Featured listings help customers find trusted businesses and give owners more visibility."
-        action={
-          <Link
-            href="/search?sort=featured"
-            className="hidden text-sm font-bold text-[#085041] underline-offset-4 hover:underline dark:text-[#9FE1CB] sm:inline-flex"
-          >
-            Browse featured
-          </Link>
-        }
-      />
-
-      {hasError ? (
-        <Notice
-          title="Featured businesses are temporarily unavailable"
-          description="You can still use search to browse the directory."
-          href="/search"
-          label="Open search"
-        />
-      ) : businesses.length > 0 ? (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {businesses.map((business) => (
-            <BusinessCard
-              key={business.id}
-              business={business}
-            />
-          ))}
-        </div>
-      ) : (
-        <Notice
-          title="Be one of the first featured businesses"
-          description="Browse all current listings, or add your business so customers can discover it."
-          href="/search"
-          label="Browse all businesses"
-        />
-      )}
-    </PageSection>
-  )
-}
-
-function MapDiscoverySection() {
-  return (
-    <PageSection className="bg-[#F6EFE3] dark:bg-[#08120f]">
-      <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
-        <div>
-          <p className="text-sm font-black uppercase tracking-[0.16em] text-[#B76E4B] dark:text-[#E3A57F]">
-            Map discovery
-          </p>
-          <h2 className="mt-3 max-w-xl text-4xl font-black tracking-tight text-[#053528] dark:text-[#f4faf7] sm:text-5xl">
-            Explore by city, neighborhood, and category.
-          </h2>
-          <p className="mt-5 max-w-xl text-base leading-8 text-[#4C625B] dark:text-[#b8cec5]">
-            Open the map to browse nearby restaurants, stores,
-            salons, fashion shops, and services with a location-first
-            view.
-          </p>
-          <Link
-            href="/map"
-            className="mt-8 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#085041] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#053528] focus:outline-none focus:ring-2 focus:ring-[#085041] focus:ring-offset-2 focus:ring-offset-[#F6EFE3]"
-          >
-            <Map size={17} aria-hidden="true" />
-            Open map view
-          </Link>
-        </div>
-
-        <Link
-          href="/map"
-          aria-label="Open Markeetee map view"
-          className="group relative block min-h-[360px] overflow-hidden rounded-[2rem] border border-[#D9CBB4] bg-[#E6F0EA] shadow-xl shadow-[#085041]/10 outline-none focus:ring-2 focus:ring-[#085041] focus:ring-offset-2 focus:ring-offset-[#F6EFE3] dark:border-[#294239] dark:bg-[#10231d] dark:shadow-black/30 dark:focus:ring-offset-[#08120f]"
-        >
-          <div className="absolute inset-0 map-bg" />
-          <div className="absolute inset-8 rounded-[1.5rem] border border-white/70 bg-white/35 dark:border-[#9FE1CB]/15 dark:bg-black/15" />
-          <MapPinBubble className="left-[24%] top-[27%]" label="Groceries" />
-          <MapPinBubble className="left-[66%] top-[34%]" label="Beauty" />
-          <MapPinBubble className="left-[42%] top-[68%]" label="Food" />
-          <MapPinBubble className="left-[76%] top-[72%]" label="Fashion" />
-          <div className="absolute bottom-6 left-6 right-6 rounded-2xl bg-white/95 p-4 shadow-lg dark:bg-[#101b17]/95">
-            <p className="text-sm font-black text-[#053528] dark:text-[#edf7f2]">
-              Browse by city, category, and proximity.
-            </p>
-            <p className="mt-1 text-xs leading-5 text-[#5D716B] dark:text-[#9fb5ac]">
-              This links to Markeetee&apos;s existing interactive map.
-            </p>
-          </div>
-        </Link>
-      </div>
-    </PageSection>
-  )
-}
-
-function MapPinBubble({
-  className,
-  label,
-}: {
-  className: string
-  label: string
-}) {
-  return (
-    <div
-      className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white bg-[#085041] px-4 py-2 text-xs font-black text-white shadow-xl ${className}`}
-    >
-      {label}
-    </div>
-  )
-}
-
-function BusinessOwnerSection() {
-  return (
-    <section className="bg-[#053528] px-4 py-16 text-white dark:bg-[#06120e] sm:px-6 sm:py-20">
-      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_0.9fr] lg:items-center">
-        <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-[#C5EBDD]">
-            <Building2 size={14} aria-hidden="true" />
-            For business owners
-          </p>
-          <h2 className="mt-5 max-w-2xl text-4xl font-black tracking-tight sm:text-5xl">
-            Get discovered by customers already looking for you.
-          </h2>
-          <p className="mt-5 max-w-2xl text-base leading-8 text-white/72">
-            Create or claim your listing, add the essentials, and turn
-            your profile into a stronger discovery channel. Start free
-            and upgrade when you want more photos, products, analytics,
-            enquiries, promotions, or a storefront URL.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <ListBusinessButton
-              className="inline-flex items-center justify-center rounded-2xl bg-white px-6 py-3.5 text-sm font-black text-[#085041] transition hover:bg-[#E1F5EE] focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#053528]"
-            >
-              List your business for free
-            </ListBusinessButton>
-            <Link
-              href="/search"
-              className="inline-flex items-center justify-center rounded-2xl border border-white/25 px-6 py-3.5 text-sm font-black text-white transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#053528]"
-            >
-              Claim an existing listing
-            </Link>
-            <Link
-              href="/how-it-works"
-              className="inline-flex items-center justify-center rounded-2xl border border-white/25 px-6 py-3.5 text-sm font-black text-white transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#053528]"
-            >
-              How it works
-            </Link>
-          </div>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          {[
-            'Be found in search and map results',
-            'Show photos, products, menus, or services',
-            'Collect reviews and build customer trust',
-            'Track visibility and upgrade as you grow',
-          ].map((item) => (
-            <div
-              key={item}
-              className="rounded-2xl border border-white/10 bg-white/[0.07] p-5"
-            >
-              <CheckCircle2
-                size={18}
-                className="text-[#9FE1CB]"
-                aria-hidden="true"
-              />
-              <p className="mt-4 text-sm font-bold leading-6 text-white">
-                {item}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function PageSection({
-  children,
-  className = '',
-}: {
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <section className={`px-4 py-16 sm:px-6 sm:py-20 ${className}`}>
-      <div className="mx-auto max-w-7xl">
-        {children}
-      </div>
-    </section>
-  )
-}
-
-function SectionHeading({
-  eyebrow,
-  title,
-  description,
-  action,
-}: {
-  eyebrow: string
-  title: string
-  description: string
-  action?: ReactNode
-}) {
-  return (
-    <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
-      <div className="max-w-3xl">
-        <p className="text-sm font-black uppercase tracking-[0.16em] text-[#B76E4B] dark:text-[#E3A57F]">
-          {eyebrow}
-        </p>
-        <h2 className="mt-3 text-3xl font-black tracking-tight text-[#053528] dark:text-[#f4faf7] sm:text-5xl">
-          {title}
-        </h2>
-        <p className="mt-4 max-w-2xl text-base leading-8 text-[#536A63] dark:text-[#b8cec5]">
-          {description}
-        </p>
-      </div>
-      {action}
-    </div>
-  )
-}
-
-function Notice({
-  title,
-  description,
-  href,
-  label,
-}: {
-  title: string
-  description: string
-  href: string
-  label: string
-}) {
-  return (
-    <div className="rounded-2xl border border-dashed border-[#D6C7AD] bg-[#FBF7EF] px-6 py-12 text-center dark:border-[#294239] dark:bg-[#101b17]">
-      <Store
-        size={28}
-        className="mx-auto text-[#085041] dark:text-[#9FE1CB]"
-        aria-hidden="true"
-      />
-      <h3 className="mt-4 text-xl font-black text-[#053528] dark:text-[#edf7f2]">
-        {title}
-      </h3>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#5B716A] dark:text-[#9fb5ac]">
-        {description}
-      </p>
-      <Link
-        href={href}
-        className="mt-6 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#085041] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#053528]"
-      >
-        {label}
-        <ArrowRight size={15} aria-hidden="true" />
-      </Link>
-    </div>
-  )
 }

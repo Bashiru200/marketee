@@ -1,9 +1,10 @@
 // app/blog/[slug]/page.tsx
+import ArticleShare from './ArticleShare'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
-import { Calendar, Clock, MapPin, ArrowLeft, ArrowRight, Share2 } from 'lucide-react'
+import { Calendar, Clock, MapPin, ArrowLeft, ArrowRight } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
@@ -53,7 +54,7 @@ export default async function BlogPostPage({ params }: Props) {
     .order('published_at', { ascending: false }).limit(3)
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="journal min-h-screen">
 
       {/* ── Article header ── */}
       <article>
@@ -89,7 +90,7 @@ export default async function BlogPostPage({ params }: Props) {
             </p>
           )}
 
-          <div className="flex items-center gap-4 pb-6 border-b border-gray-100 text-xs text-gray-400">
+          <div className="flex flex-wrap items-center gap-4 pb-6 border-b border-gray-100 text-xs text-gray-400">
             <span className="flex items-center gap-1.5">
               <Calendar size={12} />
               {post.published_at && new Date(post.published_at).toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' })}
@@ -99,15 +100,15 @@ export default async function BlogPostPage({ params }: Props) {
                 <Clock size={12} /> {post.read_time} min read
               </span>
             )}
-            <span>By {post.author}</span>
+            <span className="flex items-center gap-3 text-base font-bold"><span className="rounded-full p-3 bg-[#d6eee5] text-[#096451]">{(post.author||'Markeetee').slice(0,2)}</span>{post.author||'Markeetee'}</span><ArticleShare/>
           </div>
         </div>
 
         {/* Cover image */}
         {post.cover_image && (
-          <div className="max-w-4xl mx-auto px-4 mt-8">
+          <div className="max-w-6xl mx-auto px-4 mt-8">
             <img src={post.cover_image} alt={post.title}
-              className="w-full aspect-video object-cover rounded-3xl" />
+              className="w-full aspect-[28/13] object-cover" />
           </div>
         )}
 
@@ -170,7 +171,7 @@ export default async function BlogPostPage({ params }: Props) {
       {/* ── Related posts ── */}
       {related && related.length > 0 && (
         <section className="max-w-6xl mx-auto px-4 py-16 border-t border-gray-100">
-          <h2 className="text-2xl font-bold text-gray-900 mb-8">Related reading</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-8">Keep reading</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {related.map(r => (
               <Link key={r.id} href={`/blog/${r.slug}`}

@@ -1,13 +1,13 @@
 'use client'
 
-import { AFRICAN_FLAGS } from '@/lib/africanFlags'
+import { BusinessSkeleton } from '@/components/ui/Skeletons'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { notFound, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
   MapPin, Phone, Mail, Globe,
-  Star, ArrowLeft, Share2, MessageCircle,
+  Star, MessageCircle,
   X, ChevronLeft, ChevronRight, Grid2x2
 } from 'lucide-react'
 
@@ -163,12 +163,14 @@ function Gallery({
 // ── Main component ────────────────────────────────────────────────────────
 export default function BusinessDetailClient({
   id,
+  storefront=false,
   initialBusiness = null,
   initialReviews = [],
   initialProducts = [],
   offers = [],
 }: {
   id: string
+  storefront?:boolean
   initialBusiness?: any | null
   initialReviews?: any[]
   initialProducts?: any[]
@@ -180,6 +182,10 @@ export default function BusinessDetailClient({
 
   const [biz,             setBiz]             = useState<any>(initialBusiness)
   const [reviews,         setReviews]         = useState<any[]>(initialReviews)
+  const [dateError,setDateError]=useState(false)
+  const [appointment,setAppointment]=useState('')
+  const [order,setOrder]=useState('popular')
+  const [saleOnly,setSaleOnly]=useState(false)
   const [products,        setProducts]        = useState<any[]>(initialProducts)
   const [loading,         setLoading]         = useState(!initialBusiness)
   const [selectedProduct, setSelectedProduct] = useState<any>(null)
@@ -228,9 +234,7 @@ export default function BusinessDetailClient({
     }
   }
 
-  if (loading) return (
-    <div className="p-10 text-center text-gray-400">Loading…</div>
-  )
+  if (loading) return <BusinessSkeleton store={storefront} />
 
   if (!biz) return null
 
@@ -249,11 +253,10 @@ export default function BusinessDetailClient({
   return (
     <>
       <ViewTracker businessId={biz.id} city={biz.city} category={biz.category} />
-      <div className="max-w-6xl mx-auto px-4 py-6">
+      <div className="paper business" data-store={storefront}>
 
-      {/* ── AIRBNB-STYLE PHOTO GRID ── */}
-      <div className="relative rounded-3xl overflow-hidden"
-        style={{ height: '380px' }}>
+      {!storefront&&<nav className="hidden md:block py-4 text-sm"><Link href="/search">Explore</Link> › <Link href={'/search?city='+encodeURIComponent(biz.city||'')}>{biz.city}</Link> › {biz.category} › {biz.name}</nav>}
+      <div className="gallery relative overflow-hidden">
 
         {allPhotos.length === 0 ? (
           <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400">
@@ -268,9 +271,8 @@ export default function BusinessDetailClient({
               className="object-cover" priority />
           </div>
         ) : (
-          // Airbnb grid: big left + 2×2 right
-          <div className="grid h-full gap-1"
-            style={{ gridTemplateColumns: '1fr 1fr' }}>
+          // Cover and up to two supporting photos
+          <div className="grid h-full gap-4 md:grid-cols-[58fr_42fr]">
 
             {/* Left — hero */}
             <div
@@ -280,52 +282,14 @@ export default function BusinessDetailClient({
                 className="object-cover hover:scale-105 transition-transform duration-500" priority />
             </div>
 
-            {/* Right — 2×2 grid */}
-            <div className="grid gap-1"
-              style={{ gridTemplateRows: '1fr 1fr', gridTemplateColumns: '1fr 1fr' }}>
-              {[1, 2, 3, 4].map(i => {
-                const photo = allPhotos[i]
-                const isLast = i === 4 && allPhotos.length > 5
-                return photo ? (
-                  <div
-                    key={i}
-                    className="relative cursor-zoom-in overflow-hidden"
-                    onClick={() => setGalleryIdx(i)}>
-                    <Image src={photo} alt="" fill sizes="25vw"
-                      className="object-cover hover:scale-105 transition-transform duration-500" />
-                    {/* Show remaining count on last cell */}
-                    {isLast && (
-                      <div className="absolute inset-0 flex items-center justify-center"
-                        style={{ background: 'rgba(0,0,0,0.5)' }}>
-                        <span className="text-white text-xl font-bold">
-                          +{allPhotos.length - 5}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div key={i} className="bg-gray-100" />
-                )
-              })}
+            <div className="hidden md:grid gap-4" style={{ gridTemplateRows: allPhotos.length===2?'1fr':'1fr 1fr' }}>
+              {allPhotos.slice(1,3).map((photo,i)=>
+                <button key={i} className="relative cursor-zoom-in overflow-hidden" onClick={()=>setGalleryIdx(i+1)}>
+                  <Image src={photo} alt={biz.name+' photo '+(i+2)} fill sizes="35vw" className="object-cover hover:scale-105 transition-transform duration-500"/>
+                </button>)}
             </div>
           </div>
         )}
-
-        {/* Top bar overlaid on grid */}
-        <div className="absolute top-4 left-4 right-4 flex justify-between z-10">
-          <Link href="/search"
-            className="bg-white/90 backdrop-blur-sm px-3 py-2 rounded-xl flex items-center gap-1.5 text-sm font-medium hover:bg-white transition-colors">
-            <ArrowLeft size={14} /> Back
-          </Link>
-          <div className="flex gap-2">
-            <SaveButton businessId={biz.id} city={biz.city} category={biz.category} size="md" />
-            <button
-              onClick={handleShare}
-              className="bg-white/90 backdrop-blur-sm px-3 py-2 rounded-xl text-sm font-medium hover:bg-white transition-colors">
-              {copied ? 'Copied!' : <Share2 size={16} />}
-            </button>
-          </div>
-        </div>
 
         {/* "Show all photos" button — bottom right */}
         {allPhotos.length > 1 && (
@@ -333,50 +297,22 @@ export default function BusinessDetailClient({
             onClick={() => setGalleryIdx(0)}
             className="absolute bottom-4 right-4 z-10 flex items-center gap-2 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-xl text-sm font-semibold hover:bg-white transition-colors shadow-sm">
             <Grid2x2 size={14} />
-            Show all {allPhotos.length} photos
+            <span className="md:hidden">1 / {allPhotos.length}</span><span className="hidden md:inline">See all {allPhotos.length} photos</span>
           </button>
         )}
 
-        {/* Business name overlaid bottom-left */}
-        <div className="absolute bottom-4 left-4 z-10">
-          <div className="bg-black/50 backdrop-blur-sm rounded-2xl px-4 py-3">
-            <h1 className="text-white font-bold text-xl flex items-center gap-2">
-                {biz.name}
-                {canAccess(biz.plan, 'verified_badge') && biz.verified && (
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full"
-                    style={{ background: '#1D9E75', color: 'white' }}>
-                    ✓ Verified
-                  </span>
-                )}
-              </h1>
-            <p className="text-white/80 text-sm mt-0.5">
-              {biz.category}
-              {biz.country && ` · ${AFRICAN_FLAGS[biz.country] ?? '🌍'} ${biz.country}`}
-            </p>
-            <div className="flex items-center gap-1.5 mt-1">
-              <Star size={12} className="text-yellow-400 fill-current" />
-              <span className="text-white text-sm font-medium">{biz.rating || '—'}</span>
-              <span className="text-white/60 text-xs">({reviews.length} reviews)</span>
-            </div>
-          </div>
-        </div>
+      </div>
+      <div className="identity"><div>
+      {storefront&&<span className="monogram">{biz.logo_url?<img src={biz.logo_url} alt="" className="size-full object-cover"/>:biz.name.slice(0,2)}</span>}
+        <h1 className="text-[27px] lg:text-4xl font-bold tracking-tight">{biz.name}
+          {canAccess(biz.plan, 'verified_badge') && biz.verified && <span className="ml-3 text-sm text-emerald-600">✓ Verified</span>}
+        </h1>
+        <p className="capitalize opacity-75">{[biz.subcategory || biz.category, biz.city, biz.country].filter(Boolean).join(' · ')}</p>
+        <p className="font-semibold">{biz.rating || '—'} · {reviews.length} reviews{biz.price_range && ' · ' + biz.price_range}</p>
       </div>
 
       {/* ── ACTION BAR ── */}
-      <div className="flex gap-3 mt-4 overflow-x-auto pb-1">
-        {biz.phone && (
-          <TrackedLink
-            businessId={biz.id}
-            type="whatsapp"
-            href={`https://wa.me/${biz.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi! I found ${biz.name} on Markeetee. I'd like to enquire.`)}`}
-            city={biz.city}
-            category={biz.category}
-            target="_blank" rel="noopener noreferrer"
-            className="flex items-center gap-2 flex-shrink-0 text-white text-sm font-semibold px-5 py-2.5 rounded-xl"
-            style={{ background: '#25D366' }}>
-            <MessageCircle size={15} /> WhatsApp
-          </TrackedLink>
-        )}
+      <div className="actions flex gap-2 mt-5 overflow-x-auto pb-1 [&>a]:rounded-full [&>a]:justify-center [&>a]:grow [&>a]:px-3 [&>a]:py-3 [&>a]:bg-[#f3f7f5]! [&>a]:text-[#132820]! [&>a]:border-0 [&>a>svg]:hidden">
         <TrackedLink
           businessId={biz.id}
           type="directions"
@@ -399,34 +335,21 @@ export default function BusinessDetailClient({
             <Phone size={15} /> Call
           </TrackedLink>
         )}
-        {websiteUrl && (
-          <TrackedLink
-            businessId={biz.id}
-            type="website"
-            href={websiteUrl}
-            city={biz.city}
-            category={biz.category}
-            target="_blank" rel="noopener noreferrer"
-            className="flex items-center gap-2 flex-shrink-0 border border-gray-200 text-gray-700 text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-gray-50 transition-colors">
-            <Globe size={15} /> Website
-          </TrackedLink>
-        )}
-      </div>
-
-      {/* ── HOURS — Google Maps style ── */}
-      {biz.hours_open && (
-        <div className="mt-4">
-          <GoogleMapsHours
-            hoursOpen={biz.hours_open}
-            daysOpen={biz.days_open}
-          />
-        </div>
-      )}
-
+        <SaveButton businessId={biz.id} city={biz.city} category={biz.category} size="label"/>
+        <button onClick={handleShare}>{copied?'Copied!':'Share'}</button>
+      </div></div>
+      <nav className="tabs">
+        {storefront&&<a href="#products">Products</a>}<a href="#about">About</a>
+        {!storefront&&products.length>0&&<a href="#products">Services</a>}
+        {biz.hours_open&&<a href="#hours">Hours</a>}<a href="#reviews">Reviews</a>
+        {storefront&&allPhotos.length>0&&<button onClick={()=>setGalleryIdx(0)}>Photos</button>}
+      </nav>
+      <div className="details">
+      <div id="about">
       {/* ── ABOUT ── */}
-      <div className="bg-white rounded-2xl p-6 mt-6 border border-gray-100">
-        <h2 className="font-bold text-lg mb-3 text-gray-900">About</h2>
-        <p className="text-gray-600 leading-relaxed">
+      <div className="py-5 mt-5 border-t border-[#cbdad4]">
+        <h2 className="font-bold text-lg mb-3 dark:text-white">About</h2>
+        <p className="text-[#50645a] dark:text-gray-300 leading-relaxed">
           {biz.description || 'No description available.'}
         </p>
         {biz.tags && biz.tags.length > 0 && (
@@ -439,6 +362,19 @@ export default function BusinessDetailClient({
         )}
       </div>
 
+        {biz.phone && (
+          <TrackedLink
+            businessId={biz.id}
+            type="whatsapp"
+            href={`https://wa.me/${biz.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi! I found ${biz.name} on Markeetee. I'd like to enquire.`)}`}
+            city={biz.city}
+            category={biz.category}
+            target="_blank" rel="noopener noreferrer"
+            className="flex items-center gap-2 justify-center text-white text-sm font-semibold px-5 py-2.5 rounded-full"
+            style={{ background: '#099f79' }}>
+            <MessageCircle size={15} /> WhatsApp
+          </TrackedLink>
+        )}
       {/* ── CLAIM BANNER (unclaimed listings only) ── */}
       {isUnclaimed && (
         <div className="mt-4 rounded-2xl border border-amber-200 p-4 flex items-center justify-between gap-3 flex-wrap"
@@ -464,17 +400,21 @@ export default function BusinessDetailClient({
 
       <BusinessOffers offers={offers} />
 
-      {/* ── PRODUCTS ── */}
-      <div className="mt-6">
-        <h2 className="font-bold text-lg mb-4 text-gray-900">Products & Menu</h2>
+      </div>
+      <div id="products" className="mt-6">
+        <h2 className="font-bold text-lg mb-4 text-gray-900">{storefront?'Products':'Services and prices'}</h2>
+        {products.length>0&&<div className="chips">
+          <button aria-pressed={!saleOnly} onClick={()=>setSaleOnly(false)}>All</button>
+          {products.some(p=>p.sale_active)&&<button aria-pressed={saleOnly} onClick={()=>setSaleOnly(true)}>On sale</button>}
+          <select className="ml-auto" aria-label="Sort products" value={order} onChange={e=>setOrder(e.target.value)}><option value="popular">Popular</option><option value="price">Lowest price</option></select></div>}
         {products.length === 0 ? (
           <div className="text-center py-8 rounded-2xl border border-dashed border-gray-200">
             <p className="text-2xl mb-2">📦</p>
             <p className="text-sm text-gray-400">No products listed yet</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {products.map(p => {
+          <div className="catalog grid sm:grid-cols-2 md:grid-cols-3 gap-7">
+            {products.filter(p=>!saleOnly||p.sale_active).sort((a,b)=>order==='popular'?(b.like_count||0)-(a.like_count||0):(a.sale_active?a.sale_price:a.price)-(b.sale_active?b.sale_price:b.price)).map(p => {
               const photoCount = [p.image_url, ...(p.images ?? [])].filter(Boolean).length
               return (
                 <button
@@ -533,8 +473,17 @@ export default function BusinessDetailClient({
         )}
       </div>
 
-      {/* ── REVIEWS ── */}
-      <div className="mt-6 bg-white p-6 rounded-2xl border border-gray-100">
+      {/* ── HOURS — Google Maps style ── */}
+      {biz.hours_open && (
+        <div id="hours" className="bg-white p-6"><h2 className="mb-4">Opening hours</h2>
+          <GoogleMapsHours
+            hoursOpen={biz.hours_open}
+            daysOpen={biz.days_open}
+          />
+        </div>
+      )}
+
+      <div id="reviews" className="mt-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-bold text-lg text-gray-900">Reviews</h2>
           {biz.rating > 0 && (
@@ -545,11 +494,12 @@ export default function BusinessDetailClient({
             </div>
           )}
         </div>
+        {reviews.length>0&&<div className="flex items-center gap-8 mb-6"><strong className="text-5xl lg:text-7xl">{Number(biz.rating).toFixed(1)}</strong><div className="grow">{[5,4,3,2,1].map(n=><div className="flex items-center text-sm gap-3" key={n}>{n}<progress aria-label={n+' stars'} className="w-full h-3 accent-emerald-600" value={reviews.filter(r=>r.rating===n).length} max={reviews.length}/></div>)}</div></div>}
         <div className="space-y-4 mb-6">
           {reviews.length === 0
             ? <p className="text-gray-400 text-sm text-center py-4">No reviews yet — be the first!</p>
             : reviews.map(r => (
-              <div key={r.id} className="bg-gray-50 p-4 rounded-xl">
+              <div key={r.id} className="border-t border-[#cbdad4] py-5">
                 <ReviewCard
                   review={r}
                   businessName={biz.name}
@@ -563,6 +513,20 @@ export default function BusinessDetailClient({
         <ReviewForm businessId={id} hasReviewed={false} onSubmitted={loadAll} />
       </div>
 
+      <aside className="contact">
+      {!storefront&&biz.phone&&/beauty|barber|salon|service|health|hair|fitness/i.test([biz.category,biz.subcategory].join(' '))&&
+        <section className="bg-white p-6 mb-6">
+          <h2>Request an appointment</h2>
+          <label className="block mt-4">Preferred date and time
+            <input type="datetime-local" className="block w-full min-w-0 border rounded-xl p-3 my-3" value={appointment} onChange={e=>{setDateError(false);setAppointment(e.target.value)}}/>
+          </label>
+          <button disabled={!appointment} className="bg-[#099f79] rounded-full w-full py-4 text-white disabled:opacity-50"
+            onClick={()=>{
+              if(new Date(appointment).getTime()<=Date.now()){setDateError(true);return}
+              window.open('https://wa.me/'+biz.phone.replace(/\D/g,'')+'?text='+encodeURIComponent('Hi '+biz.name+', could I book an appointment on '+appointment.replace('T',' at ')+'?'),'_blank','noopener,noreferrer')}}>Request on WhatsApp</button>
+          {dateError&&<p role="alert">Choose a future time.</p>}
+          <p className="text-sm text-center mt-3">The business will need to confirm availability.</p>
+        </section>}
       {/* ── LEAD ENQUIRY FORM (Pro Store only) ── */}
       {canAccess(biz.plan, 'lead_enquiry_form') && (
         <div className="mt-6">
@@ -575,7 +539,8 @@ export default function BusinessDetailClient({
 
       {/* ── CONTACT ── */}
       <div className="mt-6 bg-white p-6 rounded-2xl border border-gray-100">
-        <h2 className="font-bold text-lg mb-4 text-gray-900">Contact & Location</h2>
+        <h2 className="font-bold text-lg mb-4 text-gray-900">Location</h2>
+        <a className="inline-block bg-[#099f79] rounded-full px-6 py-3 text-white mb-5" href={mapsUrl} target="_blank" rel="noopener noreferrer">Directions</a>
         {biz.osm_source_id && (
           <p className="mb-4 text-xs text-gray-500">
             Listing data © <a href="https://www.openstreetmap.org/copyright" className="underline">OpenStreetMap contributors</a>
@@ -633,7 +598,7 @@ export default function BusinessDetailClient({
         </div>
       </div>
 
-    </div>
+    </aside></div></div>
 
       {/* ── PRODUCT MODAL ── */}
       {selectedProduct && (

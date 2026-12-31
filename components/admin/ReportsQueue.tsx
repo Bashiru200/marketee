@@ -130,14 +130,13 @@ export default function ReportsQueue() {
     <div className="space-y-3">
       {[1,2,3,4].map(i => (
         <div key={i} className="bg-white rounded-2xl border border-gray-100 p-5 flex items-center gap-4">
-          <div className="w-10 h-10 bg-gray-200 rounded-xl flex-shrink-0" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
+          <div className="w-10 h-10 skeleton rounded-xl flex-shrink-0" />
           <div className="flex-1 space-y-2">
-            <div className="h-4 w-48 bg-gray-200 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-            <div className="h-3 w-64 bg-gray-200 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
+            <div className="h-4 w-48 skeleton rounded" />
+            <div className="h-3 w-64 skeleton rounded" />
           </div>
         </div>
       ))}
-      <style dangerouslySetInnerHTML={{ __html:'@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}' }} />
     </div>
   )
 

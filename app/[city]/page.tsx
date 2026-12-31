@@ -123,6 +123,7 @@ export default async function CityPage(
     ),
   })).filter(c => c.businesses.length > 0)
 
+  const areas = [...new Set(rankedBusinesses.map(b=>b.zip).filter(Boolean))]
   const totalCount = rankedBusinesses.length
   const cityState = stateLabel(rankedBusinesses.map((business) => business.state))
   const place = locationLabel(cityName, cityState)
@@ -166,14 +167,14 @@ export default async function CityPage(
   }
 
   return (
-    <main className="min-h-screen" style={{ background:'#F8FAF9' }}>
+    <main className="min-h-screen" style={{ background:'#f3f7f5' }}>
 
       {/* JSON-LD for Google rich results */}
       <script type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
 
       {/* ─── Hero ─── */}
-      <section className="text-white" style={{ background:'linear-gradient(135deg,#053528,#085041 60%,#1D9E75)' }}>
+      <section className="city-banner">
         <div className="max-w-6xl mx-auto px-4 py-16 md:py-20">
 
           {/* Breadcrumb */}
@@ -188,7 +189,7 @@ export default async function CityPage(
           </span>
 
           <h1 className="text-4xl md:text-5xl font-black leading-tight mb-4">
-            African-Owned Businesses in {cityName}
+            Discover {cityName}
           </h1>
 
           <p className="text-lg text-green-100 leading-8 max-w-2xl">
@@ -197,7 +198,11 @@ export default async function CityPage(
             Real reviews from the African diaspora community.
           </p>
 
-          <div className="mt-8 flex gap-3 flex-wrap">
+          <form action="/search" className="flex rounded-full bg-white p-2 mt-8">
+            <input name="city" type="hidden" value={cityName}/>
+            <input aria-label="Search businesses" name="q" className="min-w-0 flex-1 text-[#132820] px-4" placeholder="What are you looking for?"/>
+            <button className="rounded-full px-6 py-3 bg-[#099f79]">Search</button>
+          </form><div className="mt-6 flex gap-3 flex-wrap">
             <Link href={`/search?city=${encodeURIComponent(cityName)}`}
               className="rounded-2xl bg-white px-6 py-3 text-sm font-bold flex items-center gap-2"
               style={{ color:'#085041' }}>
@@ -209,12 +214,11 @@ export default async function CityPage(
             </Link>
           </div>
         </div>
+        <img alt="" className="w-full h-full min-h-60 object-cover" src={rankedBusinesses.find(b=>b.cover_image)?.cover_image||'/images/slideshow/slideshow4.jpeg'}/>
       </section>
-
-      {/* ─── Category jump-links ─── */}
-      <section className="border-b border-gray-100 bg-white sticky top-16 z-20">
-        <div className="max-w-6xl mx-auto px-4 overflow-x-auto">
-          <div className="flex gap-2 py-3">
+      <section className="max-w-7xl mx-auto px-5 pt-12">
+        <h2 className="text-3xl font-bold mb-6">Browse by category</h2>
+        <div><div className="city-tiles">
             {byCategory.map(cat => (
               <a key={cat.id} href={`#${cat.slug}`}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap bg-gray-50 hover:bg-gray-100 text-gray-700 transition-colors">
@@ -228,7 +232,13 @@ export default async function CityPage(
       </section>
 
       {/* ─── Business sections by category ─── */}
-      <section className="max-w-6xl mx-auto px-4 py-12">
+      <section className="max-w-7xl mx-auto px-5 py-12">
+        {areas.length>0&&<section className="mb-14">
+          <h2 className="text-3xl font-bold mb-6">Explore by ZIP code</h2>
+          <div className="flex flex-wrap gap-3">{areas.map(zip=><Link key={zip} className="rounded-full px-7 py-3 bg-white" href={'/search?city='+encodeURIComponent(String(zip))}>{zip}</Link>)}</div>
+        </section>}
+        <h2 className="text-3xl font-bold mb-6">Top rated in {cityName}</h2>
+        <div className="grid md:grid-cols-3 gap-6 mb-14">{[...rankedBusinesses].sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,3).map(b=><Link className="bg-white" key={b.id} href={'/businesses/'+b.id}>{b.cover_image&&<img src={b.cover_image} alt="" className="aspect-[8/5] object-cover w-full"/>}<div className="p-5"><h3 className="text-xl font-bold">{b.name}</h3><p className="my-2 capitalize">{b.category} · {b.city}</p>{b.rating||'—'} ★ · {b.review_count||0} reviews</div></Link>)}</div>
         {byCategory.map(cat => (
           <div key={cat.id} id={cat.slug} className="mb-14 scroll-mt-32">
 
@@ -259,7 +269,7 @@ export default async function CityPage(
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {cat.businesses.slice(0, 6).map(biz => (
                 <Link key={biz.id} href={`/businesses/${biz.id}`}
-                  className="group bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-lg transition-all">
+                  className="group bg-white overflow-hidden">
                   <div className="aspect-[4/3] bg-gray-100 overflow-hidden relative">
                     {biz.cover_image ? (
 	                      <Image src={biz.cover_image} alt={biz.name} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"

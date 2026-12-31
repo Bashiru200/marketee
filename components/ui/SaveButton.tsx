@@ -10,7 +10,7 @@ interface Props {
   businessId: string
   city?: string | null
   category?: string | null
-  size?: 'sm' | 'md'
+  size?: 'sm' | 'md' | 'responsive' | 'label'
 }
 
 export default function SaveButton({ businessId, city, category, size = 'md' }: Props) {
@@ -63,6 +63,15 @@ export default function SaveButton({ businessId, city, category, size = 'md' }: 
 
     setLoading(false)
   }
+
+  if (size === 'label') return <button aria-pressed={saved} onClick={toggle} disabled={loading}>{saved?'Saved':'Save'}</button>
+  if (size === 'responsive') return (
+    <button onClick={toggle} disabled={loading} aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save business'}
+      className="rounded-full bg-white text-[#132820] p-2 font-semibold lg:px-5">
+      <Heart size={16} className={`lg:hidden ${saved ? 'fill-current' : ''}`} />
+      <span className="hidden lg:inline">{saved ? 'Saved' : 'Save'}</span>
+    </button>
+  )
 
   const btnSize = size === 'sm'
     ? 'w-7 h-7'

@@ -1,5 +1,9 @@
 /// <reference types="google.maps" />
 'use client'
+import { Rows } from '@/components/ui/Skeletons'
+import Image from 'next/image'
+import ListBusinessButton from '@/components/ui/ListBusinessButton'
+import s from '../info.module.css'
 import { AFRICAN_FLAGS } from '@/lib/africanFlags'
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import type { ElementType } from 'react'
@@ -65,6 +69,7 @@ function distanceMiles(lat1: number, lng1: number, lat2: number, lng2: number) {
 
 interface BusinessRow {
   id: string; name: string; category: string | null
+  price_range: string | null
   street: string | null; address: string | null; city: string | null
   state: string | null; phone: string | null; country: string | null
   cover_image: string | null; rating: number; review_count: number
@@ -193,14 +198,13 @@ export default function MapPage() {
   const brightGreen = isDarkMode ? '#34F5A6' : '#1D9E75'
   const deepGreen = isDarkMode ? '#9FE1CB' : '#085041'
   const darkGreen = isDarkMode ? '#10B981' : '#085041'
-  const selectedPinBg = isDarkMode ? '#34F5A6' : '#085041'
-  const selectedPinBorder = isDarkMode ? '#0F6E56' : '#053528'
+  const [openOnly, setOpenOnly] = useState(false)
 
   useEffect(() => {
     async function load() {
       const { data } = await supabase
         .from('businesses')
-        .select('id,name,category,street,address,city,state,phone,country,cover_image,rating,review_count,verified,featured,plan,lat,lng,hours_open,days_open')
+        .select('id,name,category,price_range,street,address,city,state,phone,country,cover_image,rating,review_count,verified,featured,plan,lat,lng,hours_open,days_open')
         .not('lat', 'is', null).not('lng', 'is', null)
         .order('featured', { ascending: false })
         .order('rating',   { ascending: false })
@@ -230,6 +234,7 @@ export default function MapPage() {
       || (b.city ?? '').toLowerCase().includes(q)
       || (b.category ?? '').toLowerCase().includes(q)
     const matchCat = category === 'all' || b.category === category
+    if (openOnly && !['open','closing_soon'].includes(getHoursStatus(b.hours_open,b.days_open).status)) return false
     return matchSearch && matchCat
   })
 
@@ -323,7 +328,38 @@ export default function MapPage() {
 
   return (
     <APIProvider apiKey={GOOGLE_MAPS_KEY}>
-      <div className="relative w-full overflow-hidden bg-gray-100" style={{ height:'calc(100dvh - 4rem)' }}>
+      <div className="grid lg:grid-cols-[33.33%_1fr] lg:h-[clamp(680px,calc(100dvh-6rem),896px)]">
+        <aside className="directory-sidebar hidden lg:flex flex-col min-h-0 px-6 xl:px-10 pt-9">
+          <h1 className="text-[clamp(30px,2.8vw,40px)] leading-[1.05] font-bold tracking-tight">Everything nearby,<br/>on one map.</h1>
+          <input aria-label="Search businesses or services" placeholder="Search businesses or services" value={search}
+            onChange={e => { resetView(); setSelectedId(null); setSearch(e.target.value); setFitTrigger(t => t+1) }}
+            className="mt-8 rounded-full bg-[#f3f7f5] text-[#132820] px-6 min-h-14"/>
+          <LocationSearch onPlace={handlePlace}/>
+          <div className="flex gap-2 overflow-x-auto whitespace-nowrap text-sm my-4 shrink-0 pb-1">
+            <button aria-pressed={openOnly} onClick={() => { setOpenOnly(!openOnly); setSelectedId(null); setFitTrigger(t => t+1) }}
+              className="rounded-full bg-[#f3f7f5] text-[#132820] px-4 py-2 aria-pressed:bg-[#099f79] aria-pressed:text-white">Open now</button>
+            {CATEGORIES.filter(id => id !== 'all').map(id => <button key={id} aria-pressed={category === id} onClick={() => handleCategoryClick(id)}
+              className="rounded-full bg-[#f3f7f5] text-[#132820] px-4 py-2 aria-pressed:bg-[#099f79] aria-pressed:text-white">{getCategoryMeta(id).shortLabel}</button>)}
+          </div>
+          <div aria-live="polite" className="mb-2 text-sm opacity-75">{loading ? 'Loading…' : sorted.length + ' businesses'}{area && ' in this area'}</div>
+          <div className="overflow-auto">
+            {loading && <div className="loading-rail"><Rows compact/></div>}
+            {sorted.map(b => {
+              const hours = getHoursStatus(b.hours_open,b.days_open)
+              return <button key={b.id} aria-pressed={selectedId === b.id} onClick={() => handlePinClick(b)}
+                className="w-full flex gap-4 border-t border-white/15 py-2 text-left aria-pressed:bg-emerald-500/10 hover:bg-emerald-500/10">
+                <span className="relative w-[28%] aspect-square self-start shrink-0 bg-[#d6eee5]">{b.cover_image ? <Image src={b.cover_image} fill sizes="110px" alt="" className="object-cover"/> : <Store className="m-auto mt-6 text-[#096451]"/>}</span>
+                <span className="grid gap-1 text-sm my-auto"><strong className="text-lg leading-tight">{b.name}</strong>
+                  <span className="opacity-75">{[getCategoryMeta(b.category).label,b.city].filter(Boolean).join(' · ')}</span>
+                  <b>{b.rating || 'New'} · {b.review_count ?? 0} reviews{b.price_range && ' · ' + b.price_range}</b>
+                  <span className="text-emerald-300">{hours.label}</span>
+                </span>
+              </button>
+            })}
+            {!loading && !sorted.length && <button onClick={() => {resetView(); setCategory('all'); setOpenOnly(false); setSearch(''); setFitTrigger(t => t+1)}}>No matches. Clear filters</button>}
+          </div>
+        </aside>
+      <div className="relative w-full overflow-hidden bg-gray-100 h-[calc(100dvh-4rem)] lg:h-full">
 
         {/* ── FULL SCREEN MAP ── */}
         <GoogleMap
@@ -345,6 +381,7 @@ export default function MapPage() {
           defaultZoom={DEFAULT_ZOOM}
           gestureHandling="greedy"
           disableDefaultUI
+          zoomControl
           mapId="markeetee-map"
           className="w-full h-full"
           onClick={() => setSelectedId(null)}>
@@ -413,23 +450,10 @@ export default function MapPage() {
                     ? 'drop-shadow(0 6px 12px rgba(0,0,0,0.35))'
                     : 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))',
                 }}>
-                  <div style={{
-                    width: isSelected ? 44 : 38,
-                    height: isSelected ? 44 : 38,
-                    borderRadius: '16px 16px 16px 4px',
-                    transform: 'rotate(-45deg)',
-                    background: isSelected ? selectedPinBg : meta.bg,
-                    border: `2.5px solid ${isSelected ? selectedPinBorder : meta.border}`,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}>
-                    <span style={{ transform:'rotate(45deg)', lineHeight:1, color: isSelected ? (isDarkMode ? '#053528' : '#ffffff') : meta.color }}>
-                      <Icon size={isSelected ? 21 : 18} strokeWidth={2.5} />
-                    </span>
+                  <div className="size-12 xl:size-[60px] rounded-full text-white text-lg font-bold flex items-center justify-center"
+                    style={{background:isSelected ? '#096451' : '#099f79'}}>
+                    {b.rating ? Number(b.rating).toFixed(1) : <Icon size={20}/>}
                   </div>
-                  <div style={{
-                    width:6, height:6, marginTop:2, borderRadius:'50%',
-                    background: isSelected ? selectedPinBg : meta.color,
-                  }} />
                 </div>
               </AdvancedMarker>
             )
@@ -437,7 +461,7 @@ export default function MapPage() {
         </GoogleMap>
 
         {/* ── FLOATING SEARCH BAR ── */}
-        <div className="absolute left-0 right-0 top-3 z-30 px-3 sm:left-1/2 sm:right-auto sm:top-4 sm:w-full sm:max-w-2xl sm:-translate-x-1/2 sm:px-4">
+        <div className="lg:hidden absolute left-0 right-0 top-3 z-30 px-3 sm:left-1/2 sm:right-auto sm:top-4 sm:w-full sm:max-w-2xl sm:-translate-x-1/2 sm:px-4">
           <div className="flex flex-col gap-2 rounded-2xl border border-white/70 bg-white/96 px-4 py-3 shadow-lg backdrop-blur-xl sm:flex-row sm:items-center">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <Search size={15} className="text-gray-400 flex-shrink-0" />
@@ -458,7 +482,7 @@ export default function MapPage() {
         </div>
 
         {/* ── CATEGORY PILLS ── */}
-        <div className="absolute left-0 right-0 top-[6.9rem] z-30 overflow-x-auto px-3 scrollbar-hide sm:top-[4.75rem] sm:px-4">
+        <div className="lg:hidden absolute left-0 right-0 top-[6.9rem] z-30 overflow-x-auto px-3 scrollbar-hide sm:top-[4.75rem] sm:px-4">
           <div className="flex gap-2 pb-1" style={{ width:'max-content' }}>
             {CATEGORIES.map(catId => {
               const meta = getCategoryMeta(catId)
@@ -505,8 +529,8 @@ export default function MapPage() {
           </div>
         </div>
 
-        {moved && (
-          <button className="absolute top-40 sm:top-32 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-semibold text-[#085041] shadow-lg whitespace-nowrap"
+        {(moved || !area) && (
+          <button className="absolute top-40 sm:top-32 lg:top-auto lg:bottom-12 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-semibold text-[#085041] shadow-lg whitespace-nowrap"
             onClick={() => {
               const bounds = mapRef.current?.getBounds()
               if (!bounds) return
@@ -538,7 +562,7 @@ export default function MapPage() {
 
         {/* ── RESULTS PILL ── */}
         {!loading && (
-          <div className="absolute z-30"
+          <div className="absolute z-30 lg:hidden"
             style={{ bottom: selected ? '14rem' : '9rem', left:'0.75rem' }}>
             <div className="bg-white/96 backdrop-blur-xl rounded-full shadow-lg border border-white/60 px-4 py-2 text-xs font-semibold text-gray-700 flex items-center gap-1.5">
               {category !== 'all' && (
@@ -565,7 +589,7 @@ export default function MapPage() {
 
         {/* ── BOTTOM LIST SHEET ── */}
         {!selected && (
-          <div className={`absolute bottom-0 left-0 right-0 z-20 transition-transform duration-300 ease-out ${showList ? 'translate-y-0' : 'translate-y-[calc(100%-5rem)]'}`}>
+          <div className={`lg:hidden absolute bottom-0 left-0 right-0 z-20 transition-transform duration-300 ease-out ${showList ? 'translate-y-0' : 'translate-y-[calc(100%-5rem)]'}`}>
             <div className="bg-white/96 backdrop-blur-xl rounded-t-3xl shadow-2xl border-t border-white/60 max-h-[68vh] sm:max-h-[60vh] flex flex-col">
               <button onClick={() => setShowList(v => !v)}
                 className="w-full py-3 flex flex-col items-center gap-1">
@@ -578,9 +602,7 @@ export default function MapPage() {
               {showList && (
                 <div className="overflow-y-auto flex-1 pb-6">
                   {loading ? (
-                    <div className="flex items-center justify-center py-10 gap-2 text-gray-400">
-                      <Loader2 size={16} className="animate-spin" /> Loading…
-                    </div>
+                    <Rows compact/>
                   ) : sorted.length === 0 ? (
                     <div className="text-center py-10">
                       <p className="text-3xl mb-2">🔍</p>
@@ -742,6 +764,27 @@ export default function MapPage() {
           </div>
         )}
 
+      </div>
+      </div>
+      <div className={s.page}>
+        <div className={s.wrap}><section className={s.guide}>
+          <div><h2>Pick a spot. See what’s good nearby.</h2><p>Use the live map to compare local businesses, read reviews and plan your next stop.</p></div>
+          <div>
+            <article><h3>Search the map</h3><p>Type what you need or drag the map to any neighborhood.</p></article>
+            <article><h3>Compare with confidence</h3><p>Check ratings, prices and opening hours where available.</p></article>
+            <article><h3>Go, call or book</h3><p>Get directions or call the shop to arrange a visit.</p></article>
+          </div>
+        </section></div>
+        <section className={s.promo}>
+          <div><h2>Own a business? Put yourself on the map.</h2><p>Claim your free listing.</p>
+            <div className={s.actions}><ListBusinessButton className={s.pill}>Add your business</ListBusinessButton></div>
+          </div>
+          <div className={s.photo}><Image fill sizes="45vw" src="/images/categories/restaurants.jpeg" alt="Restaurant meal"/></div>
+        </section>
+        <footer className="bg-[#122820] text-white/75 py-9 px-[5.55%] flex flex-wrap gap-5 text-sm">
+          <span className="mr-auto">© {new Date().getFullYear()} Markeetee</span>
+          <Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link>
+        </footer>
       </div>
     </APIProvider>
   )

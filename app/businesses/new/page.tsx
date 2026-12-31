@@ -224,8 +224,8 @@ export default function BusinessNewPage() {
   // ── Success screen ────────────────────────────────────────────────────
   if (success) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FBF7EF] px-4 py-12">
-        <div className="w-full max-w-xl rounded-3xl border border-gray-200 bg-white p-8 text-center shadow-sm sm:p-12">
+      <main className="flex min-h-screen items-center justify-center bg-[#f3f7f5] px-4 py-12">
+        <div className="state-panel text-center">
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full"
             style={{ backgroundColor: BRAND.mint }}>
             <Check size={34} style={{ color: BRAND.green }} />
@@ -237,7 +237,7 @@ export default function BusinessNewPage() {
             Welcome to Markeetee. Check your email to confirm your address and finish setting up your listing.
           </p>
           <Link href="/dashboard"
-            className="mt-8 inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white"
+            className="mt-8 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white"
             style={{ backgroundColor: BRAND.primary }}>
             Continue to dashboard <ArrowRight size={16} />
           </Link>
@@ -247,7 +247,7 @@ export default function BusinessNewPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FBF7EF]">
+    <main className="min-h-screen bg-[#f3f7f5]">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="lg:grid lg:grid-cols-[320px_1fr] lg:gap-10">
 
@@ -413,6 +413,10 @@ export default function BusinessNewPage() {
 
                   {!isLoggedIn && (
                     <>
+                      <Link href={{ pathname: '/auth/login', query: { next: '/businesses/new' } }}
+                        className="text-sm font-semibold text-[#085041] sm:col-span-2">
+                        Already have a Markeetee account? Sign in
+                      </Link>
                       <FormField label="Account email" required className="sm:col-span-2">
                         <TextInput value={form.accountEmail}
                           onChange={v => updateField('accountEmail', v)}
@@ -500,7 +504,7 @@ function BenefitsSidebar() {
 
   return (
     <aside className="hidden lg:flex sticky top-8 h-fit flex-col rounded-3xl p-8 text-white"
-      style={{ background: `linear-gradient(180deg, ${BRAND.dark}, ${BRAND.primary})` }}>
+      style={{ background: "#122820" }}>
 
       <div>
         <div className="flex items-center gap-3 mb-6">

@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import ListBusinessButton from '@/components/ui/ListBusinessButton'
 import ThemeToggle       from '@/components/ui/ThemeToggle'
 import {
@@ -13,6 +13,8 @@ import {
 import { useAuth } from '@/lib/auth'
 
 export default function Navbar() {
+  const pathname = usePathname()
+  const info = ["/about","/contact","/how-it-works","/faq"].includes(pathname) || /^\/(account|blog|terms|privacy|businesses|store|settings)(\/|$)/.test(pathname)
   const router = useRouter()
   const { user, profile, isOwner, isLoggedIn, isAdmin, signOut } = useAuth()
   const [mobileOpen,  setMobileOpen]  = useState(false)
@@ -59,9 +61,11 @@ export default function Navbar() {
 
   const menuItems = isOwner ? ownerMenu : customerMenu
 
+  if (pathname === '/admin' || pathname === '/dashboard' || pathname === '/auth/login' || pathname === '/auth/signup') return null
+
   return (
-    <header className="sticky top-0 z-50 border-b border-[#E7DDCA] bg-[#FBF7EF]/95 backdrop-blur dark:border-[#20362d] dark:bg-[#081913]/95">
-      <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+    <header className="sticky top-0 z-50 border-b border-[#E7DDCA] bg-white backdrop-blur dark:border-[#20362d] dark:bg-[#081913]/95">
+      <div className="max-w-7xl mx-auto px-4 2xl:px-0 h-16 lg:h-24 flex items-center justify-between">
 
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 flex-shrink-0 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#085041] focus:ring-offset-2 focus:ring-offset-[#FBF7EF] dark:focus:ring-offset-[#081913]">
@@ -72,20 +76,19 @@ export default function Navbar() {
             height={38}
             className="rounded-xl object-contain"
           />
-          <span className="font-black text-xl text-[#053528] dark:text-[#edf7f2]">Markeetee</span>
+          <span className="font-black text-xl lg:text-[28px] text-[#053528] dark:text-[#edf7f2]">Markeetee</span>
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-3">
-          <Link href="/search" className="text-sm font-semibold text-[#31594E] hover:text-[#085041] flex items-center gap-1.5 rounded-xl px-2 py-2 transition-colors dark:text-[#b8cec5] dark:hover:text-[#9FE1CB]">
-            <Search size={14} /> Explore
-          </Link>
-          <Link href="/map" className="text-sm font-semibold text-[#31594E] hover:text-[#085041] flex items-center gap-1.5 rounded-xl px-2 py-2 transition-colors dark:text-[#b8cec5] dark:hover:text-[#9FE1CB]">
-            <MapPin size={14} /> Map
-          </Link>
-          <Link href="/how-it-works" className="text-sm font-semibold text-[#31594E] hover:text-[#085041] flex items-center gap-1.5 rounded-xl px-2 py-2 transition-colors dark:text-[#b8cec5] dark:hover:text-[#9FE1CB]">
-            <CircleHelp size={14} /> How it works
-          </Link>
+        <nav className="hidden lg:flex items-center gap-3 lg:gap-6 xl:gap-10 font-medium xl:text-lg ml-auto mr-4">
+          {info ? [['/search','Explore'],['/how-it-works','How it works'],['/about','About'],['/contact','Contact']].map(([url,title]) =>
+            <Link key={url} href={url} aria-current={(pathname === url || (pathname === "/faq" && url === "/contact")) ? 'page' : undefined} className="aria-[current=page]:text-[#099f79] hover:text-[#099f79]">{title}</Link>
+          ) : <>
+          <Link href="/search" className="text-[#099f79]">Explore</Link>
+          <Link href="/#categories" className="hidden lg:block">Categories</Link>
+          <Link href="/account/reviews">Reviews</Link>
+          <Link href="/#for-business">For business</Link>
+          </>}
           {isOwner && (
             <Link href="/dashboard" className="text-sm font-semibold text-[#31594E] hover:text-[#085041] flex items-center gap-1.5 rounded-xl px-2 py-2 transition-colors dark:text-[#b8cec5] dark:hover:text-[#9FE1CB]">
               <LayoutDashboard size={14} /> Dashboard
@@ -177,13 +180,9 @@ export default function Navbar() {
             </div>
           ) : (
             <>
-              <Link href="/auth/login" className="text-sm font-bold border border-[#D9CBB4] bg-white/60 text-[#31594E] px-4 py-2 rounded-xl hover:border-[#085041] hover:text-[#085041] transition-colors dark:border-[#294239] dark:bg-[#10231d] dark:text-[#b8cec5] dark:hover:border-[#9FE1CB] dark:hover:text-[#9FE1CB]">
-                Log in
-              </Link>
-              <ListBusinessButton
-                className="text-sm font-bold text-white px-4 py-2 rounded-xl transition-colors hover:bg-[#053528] inline-block"
-                style={{ background: '#085041' }}>
-                List your business
+              <Link href="/auth/login">Log in</Link>
+              <ListBusinessButton className="rounded-full bg-[#099f79] text-white font-semibold px-4 py-3">
+                Add business
               </ListBusinessButton>
             </>
           )}
@@ -197,7 +196,7 @@ export default function Navbar() {
           type="button"
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileOpen}
-          className="md:hidden rounded-lg p-2 text-[#31594E] hover:bg-white dark:text-[#b8cec5] dark:hover:bg-[#10231d]"
+          className="lg:hidden rounded-lg p-2 text-[#31594E] hover:bg-white dark:text-[#b8cec5] dark:hover:bg-[#10231d]"
           onClick={() => setMobileOpen(!mobileOpen)}
         >
           {mobileOpen ? <X size={20} /> : <Menu size={20} />}
@@ -206,7 +205,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-[#E7DDCA] bg-[#FBF7EF] dark:border-[#20362d] dark:bg-[#081913]">
+        <div className="lg:hidden border-t border-[#E7DDCA] bg-[#FBF7EF] dark:border-[#20362d] dark:bg-[#081913]">
           {isLoggedIn && (
             <div className="px-4 py-4 border-b border-gray-100 flex items-center gap-3" style={{ background: '#f0faf6' }}>
               {profile?.avatar_url ? (
@@ -245,6 +244,7 @@ export default function Navbar() {
               className="flex items-center gap-2 py-2.5 text-sm text-[#5D716B] border-b border-[#E7DDCA] dark:border-[#20362d] dark:text-[#9fb5ac]">
               <BookOpen size={14} className="text-[#085041]" /> Blog
             </Link>
+            <Link href="/contact" className="block px-3 py-2" onClick={() => setMobileOpen(false)}>Contact</Link>
             <Link href="/about" onClick={() => setMobileOpen(false)}
               className="flex items-center gap-2 py-2.5 text-sm text-[#5D716B] border-b border-[#E7DDCA] dark:border-[#20362d] dark:text-[#9fb5ac]">
               About

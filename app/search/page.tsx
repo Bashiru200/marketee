@@ -36,6 +36,7 @@ interface SearchPageProps {
     q?: string
     city?: string
     category?: string
+    rating?: string
     sort?: string
   }>
 }
@@ -49,11 +50,12 @@ async function SearchContent({ searchParams }: SearchPageProps) {
     .select(`
       id, name, category, subcategory, description,
       address, city, state, zip, country,
-      cover_image, rating, review_count,
+      hours_open, days_open, cover_image, rating, review_count,
       price_range, tags, lat, lng,
       verified, premium, featured, plan, created_at, logo_url, images
     `, { count: 'exact' })
 
+  if (params.rating === '4') query = query.gte('rating', 4)
   for (const filter of businessKeywordFilters(params.q ?? '')) query = query.or(filter)
 
   if (params.city?.trim()) {

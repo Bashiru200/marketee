@@ -8,8 +8,6 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         allow: '/',
         disallow: [
-          '/coming-soon',
-          '/coming-soon?*',
           '/api/',
           '/admin',
           '/account',

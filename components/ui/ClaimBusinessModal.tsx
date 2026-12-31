@@ -39,7 +39,7 @@ function ClaimBackdrop({ children, onClose }: { children: React.ReactNode; onClo
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ background:'rgba(0,0,0,0.55)', backdropFilter:'blur(4px)' }}
       onClick={onClose}>
-      <div className="bg-white rounded-2xl w-full max-w-md shadow-xl overflow-hidden"
+      <div className="claim-panel bg-white w-full max-w-md max-h-[90dvh] overflow-y-auto"
         onClick={e => e.stopPropagation()}>
         {children}
       </div>
@@ -335,11 +335,12 @@ export default function ClaimBusinessModal({
   return (
     <ClaimBackdrop onClose={onClose}>
       <ClaimModalHeader
-        title={`Claim ${businessName}`}
+        title={`Verify that you own ${businessName}`}
         subtitle="Step 1 of 2 — free owner verification"
         onClose={onClose}
       />
-      <div className="p-6">
+      <progress className="w-full accent-emerald-700" value={1} max={2}/>
+      <div className="claim-grid p-6">
         <div className="mb-5 rounded-xl border border-green-100 bg-green-50 p-4">
           <p className="text-sm font-bold text-green-950">Claiming is free.</p>
           <p className="mt-1 text-xs leading-relaxed text-green-800">
@@ -375,7 +376,7 @@ export default function ClaimBusinessModal({
 
         <form onSubmit={handleSubmitClaim} className="space-y-4">
           <fieldset>
-            <legend className="mb-2 text-sm font-semibold text-gray-900">Send verification code by</legend>
+            <legend className="mb-2 text-sm font-semibold text-gray-900">How would you like to verify?</legend>
             <div className="flex gap-4 text-sm text-gray-700">
               {businessPhone && <label><input type="radio" name="claim-channel" checked={channel === 'sms'} onChange={() => setChannel('sms')} /> SMS</label>}
               {businessEmail && <label><input type="radio" name="claim-channel" checked={channel === 'email'} onChange={() => setChannel('email')} /> Email</label>}

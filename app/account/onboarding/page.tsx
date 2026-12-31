@@ -1,9 +1,10 @@
 'use client'
+import Loading from '@/app/account/onboarding/loading'
 import { useEffect, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { Loader2, Check, MapPin, User } from 'lucide-react'
+import { MapPin, User } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
@@ -74,20 +75,14 @@ function OnboardingContent() {
     router.refresh()
   }
 
-  if (loadingUser) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FBF7EF]">
-        <Loader2 size={28} className="animate-spin" style={{ color: '#1D9E75' }} />
-      </div>
-    )
-  }
+  if (loadingUser) return <Loading />
 
   const inputCls = "w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none focus:ring-2 focus:border-transparent transition-all"
   const labelCls = "block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5"
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#FBF7EF] p-4">
-      <div className="w-full max-w-md bg-white border border-gray-100 rounded-2xl p-8">
+    <div className="setup">
+      <aside><b className="text-2xl">Markeetee</b><h2 className="text-5xl leading-tight font-bold my-12">Make it yours in a minute.</h2><p>Choose your preferences to personalise your experience.</p></aside><div className="w-full max-w-[640px] mx-auto p-5 py-12">
 
         <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: '#E1F5EE' }}>
           <User size={24} style={{ color: '#0F6E56' }} />
@@ -124,18 +119,18 @@ function OnboardingContent() {
         {/* Interests */}
         <div className="mb-4">
           <label className={labelCls}>What are you looking for?</label>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-wrap gap-3">
             {INTERESTS.map(({ icon, label }) => {
               const active = interests.includes(label)
               return (
-                <button key={label} type="button" onClick={() => toggleInterest(label)}
+                <button key={label} aria-pressed={active} type="button" onClick={() => toggleInterest(label)}
                   className="flex items-center gap-2 px-3 py-2.5 rounded-xl border text-sm font-medium transition-all text-left"
                   style={{
                     borderColor: active ? '#1D9E75' : undefined,
-                    background:  active ? '#f0faf6' : undefined,
-                    color:       active ? '#085041' : undefined,
+                    background:  active ? '#099f79' : undefined,
+                    color:       active ? 'white' : undefined,
                   }}>
-                  <span>{icon}</span>
+                  <span>{active?'✓':icon}</span>
                   <span className="text-xs">{label}</span>
                 </button>
               )
@@ -177,11 +172,7 @@ function OnboardingContent() {
 
 export default function AccountOnboardingPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-[#FBF7EF]">
-        <Loader2 size={28} className="animate-spin" style={{ color: '#1D9E75' }} />
-      </div>
-    }>
+    <Suspense fallback={<Loading />}>
       <OnboardingContent />
     </Suspense>
   )

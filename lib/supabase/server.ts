@@ -1,3 +1,4 @@
+import { authCookieOptions, sessionFlag } from '@/lib/supabase/sessionPreference'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
@@ -13,7 +14,7 @@ export async function createClient() {
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
+              cookieStore.set(name, value, authCookieOptions(options, cookieStore.get(sessionFlag)?.value === '1'))
             )
           } catch {
             // Server Component — cookies can't be set, ignore

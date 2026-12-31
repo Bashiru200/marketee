@@ -35,7 +35,7 @@ interface Stats {
 
 type FilterTab = 'all' | 'owners' | 'customers' | 'admins' | 'banned'
 
-export default function UserManagement() {
+export default function UserManagement({initialQuery = ''}: {initialQuery?: string}) {
   const supabase = createClient()
   const { log }  = useAuditLog()
   const { user: adminUser } = useAuth()
@@ -47,7 +47,7 @@ export default function UserManagement() {
   const [users,    setUsers]    = useState<UserRow[]>([])
   const [stats,    setStats]    = useState<Stats>({ total:0, owners:0, customers:0, admins:0, banned:0 })
   const [loading,  setLoading]  = useState(true)
-  const [query,    setQuery]    = useState('')
+  const [query,    setQuery]    = useState(initialQuery)
   const [tab,      setTab]      = useState<FilterTab>('all')
   const [updating, setUpdating] = useState<string | null>(null)
   const [toast,    setToast]    = useState<string | null>(null)
@@ -197,23 +197,22 @@ export default function UserManagement() {
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {[1,2,3,4,5].map(i => (
           <div key={i} className="bg-white rounded-2xl p-4 border border-gray-100">
-            <div className="h-6 w-10 bg-gray-200 rounded mb-2" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-            <div className="h-3 w-16 bg-gray-200 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
+            <div className="h-6 w-10 skeleton rounded mb-2" />
+            <div className="h-3 w-16 skeleton rounded" />
           </div>
         ))}
       </div>
       <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
         {[1,2,3,4,5].map(i => (
           <div key={i} className="flex items-center gap-4 p-4 border-b border-gray-50">
-            <div className="w-10 h-10 rounded-full bg-gray-200" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
+            <div className="w-10 h-10 rounded-full skeleton" />
             <div className="flex-1 space-y-2">
-              <div className="h-4 w-40 bg-gray-200 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-              <div className="h-3 w-56 bg-gray-200 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
+              <div className="h-4 w-40 skeleton rounded" />
+              <div className="h-3 w-56 skeleton rounded" />
             </div>
           </div>
         ))}
       </div>
-      <style dangerouslySetInnerHTML={{ __html: '@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}' }} />
     </div>
   )
 

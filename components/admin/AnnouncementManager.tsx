@@ -291,11 +291,10 @@ export default function AnnouncementManager() {
         <div className="space-y-3">
           {[1,2,3].map(i => (
             <div key={i} className="bg-white rounded-2xl border border-gray-100 p-5">
-              <div className="h-4 w-3/4 bg-gray-200 rounded mb-2" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-              <div className="h-3 w-1/3 bg-gray-200 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
+              <div className="h-4 w-3/4 skeleton rounded mb-2" />
+              <div className="h-3 w-1/3 skeleton rounded" />
             </div>
           ))}
-          <style dangerouslySetInnerHTML={{ __html: '@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}' }} />
         </div>
       ) : announcements.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-100 text-center py-16">

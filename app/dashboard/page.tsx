@@ -1,5 +1,6 @@
 'use client'
 
+import Loading from '@/app/dashboard/loading'
 import { AFRICAN_FLAGS } from '@/lib/africanFlags'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -12,6 +13,7 @@ import {
   Package, BarChart2, Tag, Mail, Zap, Crown,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { WorkspaceBrand, WorkspaceIdentity } from '@/components/layout/WorkspaceSidebar'
 import { useAuth } from '@/lib/auth'
 import {
   PLAN_PRICES,
@@ -205,30 +207,13 @@ function Sidebar({
 }) {
   const plan = effectivePlan(biz)
 
+  const {profile} = useAuth()
   const content = (
-    <div className="flex flex-col h-full">
-      {/* Business info */}
-      <div className="p-5 border-b border-gray-100">
-        <div className="flex items-center gap-3">
-          {biz.cover_image
-            ? <img src={biz.cover_image} alt={biz.name}
-                className="w-10 h-10 rounded-xl object-cover flex-shrink-0" />
-            : <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
-                style={{ background:'#E1F5EE' }}>🏪</div>
-          }
-          <div className="min-w-0">
-            <p className="font-bold text-sm text-gray-900 truncate">{biz.name}</p>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-              style={{ background: plan === 'pro_store' ? '#085041' : plan === 'growth' ? '#FEF3C7' : '#F3F4F6',
-                       color:      plan === 'pro_store' ? 'white'   : plan === 'growth' ? '#92400E' : '#6B7280' }}>
-              {planLabel(plan)}
-            </span>
-          </div>
-        </div>
-      </div>
-
+    <div className="flex flex-col flex-1 min-h-0">
+      <WorkspaceBrand label="Business dashboard"/>
+      <p className="px-3 text-sm truncate text-[#bed0c9]">{biz.name} · {planLabel(plan)}</p>
       {/* Nav items */}
-      <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+      <nav aria-label="Business dashboard">
         {NAV_ITEMS.map(({ id, label, icon: Icon, feature, planRequired }) => {
           const locked  = feature
             ? !canAccessFeature(plan, feature, biz.plan_expires_at)
@@ -237,10 +222,7 @@ function Sidebar({
           return (
             <button key={id} type="button"
               onClick={() => { setTab(id); setMobileOpen(false) }}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-left"
-              style={active
-                ? { background:'#1D9E75', color:'white' }
-                : { color: locked ? '#CBD5E1' : '#374151' }}>
+              aria-current={active ? 'page' : undefined}>
               <Icon size={16} className="flex-shrink-0" />
               <span className="flex-1">{label}</span>
               {locked && <span className="text-[10px]">🔒</span>}
@@ -254,20 +236,17 @@ function Sidebar({
         })}
       </nav>
 
-      {/* View listing */}
-      <div className="p-3 border-t border-gray-100">
-        <Link href={`/businesses/${biz.id}`}
-          className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-sm font-semibold border border-gray-200 text-gray-600 hover:border-green-300 hover:text-green-700 transition-colors">
-          <Eye size={14} /> View listing
-        </Link>
-      </div>
+      <Link href={`/businesses/${biz.id}`} className="flex items-center gap-2 py-3 px-3 text-sm">
+        <Eye size={15}/> View listing
+      </Link>
+      <WorkspaceIdentity name={profile?.name || biz.name} role="Business owner"/>
     </div>
   )
 
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex flex-col w-60 flex-shrink-0 bg-white border border-gray-100 rounded-2xl overflow-hidden h-fit sticky top-6">
+      <aside className="workspace-sidebar hidden lg:flex sticky top-0 h-dvh">
         {content}
       </aside>
 
@@ -275,10 +254,9 @@ function Sidebar({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute left-0 top-0 bottom-0 w-72 bg-white shadow-xl flex flex-col">
-            <div className="flex items-center justify-between p-4 border-b border-gray-100">
-              <p className="font-bold text-gray-900">Dashboard</p>
-              <button onClick={() => setMobileOpen(false)} className="text-gray-400 hover:text-gray-600">
+          <aside className="workspace-sidebar absolute inset-y-0 left-0 flex">
+            <div className="absolute right-3 top-4">
+              <button aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="p-2 text-white">
                 <X size={20} />
               </button>
             </div>
@@ -367,6 +345,18 @@ export default function DashboardPage() {
     if (authLoading) return
     if (!isLoggedIn) { router.replace('/auth/login'); return }
     setAvatarUrl(profile?.avatar_url ?? null)
+    const selectedBusiness = new URLSearchParams(window.location.search).get('business')
+    if (selectedBusiness && user?.id) {
+      const ownerId = user.id
+      async function openSelectedBusiness(id: string) {
+        const { data } = await supabase.from('businesses').select('id')
+          .eq('id', id).eq('owner_id', ownerId).eq('verified', true).maybeSingle()
+        if (data) await fetchAll(data.id)
+        else setLoading(false)
+      }
+      void openSelectedBusiness(selectedBusiness)
+      return
+    }
     if (profile?.business_id) { fetchAll(profile.business_id); return }
     if (user?.id) {
       async function findBiz() {
@@ -522,14 +512,7 @@ export default function DashboardPage() {
   }
 
   // ── Loading ───────────────────────────────────────────────────────────────
-  if (authLoading || loading) return (
-    <div className="flex items-center justify-center min-h-screen">
-      <div className="flex items-center gap-3 text-gray-400">
-        <Loader2 size={20} className="animate-spin" />
-        <span className="text-sm">Loading dashboard…</span>
-      </div>
-    </div>
-  )
+  if (authLoading || loading) return <Loading />
 
   if (!isLoggedIn) return null
 
@@ -546,11 +529,12 @@ export default function DashboardPage() {
     </div>
   )
 
+  const completeness = Math.round([biz.name,biz.description,biz.phone,biz.city,biz.cover_image,biz.hours_open,biz.category].filter(Boolean).length*100/7)
   const plan = effectivePlan(biz)
   const subscriptionHighlights = getSubscriptionHighlights(biz, products)
 
   return (
-    <div className="min-h-screen" style={{ background:'#FBF7EF' }}>
+    <div className="min-h-screen" style={{ background:'#f3f7f5' }}>
 
       {/* Toast */}
       {toast && (
@@ -563,7 +547,7 @@ export default function DashboardPage() {
       {/* Mobile top bar */}
       <div className="lg:hidden flex items-center justify-between px-4 py-4 bg-white border-b border-gray-100 sticky top-0 z-40">
         <div className="flex items-center gap-3">
-          <button onClick={() => setMobileOpen(true)}
+          <button aria-label="Open navigation" onClick={() => setMobileOpen(true)}
             className="p-2 rounded-lg border border-gray-200 text-gray-600">
             <Menu size={18} />
           </button>
@@ -578,35 +562,43 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-6 lg:py-8">
-        <div className="flex gap-6 items-start">
+      <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#cbdad4] flex justify-around text-xs py-5 lg:hidden">
+        {(['overview','listing','products','reviews'] as const).map(id=><button className="capitalize aria-pressed:text-emerald-700" key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{id==='listing'?'Profile':id}</button>)}
+        <button onClick={()=>setMobileOpen(true)}>More</button>
+      </nav>
+      <div className="px-4 pt-6 pb-24 lg:p-0">
+        <div className="flex items-start">
 
           {/* Sidebar */}
           <Sidebar tab={tab} setTab={setTab} biz={biz}
             mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
           {/* Main content */}
-          <main className="flex-1 min-w-0 space-y-6">
+          <main className="workspace owner flex-1 min-w-0 space-y-6 lg:p-8 xl:p-10">
 
             {/* Desktop page header */}
-            <div className="hidden lg:flex items-center justify-between">
+            <div className="owner-heading flex items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <ImageUpload bucket="avatars" folder={user?.id ?? 'unknown'}
                   currentUrl={avatarUrl} onUpload={handleAvatarUpload} shape="circle" />
                 <div>
                   <h1 className="text-xl font-bold text-gray-900">
-                    {profile?.name?.split(' ')[0] ? `Welcome, ${profile.name.split(' ')[0]}` : 'Dashboard'}
+                    {tab==='listing'?'Edit profile':profile?.name?.split(' ')[0] ? `Welcome, ${profile.name.split(' ')[0]}` : 'Dashboard'}
                   </h1>
                   <p className="text-sm text-gray-400">{biz.name}</p>
                 </div>
               </div>
+              <Link className="rounded-full bg-[#f3f7f5] px-5 py-3 font-semibold text-sm" href={'/businesses/'+biz.id}>View public profile</Link>
             </div>
 
             {/* ── OVERVIEW ── */}
             {tab === 'overview' && (
               <div className="space-y-5">
-                {/* Stats */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <section className="bg-[#d6eee5] p-6 flex flex-wrap gap-4 items-center justify-between">
+                  <div><h2>Your profile is {completeness}% complete</h2><progress className="w-full accent-emerald-800 mt-3" value={completeness} max={100}/></div>
+                  <button className="rounded-full bg-[#096451] px-7 py-3 text-white" onClick={()=>setTab('listing')}>{completeness===100?'Edit profile':'Finish profile'}</button>
+                </section>
+                {canAccessFeature(plan,'analytics_basic',biz.plan_expires_at)?<AnalyticsDashboard key={biz.id} businessId={biz.id} overview/>:<div className="metrics grid grid-cols-2 lg:grid-cols-4 gap-4">
                   {[
                     { label:'Rating',   value: biz.rating > 0 ? biz.rating.toFixed(1) : '—', icon: Star,         color:'#F59E0B' },
                     { label:'Reviews',  value: String(reviews.length),                         icon: MessageSquare, color:'#1D9E75' },
@@ -619,7 +611,7 @@ export default function DashboardPage() {
                       <p className="text-xs text-gray-400 mt-1">{label}</p>
                     </div>
                   ))}
-                </div>
+                </div>}
 
                 {/* Subscription-aware recommendations */}
                 <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
@@ -767,7 +759,7 @@ export default function DashboardPage() {
 
             {/* ── LISTING ── */}
             {tab === 'listing' && (
-              <form onSubmit={handleSave} className="space-y-5">
+              <div className="grid items-start gap-8 xl:grid-cols-[5fr_3fr]"><form onSubmit={handleSave} className="min-w-0 space-y-5">
 
                 {/* Page header */}
                 <div className="flex items-center justify-between">
@@ -775,6 +767,7 @@ export default function DashboardPage() {
                     <h2 className="font-bold text-2xl text-gray-900">Edit your listing</h2>
                     <p className="text-sm text-gray-500 mt-0.5">Update the information customers see</p>
                   </div>
+                  <button type="button" onClick={()=>fetchAll(biz.id)}>Discard</button>
                 </div>
 
                 {error && (
@@ -1002,6 +995,11 @@ export default function DashboardPage() {
                   {saving ? <><Loader2 size={16} className="animate-spin" /> Saving…</> : <><Save size={16} /> Save changes</>}
                 </button>
               </form>
+              <aside className="xl:sticky top-6 min-w-0"><h2>Live preview</h2><p className="my-3">How your listing looks in search</p>
+                {form.cover_image&&<img className="w-full aspect-[1.8] object-cover" alt="" src={form.cover_image}/>}
+                <div className="bg-white p-5 break-words"><h2>{form.name}</h2><p>{form.category} · {form.city}</p><p>{biz.rating||'—'} ★ · {reviews.length} reviews</p></div>
+                <div className="mt-6 p-6 bg-[#d6eee5]"><h2>Profile checklist</h2>{[['Description',form.description],['Opening hours',form.hours_open],['Cover photo',form.cover_image]].map(([label,value])=><p key={label} className="mt-4">{value?'✓':'○'} {label}</p>)}</div></aside>
+              </div>
             )}
 
             {/* ── PRODUCTS ── */}

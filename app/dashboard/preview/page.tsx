@@ -1,9 +1,9 @@
+import { WorkspaceBrand, WorkspaceIdentity } from '@/components/layout/WorkspaceSidebar'
 import Link from 'next/link'
 import {
   BarChart2,
   Crown,
   Edit,
-  Eye,
   LayoutDashboard,
   Lock,
   Mail,
@@ -49,7 +49,7 @@ const quickWins = [
 
 export default function DashboardPreviewPage() {
   return (
-    <div className="min-h-screen bg-[#FBF7EF]">
+    <div className="min-h-screen bg-[#f3f7f5]">
       <div className="border-b border-[#E7DDCA] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4">
           <div>
@@ -67,27 +67,13 @@ export default function DashboardPreviewPage() {
 
       <div className="mx-auto max-w-7xl px-4 py-6 lg:py-8">
         <div className="flex items-start gap-6">
-          <aside className="hidden w-60 shrink-0 overflow-hidden rounded-2xl border border-gray-100 bg-white lg:block">
-            <div className="border-b border-gray-100 p-5">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E1F5EE] text-lg font-black text-[#085041]">
-                  OK
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-gray-900">Oga Kitchen</p>
-                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">Growth</span>
-                </div>
-              </div>
-            </div>
-
-            <nav className="space-y-0.5 p-3">
+          <aside className="workspace-sidebar hidden lg:flex sticky top-0 h-dvh">
+            <WorkspaceBrand label="Dashboard preview"/>
+            <nav>
               {nav.map(({ label, icon: Icon, active, locked }) => (
                 <div
                   key={label}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${
-                    active ? 'bg-[#1D9E75] text-white' : locked ? 'text-gray-300' : 'text-gray-700'
-                  }`}
-                >
+                  aria-current={active ? 'page' : undefined}>
                   <Icon size={16} />
                   <span className="flex-1">{label}</span>
                   {locked && <Lock size={12} />}
@@ -95,11 +81,7 @@ export default function DashboardPreviewPage() {
               ))}
             </nav>
 
-            <div className="border-t border-gray-100 p-3">
-              <div className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-600">
-                <Eye size={14} /> View listing
-              </div>
-            </div>
+            <WorkspaceIdentity name="Amina" role="Oga Kitchen · Growth"/>
           </aside>
 
           <main className="min-w-0 flex-1 space-y-6">

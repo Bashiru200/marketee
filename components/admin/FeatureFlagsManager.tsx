@@ -202,23 +202,22 @@ export default function FeatureFlagsManager() {
       {[1, 2, 3].map(g => (
         <div key={g} className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
           <div className="px-5 py-4 border-b border-gray-100">
-            <div className="h-4 w-32 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
+            <div className="h-4 w-32 skeleton rounded" />
           </div>
           {[1, 2, 3].map(i => (
             <div key={i} className="flex items-center justify-between px-5 py-4 border-b border-gray-50">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 bg-gray-200 rounded-lg" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
+                <div className="w-8 h-8 skeleton rounded-lg" />
                 <div className="space-y-1.5">
-                  <div className="h-4 w-40 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-                  <div className="h-3 w-64 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
+                  <div className="h-4 w-40 skeleton rounded" />
+                  <div className="h-3 w-64 skeleton rounded" />
                 </div>
               </div>
-              <div className="h-6 w-11 bg-gray-200 rounded-full" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
+              <div className="h-6 w-11 skeleton rounded-full" />
             </div>
           ))}
         </div>
       ))}
-      <style dangerouslySetInnerHTML={{ __html: '@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}' }} />
     </div>
   )
 

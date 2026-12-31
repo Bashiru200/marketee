@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState,useEffect } from 'react'
 import Link from 'next/link'
 import { Mail, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -12,6 +12,8 @@ export default function ForgotPasswordPage() {
   const [sent,    setSent]    = useState(false)
   const [error,   setError]   = useState('')
 
+  const [wait,setWait]=useState(0)
+  useEffect(()=>{if(wait){const timer=setTimeout(()=>setWait(wait-1),1000);return ()=>clearTimeout(timer)}},[wait])
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
@@ -27,12 +29,12 @@ export default function ForgotPasswordPage() {
       return
     }
 
-    setSent(true)
+    setWait(60);setSent(true)
     setLoading(false)
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#FBF7EF] p-4">
+    <div className="recovery min-h-screen flex items-center justify-center bg-[#FBF7EF] p-4">
       <div className="w-full max-w-md bg-white border border-gray-100 rounded-2xl p-8">
 
         <Link href="/auth/login"
@@ -50,6 +52,7 @@ export default function ForgotPasswordPage() {
               We sent a password reset link to
             </p>
             <p className="text-sm font-semibold text-gray-900 mb-6">{email}</p>
+            <form onSubmit={handleSubmit}><button className="w-full rounded-full border py-3 mb-4 disabled:opacity-60" disabled={loading||wait>0}>{wait?'Resend in '+wait+'s':'Resend email'}</button>{error&&<p role="alert">{error}</p>}</form>
             <button onClick={() => { setSent(false); setEmail('') }}
               className="text-sm font-medium" style={{ color: '#0F6E56' }}>
               Use a different email

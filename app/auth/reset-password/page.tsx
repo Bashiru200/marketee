@@ -30,7 +30,7 @@ export default function ResetPasswordPage() {
   }
 
   if (done) return (
-    <div className="min-h-screen flex items-center justify-center bg-[#FBF7EF] p-4">
+    <div className="recovery min-h-screen flex items-center justify-center bg-[#FBF7EF] p-4">
       <div className="bg-white rounded-2xl border border-gray-100 p-10 max-w-md w-full text-center">
         <CheckCircle2 size={40} className="mx-auto mb-4" style={{ color: '#1D9E75' }} />
         <h1 className="text-xl font-bold text-gray-900 mb-2">Password updated!</h1>
@@ -40,7 +40,7 @@ export default function ResetPasswordPage() {
   )
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#FBF7EF] p-4">
+    <div className="recovery min-h-screen flex items-center justify-center bg-[#FBF7EF] p-4">
       <div className="bg-white rounded-2xl border border-gray-100 p-8 max-w-md w-full">
 
         <div className="flex items-center gap-2 mb-8">
@@ -49,7 +49,7 @@ export default function ResetPasswordPage() {
           <span className="font-bold text-xl text-gray-900">Markeetee</span>
         </div>
 
-        <h1 className="text-xl font-semibold text-gray-900 mb-1">Set new password</h1>
+        <h1 className="text-xl font-semibold text-gray-900 mb-1">Choose a new password</h1>
         <p className="text-sm text-gray-500 mb-6">Choose a strong password for your account.</p>
 
         {error && (
@@ -81,6 +81,8 @@ export default function ResetPasswordPage() {
                 className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:border-transparent" />
             </div>
           </div>
+          <meter aria-label="Password suggestions met" className="w-full" max={3} value={[password.length>=8,/\d/.test(password),/[^a-zA-Z0-9]/.test(password)].filter(Boolean).length}/>
+          {['8 or more characters','One number','One symbol'].map((label,i)=><p className="text-sm" key={label}>{[password.length>=8,/\d/.test(password),/[^a-zA-Z0-9]/.test(password)][i]?'✓':'○'} {label}</p>)}
           <button type="submit" disabled={loading}
             className="w-full py-2.5 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
             style={{ background: '#1D9E75' }}>

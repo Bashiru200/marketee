@@ -1,7 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { ChevronDown, Search, HelpCircle } from 'lucide-react'
+import { useState } from 'react'
+import { Plus, Minus } from 'lucide-react'
 import Link from 'next/link'
 
 export const dynamic = 'force-dynamic'
@@ -82,8 +82,8 @@ const FAQS = [
         a: 'Click “List your business,” create an owner account, and enter your business details such as name, category, location, phone number, website, hours, and photos.',
       },
       {
-        q: 'Can I claim an existing business listing?',
-        a: 'Yes. If your business already appears on Markeetee, you can request to claim it. Markeetee may ask for verification before giving you owner access.',
+        q: 'How do I claim my business?',
+        a: 'Search for your business, select “Claim this business” and follow the prompts to verify ownership by phone or email.',
       },
       {
         q: 'Can I add photos, products, or a menu?',
@@ -104,7 +104,7 @@ const FAQS = [
     icon: '💳',
     items: [
       {
-        q: 'Is there a free plan?',
+        q: 'Is listing really free?',
         a: 'Yes. The Starter plan is free and helps businesses get discovered with a basic listing, contact details, map visibility, and reviews.',
       },
       {
@@ -163,205 +163,69 @@ const FAQS = [
   },
 ]
 
-function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '')
+const groups: Record<string,string> = {
+  'For business owners': 'Businesses',
+  'Plans and pricing': 'Businesses',
+  'Reviews and trust': 'Reviews',
+  'Account and security': 'Account',
 }
-
-function FAQItem({ q, a }: { q: string; a: string }) {
-  const [open, setOpen] = useState(false)
-  const id = slugify(q)
-
-  return (
-    <div id={id} className="border-b border-gray-100 last:border-0 scroll-mt-24">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between py-5 text-left gap-4 hover:text-green-700 transition-colors"
-      >
-        <span className="text-sm font-semibold text-gray-900">{q}</span>
-        <ChevronDown
-          size={17}
-          className={`flex-shrink-0 text-gray-400 transition-transform duration-200 ${
-            open ? 'rotate-180' : ''
-          }`}
-        />
-      </button>
-
-      {open && (
-        <div className="pb-5">
-          <p className="text-sm text-gray-600 leading-7">{a}</p>
-        </div>
-      )}
-    </div>
-  )
-}
+const questions = FAQS.flatMap(({section,items}) =>
+  items.map(item => ({...item, category:groups[section] ?? 'Customers', section}))
+)
+const featured = [
+  questions.find(item => item.q === 'How do I claim my business?')!,
+  questions.find(item => item.q === 'Is listing really free?')!,
+  {category:'Reviews', section:'Reviews', q:'How do you check reviews?', a:'Customers sign in to write reviews. You can report spam, harassment or misleading content to our team for review.'},
+  {category:'Reviews', section:'Reviews', q:'Can I edit or delete my review?', a:'Open the business listing while signed in to edit your review. For help removing a review, contact us with the business name.'},
+  {category:'Customers', section:'Support', q:'How do I report a problem listing?', a:'Select “Report a problem” on our contact form. Include the listing link and tell us which information needs correcting.'},
+]
+const all = [...featured, ...questions.filter(item => !featured.includes(item))]
 
 export default function FAQPage() {
-  const [query, setQuery] = useState('')
-
-  const filteredFaqs = useMemo(() => {
-    const q = query.trim().toLowerCase()
-
-    if (!q) return FAQS
-
-    return FAQS.map((section) => ({
-      ...section,
-      items: section.items.filter(
-        (item) =>
-          item.q.toLowerCase().includes(q) ||
-          item.a.toLowerCase().includes(q) ||
-          section.section.toLowerCase().includes(q)
-      ),
-    })).filter((section) => section.items.length > 0)
-  }, [query])
-
-  const popularQuestions = [
-    'How do I list my business?',
-    'Is there a free plan?',
-    'How do I find businesses near me?',
-    'Can I claim an existing business listing?',
-  ]
-
-  return (
-    <div className="bg-[#FBF7EF] min-h-screen">
-      <div className="max-w-5xl mx-auto px-4 py-16">
-        <div className="text-center mb-10">
-          <div
-            className="mx-auto mb-5 w-14 h-14 rounded-2xl flex items-center justify-center"
-            style={{ background: '#E1F5EE', color: '#085041' }}
-          >
-            <HelpCircle size={26} />
+  const [search,setSearch] = useState('')
+  const [category,setCategory] = useState('All')
+  const [expanded,setExpanded] = useState<string | null>(featured[0].q)
+  const [more,setMore] = useState(false)
+  const term = search.trim().toLowerCase()
+  const results = all.filter(item => (category === 'All' || item.category === category)
+    && [item.q,item.a,item.section].some(value => value.toLowerCase().includes(term)))
+  const limited = !more && !term && category === 'All'
+  return <div className="bg-[#f3f7f5] text-[#132820] dark:bg-[#081913] dark:text-white">
+    <div className="max-w-7xl mx-auto w-[calc(100%-40px)] lg:w-[89%] pt-8 lg:pt-14 pb-10 lg:pb-16">
+      <h1 className="font-bold tracking-tight text-[30px] leading-[1.06] lg:text-[56px]">Frequently asked questions</h1>
+      <input type="search" aria-label="Search the help center" placeholder="Search the help center"
+        className="mt-8 w-full max-w-[640px] bg-white dark:bg-[#17372c] rounded-full h-[52px] lg:h-16 px-6 lg:px-9 lg:text-lg placeholder:text-[#50645a] dark:placeholder:text-gray-300"
+        value={search} onChange={e => {setSearch(e.target.value); setExpanded(null)}}/>
+      <div className="mt-5 lg:mt-6 flex gap-2 lg:gap-3 overflow-auto text-sm lg:text-base font-medium">
+        {['All','Customers','Businesses','Account','Reviews'].map(name =>
+          <button key={name} aria-pressed={category === name}
+            onClick={() => {setCategory(name);setMore(false);setExpanded(name === 'All' ? featured[0].q : null)}}
+            className="rounded-full bg-white dark:bg-[#17372c] px-5 h-10 lg:h-[46px] aria-pressed:bg-[#099f79] dark:aria-pressed:bg-[#099f79] aria-pressed:text-white cursor-pointer">{name}</button>)}
+      </div>
+      <div className="mt-8 lg:mt-[54px] grid lg:grid-cols-[minmax(0,1fr)_260px] gap-7 lg:gap-[7vw] items-start">
+        <section aria-label="Questions">
+          <div className="border-b-2">
+            {(limited ? featured : results).map(({q,a}) => {
+              const open = expanded === q
+              const Icon = open ? Minus : Plus
+              return <article key={q} className="border-t-2">
+                <h2><button aria-expanded={open} onClick={() => setExpanded(open ? null : q)}
+                  className="flex w-full items-start lg:items-center justify-between gap-2 min-h-[74px] lg:min-h-[88px] py-4 text-left font-bold tracking-tight text-[17px] lg:text-[26px] leading-tight cursor-pointer">
+                  {q}<Icon aria-hidden className="shrink-0 text-[#099f79] size-5 lg:size-7"/>
+                </button></h2>
+                {open && <p className="pb-11 lg:pb-14 text-[15px] lg:text-[19px] leading-[1.45] max-w-[760px] text-[#50645a] dark:text-gray-300">{a}</p>}
+              </article>
+            })}
           </div>
-
-          <h1 className="text-4xl font-bold text-gray-900 mb-3">
-            Frequently asked questions
-          </h1>
-
-          <p className="text-gray-500 max-w-2xl mx-auto leading-7">
-            Find answers about discovering African businesses, listing your
-            business, reviews, pricing, accounts, and support.
-          </p>
-        </div>
-
-        <div className="max-w-2xl mx-auto mb-8">
-          <div className="flex items-center gap-3 bg-white border border-gray-100 rounded-2xl px-4 py-3 shadow-sm">
-            <Search size={18} className="text-gray-400" />
-
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search FAQs..."
-              className="flex-1 outline-none bg-transparent text-sm text-gray-700 placeholder-gray-400"
-            />
-
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                className="text-xs font-semibold text-gray-400 hover:text-gray-600"
-              >
-                Clear
-              </button>
-            )}
-          </div>
-        </div>
-
-        {!query && (
-          <div className="mb-10">
-            <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
-              Popular questions
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {popularQuestions.map((question) => (
-                <a
-                  key={question}
-                  href={`#${slugify(question)}`}
-                  className="bg-white border border-gray-100 rounded-2xl px-4 py-3 text-sm font-medium text-gray-700 hover:border-green-300 hover:text-green-700 transition-colors"
-                >
-                  {question}
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="space-y-8">
-          {filteredFaqs.length === 0 ? (
-            <div className="bg-white border border-gray-100 rounded-2xl p-10 text-center">
-              <p className="text-3xl mb-3">🔍</p>
-              <h2 className="font-semibold text-gray-900 mb-2">
-                No answers found
-              </h2>
-              <p className="text-sm text-gray-500">
-                Try a different search term or contact us for help.
-              </p>
-            </div>
-          ) : (
-            filteredFaqs.map((section) => (
-              <section key={section.section}>
-                <div className="flex items-center gap-2 mb-3 px-1">
-                  <span className="text-xl">{section.icon}</span>
-                  <h2
-                    className="text-xs font-bold uppercase tracking-wider"
-                    style={{ color: '#1D9E75' }}
-                  >
-                    {section.section}
-                  </h2>
-                </div>
-
-                <div className="bg-white rounded-2xl border border-gray-100 px-5 shadow-sm">
-                  {section.items.map((item) => (
-                    <FAQItem key={item.q} {...item} />
-                  ))}
-                </div>
-              </section>
-            ))
-          )}
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-white rounded-2xl border border-gray-100 p-8">
-            <h3 className="font-semibold text-gray-900 mb-2">
-              Need help as a customer?
-            </h3>
-            <p className="text-sm text-gray-500 mb-5 leading-7">
-              Contact us if you need help finding businesses, saving favorites,
-              leaving reviews, or reporting incorrect information.
-            </p>
-            <Link
-              href="/contact"
-              className="inline-block text-sm font-semibold text-white px-5 py-2.5 rounded-xl"
-              style={{ background: '#1D9E75' }}
-            >
-              Contact support
-            </Link>
-          </div>
-
-          <div
-            className="rounded-2xl p-8 text-white"
-            style={{ background: '#085041' }}
-          >
-            <h3 className="font-semibold mb-2">
-              Are you a business owner?
-            </h3>
-            <p className="text-sm mb-5 leading-7" style={{ color: '#C5EADB' }}>
-              Create a listing, claim your business, add photos, show products,
-              and reach more customers through Markeetee.
-            </p>
-            <Link
-              href="/auth/signup"
-              className="inline-block text-sm font-semibold px-5 py-2.5 rounded-xl bg-white"
-              style={{ color: '#085041' }}
-            >
-              List your business
-            </Link>
-          </div>
-        </div>
+          {!results.length && <p role="status" className="py-6">No matches. Try another keyword or category.</p>}
+          {!term && category === 'All' && <button className="mt-4 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:underline" onClick={() => setMore(!more)}>{more ? 'Show fewer questions' : 'See all questions'}</button>}
+        </section>
+        <aside className="directory-sidebar p-5 lg:p-6 lg:min-h-[330px]">
+          <h2 className="text-[22px] lg:text-[26px] font-bold tracking-tight">Still need help?</h2>
+          <p className="mt-2 lg:mt-10 text-[#bed0c9]">We aim to reply within one working day.</p>
+          <Link href="/contact" className="mt-6 lg:mt-16 block rounded-full bg-[#099f79] text-white font-semibold text-center py-3 max-w-[212px]">Contact us</Link>
+        </aside>
       </div>
     </div>
-  )
+  </div>
 }

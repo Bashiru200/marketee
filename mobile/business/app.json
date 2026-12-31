@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Marketee Business",
+    "slug": "marketee-business",
+    "version": "0.1.0",
+    "icon": "./icon.png",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.marketee.business"
+    },
+    "android": {
+      "package": "com.marketee.business"
+    }
+  }
+}

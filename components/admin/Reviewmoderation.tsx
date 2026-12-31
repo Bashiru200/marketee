@@ -1,4 +1,5 @@
 'use client'
+import { Metrics, Rows, Copy } from '@/components/ui/Skeletons'
 import { useEffect, useState } from 'react'
 import {
   MessageSquare, Search, X, Trash2, Flag,
@@ -32,19 +33,20 @@ interface Stats {
 type FilterTab = 'all' | 'flagged' | 'five_star' | 'one_star'
 type SortBy    = 'newest' | 'oldest' | 'lowest' | 'highest'
 
-export default function ReviewModeration() {
+export default function ReviewModeration({initialQuery = '',flaggedOnly = false}: {initialQuery?:string; flaggedOnly?:boolean}) {
   const supabase = createClient()
   const { log }  = useAuditLog()
 
   const [reviews,    setReviews]    = useState<Review[]>([])
   const [stats,      setStats]      = useState<Stats>({ total:0, flagged:0, fiveStar:0, oneStar:0 })
   const [loading,    setLoading]    = useState(true)
-  const [query,      setQuery]      = useState('')
-  const [tab,        setTab]        = useState<FilterTab>('all')
+  const [query,      setQuery]      = useState(initialQuery)
+  const [tab,        setTab]        = useState<FilterTab>(flaggedOnly ? 'flagged' : 'all')
   const [sortBy,     setSortBy]     = useState<SortBy>('newest')
   const [updating,   setUpdating]   = useState<string | null>(null)
   const [confirmDel, setConfirmDel] = useState<Review | null>(null)
   const [toast,      setToast]      = useState<string | null>(null)
+  const [selected,setSelected]=useState<string>()
   const [expanded,   setExpanded]   = useState<string | null>(null)
 
   useEffect(() => { loadReviews() }, [])
@@ -154,27 +156,14 @@ export default function ReviewModeration() {
     { id:'one_star',  label:'1 star',      count: stats.oneStar,  color:'#EF4444' },
   ]
 
-  if (loading) return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[1,2,3,4].map(i => (
-          <div key={i} className="bg-white rounded-2xl p-4 border border-gray-100">
-            <div className="h-6 w-10 bg-gray-200 rounded mb-2" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-            <div className="h-3 w-16 bg-gray-200 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-          </div>
-        ))}
-      </div>
-      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-        {[1,2,3,4,5].map(i => (
-          <div key={i} className="p-4 border-b border-gray-50 space-y-2">
-            <div className="h-4 w-3/4 bg-gray-200 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-            <div className="h-3 w-1/2 bg-gray-200 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-          </div>
-        ))}
-      </div>
-      <style dangerouslySetInnerHTML={{ __html: '@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}' }} />
+  const currentReview=filtered.find(item=>item.id===selected)||filtered[0]
+  if (loading) return <div className="space-y-6">
+    <Metrics/>
+    <div className="grid gap-6 lg:grid-cols-[45fr_55fr]">
+      <Rows compact/>
+      <div className="skeleton-card space-y-8 p-6"><Copy/><Copy/><Copy/></div>
     </div>
-  )
+  </div>
 
   return (
     <div className="space-y-6">
@@ -251,13 +240,17 @@ export default function ReviewModeration() {
             <p className="text-sm">No reviews found</p>
           </div>
         ) : (
-          <div className="divide-y divide-gray-50">
-            {filtered.map(r => (
+          <div className="moderation grid gap-6 lg:grid-cols-[45fr_55fr] bg-[#f3f7f5] pt-5">
+            <div className="space-y-4">{filtered.map(r=><button key={r.id} onClick={()=>setSelected(r.id)} aria-pressed={currentReview===r} className="flex items-center gap-4 p-5 text-left w-full bg-white aria-pressed:bg-[#d6eee5]">
+              <span className="rounded-full bg-[#d6eee5] p-3">{r.profiles?.name?.slice(0,2)||'?'}</span><span><b>{r.profiles?.name||'Anonymous'} · {r.businesses?.name}</b>
+              <span className="block my-1 text-sm">{r.rating} ★ {r.flagged&&<strong className="text-red-700">Flagged</strong>}</span>
+              <small>{new Date(r.created_at).toLocaleDateString()}</small></span></button>)}</div>
+            {[currentReview].map(r => (
               <div key={r.id}
-                className="p-4 hover:bg-gray-50 transition-colors"
+                className="bg-white p-6 self-start min-w-0"
                 style={{ borderLeft: r.flagged ? '3px solid #EF4444' : '3px solid transparent' }}>
 
-                <div className="flex items-start gap-3">
+                <div className="space-y-6">
                   {/* Author avatar */}
                   <div className="flex-shrink-0 mt-0.5">
                     {r.profiles?.avatar_url ? (
@@ -273,7 +266,7 @@ export default function ReviewModeration() {
 
                   {/* Content */}
                   <div className="flex-1 min-w-0">
-                    {/* Meta row */}
+                    <h2 className="mb-4">Review on {r.businesses?.name}</h2>
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       {/* Stars */}
                       <div className="flex gap-0.5">
@@ -315,7 +308,7 @@ export default function ReviewModeration() {
                       <p className="text-sm font-semibold text-gray-900 mb-0.5">{r.title}</p>
                     )}
                     {r.body && (
-                      <p className={`text-sm text-gray-600 leading-relaxed ${expanded !== r.id && r.body.length > 200 ? 'line-clamp-2' : ''}`}>
+                      <p className={`bg-[#f3f7f5] p-5 my-6 rounded-xl text-lg leading-relaxed break-words ${expanded !== r.id && r.body.length > 200 ? 'line-clamp-2' : ''}`}>
                         {r.body}
                       </p>
                     )}
@@ -328,6 +321,10 @@ export default function ReviewModeration() {
                       </button>
                     )}
 
+                    {r.profiles&&<div className="border-y border-[#cbdad4] py-6 my-5">
+                      <h3 className="text-sm uppercase tracking-wider">Reviewer history in loaded reviews</h3>
+                      <p className="mt-3">{reviews.filter(item=>item.profiles?.id===r.profiles?.id).length} reviews · {reviews.filter(item=>item.profiles?.id===r.profiles?.id&&item.flagged).length} flagged</p>
+                    </div>}
                     {/* Author email */}
                     {r.profiles?.email && (
                       <p className="text-xs text-gray-400 mt-1">{r.profiles.email}</p>
@@ -341,14 +338,14 @@ export default function ReviewModeration() {
                       onClick={() => toggleFlag(r)}
                       disabled={updating === r.id + 'flag'}
                       title={r.flagged ? 'Remove flag' : 'Flag for follow-up'}
-                      className="w-8 h-8 flex items-center justify-center rounded-lg border transition-colors"
+                      className="px-5 py-3 flex gap-2 items-center justify-center rounded-full border transition-colors"
                       style={r.flagged
                         ? { background:'#FEE2E2', borderColor:'#EF4444', color:'#EF4444' }
                         : { borderColor:'#E5E7EB', color:'#9CA3AF' }
                       }>
                       {updating === r.id + 'flag'
                         ? <Loader2 size={13} className="animate-spin" />
-                        : <Flag size={13} />
+                        : <>{r.flagged?'Remove flag':'Flag review'}</>
                       }
                     </button>
 
@@ -356,8 +353,8 @@ export default function ReviewModeration() {
                     <button
                       onClick={() => setConfirmDel(r)}
                       title="Delete review"
-                      className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-500 transition-colors">
-                      <Trash2 size={13} />
+                      className="px-5 py-3 rounded-full bg-red-700 text-white">
+                      Remove review
                     </button>
                   </div>
                 </div>

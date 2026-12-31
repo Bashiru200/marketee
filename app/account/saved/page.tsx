@@ -1,8 +1,9 @@
 'use client'
+import Loading from '@/app/account/saved/loading'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Heart, MapPin, Star, Loader2, Trash2 } from 'lucide-react'
+import { Heart, MapPin, Star, Trash2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth'
 
@@ -35,6 +36,16 @@ export default function SavedPage() {
   const router   = useRouter()
   const supabase = createClient()
   const { user, isLoggedIn, loading: authLoading } = useAuth()
+  const [category,setCategory]=useState('')
+  const [collection,setCollection]=useState('')
+  const [folders,setFolders]=useState<Record<string,string[]>>({})
+  const storageKey='collections:'+user?.id
+  useEffect(()=>{
+    try {setFolders(JSON.parse(localStorage.getItem(storageKey)||'{}'))} catch {setFolders({})}
+  },[storageKey])
+  function persist(next:typeof folders){
+    try {localStorage.setItem(storageKey,JSON.stringify(next));setFolders(next)} catch {alert('Unable to save collections on this device.')}
+  }
   const [saved,   setSaved]   = useState<SavedBusiness[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -51,7 +62,7 @@ export default function SavedPage() {
       .select('id, business_id, businesses(id,name,category,city,state,cover_image,rating,review_count,price_range,verified)')
       .eq('user_id', user!.id)
       .order('created_at', { ascending: false })
-    setSaved((data ?? []) as SavedBusiness[])
+    setSaved(((data ?? []) as SavedBusiness[]).filter(item=>item.businesses))
     setLoading(false)
   }
 
@@ -60,30 +71,10 @@ export default function SavedPage() {
     setSaved(s => s.filter(x => x.id !== id))
   }
 
-  if (authLoading || loading) return (
-    <div className="max-w-4xl mx-auto px-4 py-10">
-      <div className="flex items-center gap-3 mb-8">
-        <div className="w-6 h-6 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-        <div className="h-7 w-48 bg-gray-200 rounded-lg" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {[1,2,3,4,5,6].map(i => (
-          <div key={i} className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-            <div className="h-36 bg-gray-200" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-            <div className="p-4 space-y-2">
-              <div className="h-4 w-3/4 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-              <div className="h-3 w-1/2 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-              <div className="h-8 w-full bg-gray-200 rounded-lg mt-2" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-            </div>
-          </div>
-        ))}
-      </div>
-      <style dangerouslySetInnerHTML={{ __html: '@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}' }} />
-    </div>
-    )
+  if (authLoading || loading) return <Loading />
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10">
+    <div className="paper saved">
       <div className="flex items-center gap-3 mb-8">
         <Heart size={22} style={{ color:'#1D9E75' }} />
         <h1 className="text-2xl font-bold text-gray-900">Saved businesses</h1>
@@ -93,24 +84,29 @@ export default function SavedPage() {
       {saved.length === 0 ? (
         <div className="text-center py-20">
           <Heart size={40} className="mx-auto mb-4 text-gray-200" />
-          <h2 className="font-semibold text-gray-700 mb-2">No saved businesses yet</h2>
+          <h2 className="font-semibold text-gray-700 mb-2">Nothing saved yet</h2>
           <p className="text-sm text-gray-400 mb-6">Tap the heart icon on any listing to save it here</p>
           <Link href="/search" className="inline-block text-sm font-semibold text-white px-5 py-2.5 rounded-xl" style={{ background:'#1D9E75' }}>
             Explore businesses
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {saved.map(s => {
+        <div className="grid items-start gap-8 lg:grid-cols-[260px_1fr]">
+        <aside className="index"><h2>Collections</h2>
+        {['',...Object.keys(folders)].map(key=><button key={key} aria-pressed={key===collection} onClick={()=>setCollection(key)}>{key||'All saved'} · {saved.filter(item=>!key||folders[key].includes(item.id)).length}</button>)}
+        <button onClick={()=>{const key=prompt('Collection name')?.trim();if(key&&!(key in folders))persist({...folders,[key]:[]})}}>+ New collection</button><small>Collections are stored on this device.</small></aside>
+        <div className="min-w-0"><div className="chips">{['',...new Set(saved.map(item=>item.businesses.category||'').filter(Boolean))].map(key=><button key={key} aria-pressed={category===key} onClick={()=>setCategory(key)}>{key||'All'}</button>)}</div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 empty:after:content-['No_matches']">
+          {saved.filter(item=>(!category||category===item.businesses.category)&&(!collection||folders[collection]?.includes(item.id))).map(s => {
             const b = s.businesses
             return (
               <div key={s.id} className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:border-green-300 transition-colors group">
-                <div className="relative h-36">
+                <div className="relative h-52">
                   {b.cover_image
                     ? <img src={b.cover_image} alt={b.name} className="w-full h-full object-cover" />
                     : <div className="w-full h-full" style={{ background: GRADIENTS[b.category ?? ''] ?? GRADIENTS.services }} />
                   }
-                  <button onClick={() => handleRemove(s.id)}
+                  <span className="absolute left-3 top-3 bg-white px-4 py-1 rounded-full text-sm">Saved</span><button aria-label="Remove from saved" onClick={() => handleRemove(s.id)}
                     className="absolute top-2 right-2 w-7 h-7 bg-white/90 rounded-full flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-white transition-colors">
                     <Trash2 size={13} />
                   </button>
@@ -133,11 +129,14 @@ export default function SavedPage() {
                     style={{ background:'#1D9E75' }}>
                     View Store
                   </Link>
+                  {Object.keys(folders).length>0&&<select aria-label="Move to collection" className="w-full mt-3" value={Object.keys(folders).find(k=>folders[k].includes(s.id))||''} onChange={e=>persist(Object.fromEntries(Object.entries(folders).map(([k,ids])=>[k,k===e.target.value?[...ids,s.id]:ids.filter(id=>id!==s.id)])))}>
+                    <option value="">No collection</option>{Object.keys(folders).map(k=><option key={k}>{k}</option>)}
+                  </select>}
                 </div>
               </div>
             )
           })}
-        </div>
+        </div></div></div>
       )}
     </div>
   )

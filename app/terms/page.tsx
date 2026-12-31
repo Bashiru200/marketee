@@ -91,8 +91,8 @@ export default function TermsPage() {
   ]
 
   return (
-    <div className="bg-[#FBF7EF] min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 py-16">
+    <div className="bg-[#f3f7f5] min-h-screen">
+      <div className="paper legal">
         <div className="mb-12">
           <h1 className="text-4xl font-bold text-gray-900">
             Terms of Service
@@ -109,9 +109,10 @@ export default function TermsPage() {
           </p>
         </div>
 
-        <div className="space-y-10">
-          {sections.map((section) => (
-            <section key={section.title}>
+        <nav className="index"><strong>On this page</strong>{sections.map((item,i)=><a key={item.title} href={'#section-'+i}>{item.title}</a>)}</nav>
+        <div className="space-y-16">
+          {sections.map((section,i) => (
+            <section id={"section-"+i} key={section.title}>
               <h2 className="text-xl font-semibold text-gray-900 mb-3">
                 {section.title}
               </h2>

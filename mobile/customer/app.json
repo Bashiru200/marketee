@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Markeetee",
+    "slug": "marketee-customer",
+    "version": "0.1.0",
+    "icon": "./icon.png",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "plugins": [
+      ["expo-location", {
+        "locationWhenInUsePermission": "Allow Markeetee to find businesses near your current location."
+      }],
+      ["expo-image-picker", {
+        "photosPermission": "Allow Markeetee to select a profile photo.",
+        "cameraPermission": false,
+        "microphonePermission": false
+      }]
+    ],
+    "ios": {
+      "bundleIdentifier": "com.marketee.customer"
+    },
+    "android": {
+      "package": "com.marketee.customer"
+    }
+  }
+}

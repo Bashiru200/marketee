@@ -233,13 +233,13 @@ export default async function CityCategoryPage(
   }
 
   return (
-    <main className="min-h-screen" style={{ background:'#F8FAF9' }}>
+    <main className="min-h-screen" style={{ background:'#f3f7f5' }}>
 
       <script type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
 
       {/* Breadcrumbs */}
-      <nav className="max-w-5xl mx-auto px-4 pt-6 text-xs flex items-center gap-1 text-gray-500">
+      <nav className="max-w-7xl mx-auto px-4 pt-6 text-xs flex items-center gap-1 text-gray-500">
         <Link href="/" className="hover:text-gray-900">Home</Link>
         <ChevronRight size={11} />
         <Link href={`/${city}`} className="hover:text-gray-900">{cityName}</Link>
@@ -248,9 +248,9 @@ export default async function CityCategoryPage(
       </nav>
 
       {/* Hero */}
-      <section className="max-w-5xl mx-auto px-4 py-10">
+      <section className="max-w-7xl mx-auto px-4 py-10">
         <div className="flex items-start gap-4 mb-5">
-          <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0"
+          <div className="w-14 h-14 rounded-none flex items-center justify-center text-3xl flex-shrink-0"
             style={{ background:'#E1F5EE' }}>
             {catInfo.icon}
           </div>
@@ -270,7 +270,7 @@ export default async function CityCategoryPage(
       </section>
 
       {/* Numbered list of businesses */}
-      <section className="max-w-5xl mx-auto px-4 pb-16">
+      <section className="max-w-7xl mx-auto px-4 pb-16">
         <div className="space-y-5">
           {rankedBusinesses.map((biz, i) => (
             <article key={biz.id} className="bg-white rounded-3xl border border-gray-100 overflow-hidden hover:shadow-lg transition-shadow">

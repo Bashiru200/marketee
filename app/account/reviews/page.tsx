@@ -1,8 +1,9 @@
 'use client'
+import Loading from '@/app/account/reviews/loading'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Star, MessageSquare, Loader2 } from 'lucide-react'
+import { Star, MessageSquare } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth'
 
@@ -10,7 +11,7 @@ export const dynamic = 'force-dynamic'
 
 interface MyReview {
   id: string; rating: number; title: string | null; body: string | null
-  created_at: string
+  helpful:number; created_at: string
   businesses: { id: string; name: string; cover_image: string | null } | null
 }
 
@@ -18,6 +19,7 @@ export default function MyReviewsPage() {
   const router   = useRouter()
   const supabase = createClient()
   const { user, isLoggedIn, loading: authLoading } = useAuth()
+  const [stars,setStars]=useState(0)
   const [reviews, setReviews] = useState<MyReview[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -26,40 +28,19 @@ export default function MyReviewsPage() {
     if (!isLoggedIn) { router.replace('/auth/login'); return }
     if (!user) return
     supabase.from('reviews')
-      .select('id, rating, title, body, created_at, businesses(id,name,cover_image)')
+      .select('id, rating, title, body, helpful, created_at, businesses(id,name,cover_image)')
       .eq('user_id', user!.id)
       .order('created_at', { ascending: false })
       .then(({ data }: { data: MyReview[] | null }) => { setReviews(data ?? []); setLoading(false) })
   }, [authLoading, isLoggedIn, user])
 
-  if (authLoading || loading) return (
-    <div className="max-w-3xl mx-auto px-4 py-10">
-      <div className="flex items-center gap-3 mb-8">
-        <div className="w-6 h-6 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-        <div className="h-7 w-32 bg-gray-200 rounded-lg" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-      </div>
-      <div className="space-y-4">
-        {[1,2,3,4].map(i => (
-          <div key={i} className="bg-white rounded-2xl border border-gray-100 p-5 flex items-start gap-4">
-            <div className="w-14 h-14 rounded-xl bg-gray-200 flex-shrink-0" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-            <div className="flex-1 space-y-2">
-              <div className="h-4 w-40 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-              <div className="h-3 w-24 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-              <div className="h-3 w-full bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-              <div className="h-3 w-2/3 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-            </div>
-          </div>
-        ))}
-      </div>
-      <style dangerouslySetInnerHTML={{ __html: '@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}' }} />
-    </div>
-    )
+  if (authLoading || loading) return <Loading />
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-10">
+    <div className="paper reviews">
       <div className="flex items-center gap-3 mb-8">
         <MessageSquare size={22} style={{ color:'#1D9E75' }} />
-        <h1 className="text-2xl font-bold text-gray-900">My reviews</h1>
+        <h1 className="text-2xl font-bold text-gray-900">Your reviews</h1>
         <span className="text-sm text-gray-400 ml-1">({reviews.length})</span>
       </div>
 
@@ -73,15 +54,19 @@ export default function MyReviewsPage() {
           </Link>
         </div>
       ) : (
-        <div className="space-y-4">
-          {reviews.map(r => (
+        <div>
+          <div className="chips">{[0,5,4,3,2,1].map(n=><button key={n} aria-pressed={stars===n} onClick={()=>setStars(n)}>{n?n+' ★':'All'}</button>)}</div>
+          <aside className="bg-white p-6 mb-5 lg:float-right lg:w-[24%]"><h2>Your impact</h2><strong className="block text-5xl text-emerald-800 my-4">{reviews.reduce((v,r)=>v+(r.helpful||0),0)}</strong> helpful votes<hr className="my-5"/><b className="text-3xl">{(reviews.reduce((v,r)=>v+r.rating,0)/reviews.length).toFixed(1)}</b> average rating<Link className="block mt-6 text-emerald-700" href="/search">Write a review →</Link></aside>
+          <div className="space-y-5 lg:w-[73%]">
+          {stars>0&&!reviews.some(r=>r.rating===stars)&&<p>No reviews with this rating.</p>}
+          {reviews.filter(r=>!stars||stars===r.rating).map(r => (
             <div key={r.id} className="bg-white rounded-2xl border border-gray-100 p-5">
               <div className="flex items-start gap-4">
                 {r.businesses?.cover_image ? (
                   <img src={r.businesses.cover_image} alt={r.businesses.name}
-                    className="w-14 h-14 rounded-xl object-cover flex-shrink-0" />
+                    className="w-16 h-16 md:size-44 object-cover flex-shrink-0" />
                 ) : (
-                  <div className="w-14 h-14 rounded-xl flex-shrink-0 flex items-center justify-center text-xl" style={{ background:'#E1F5EE' }}>🏪</div>
+                  <div className="w-16 h-16 md:size-44 flex-shrink-0 flex items-center justify-center text-xl" style={{ background:'#E1F5EE' }}>🏪</div>
                 )}
                 <div className="flex-1 min-w-0">
                   <Link href={`/businesses/${r.businesses?.id}`}
@@ -90,7 +75,7 @@ export default function MyReviewsPage() {
                   </Link>
                   <div className="flex items-center gap-1 my-1">
                     {[1,2,3,4,5].map(i => (
-                      <Star key={i} size={12} className={i <= r.rating ? 'text-amber-400 fill-current' : 'text-gray-200'} />
+                      <Star key={i} size={12} className={i <= r.rating ? 'text-emerald-600 fill-current' : 'text-gray-200'} />
                     ))}
                     <span className="text-xs text-gray-400 ml-1">
                       {new Date(r.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}
@@ -102,7 +87,7 @@ export default function MyReviewsPage() {
               </div>
             </div>
           ))}
-        </div>
+        </div></div>
       )}
     </div>
   )

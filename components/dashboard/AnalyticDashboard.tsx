@@ -1,14 +1,15 @@
 'use client'
+import { Block, Metrics } from '@/components/ui/Skeletons'
 import { useEffect, useState } from 'react'
 import {
   Eye, MessageCircle, Star, Heart,
   TrendingUp, Phone, Globe, Navigation,
-  Loader2, ChevronUp, ChevronDown, Minus
+  ChevronUp, ChevronDown, Minus
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth'
 
-interface Props { businessId: string }
+interface Props { businessId: string; overview?: boolean }
 
 interface DayCount { date: string; count: number }
 
@@ -94,7 +95,7 @@ function MiniChart({ data, color = '#1D9E75' }: { data: DayCount[]; color?: stri
   )
 }
 
-export default function AnalyticsDashboard({ businessId }: Props) {
+export default function AnalyticsDashboard({ businessId, overview }: Props) {
   const supabase = createClient()
   const { user } = useAuth()
   const [stats,   setStats]   = useState<Stats | null>(null)
@@ -188,7 +189,7 @@ export default function AnalyticsDashboard({ businessId }: Props) {
         avgRating:     avg,
         weekReviews:   reviewsWeek.count ?? 0,
         waClicks:      countClicks('whatsapp'),
-        phoneClicks:   countClicks('phone'),
+        phoneClicks:   countClicks('phone')+countClicks('call'),
         websiteClicks: countClicks('website'),
         dirClicks:     countClicks('directions'),
         savedCount:    saved.count ?? 0,
@@ -198,24 +199,30 @@ export default function AnalyticsDashboard({ businessId }: Props) {
     load()
   }, [businessId])
 
-  if (loading) return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[1,2,3,4].map(i => (
-          <div key={i} className="bg-white rounded-2xl p-5 border border-gray-100">
-            <div className="h-3 w-16 bg-gray-100 rounded mb-3 animate-pulse" />
-            <div className="h-8 w-12 bg-gray-100 rounded mb-2 animate-pulse" />
-            <div className="h-3 w-20 bg-gray-100 rounded animate-pulse" />
-          </div>
-        ))}
-      </div>
-      <div className="flex items-center justify-center gap-2 py-4 text-gray-400 text-sm">
-        <Loader2 size={16} className="animate-spin" /> Loading analytics…
-      </div>
-    </div>
-  )
+  if (loading) return <div role="status" aria-label="Loading analytics" className="space-y-5">
+    <Metrics/>
+    <div className="skeleton-card hidden lg:block p-6"><Block className="h-64"/></div>
+  </div>
 
   if (!stats) return null
+  if (overview) {
+    const peak=Math.max(1,...stats.viewsByDay.map(day=>day.count))
+    return <>
+      <div className="metrics grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[['Profile views',stats.totalViews],['Calls',stats.phoneClicks],['Directions',stats.dirClicks],['Saves',stats.savedCount]].map(([label,value])=>
+          <div className="bg-white p-5" key={label}><p className="font-bold">{value}</p><p>{label}</p></div>)}
+      </div>
+      <section className="bg-white p-6 hidden lg:block">
+        <h2>Profile views</h2><p>Last 30 days</p>
+        <svg viewBox="0 0 620 200" className="mt-6 w-full max-h-72" role="img" aria-label={'Daily profile views, peak '+Math.max(0,...stats.viewsByDay.map(day=>day.count))}>
+          {[0,1,2,3,4].map(i=><path key={i} stroke="#cbdad4" d={'M20 '+(10+i*45)+'h580'}/>)}
+          <polyline fill="none" stroke="#099f79" strokeWidth="4" points={stats.viewsByDay.map((d,i)=>[20+i*20,190-d.count/peak*180].join(',')).join(' ')}/>
+          {stats.viewsByDay.map((day,i)=><circle key={day.date} cx={20+i*20} cy={190-day.count/peak*180} r="4" fill="#099f79"><title>{day.date} · {day.count} views</title></circle>)}
+        </svg>
+        <div className="flex justify-between text-sm">{stats.viewsByDay.filter((_,i)=>i%7===0).map(day=><span key={day.date}>{day.date.slice(5)}</span>)}</div>
+      </section>
+    </>
+  }
 
   return (
     <div className="space-y-5">

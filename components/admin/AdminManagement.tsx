@@ -194,15 +194,14 @@ export default function AdminManagement() {
       {[1,2,3].map(i => (
         <div key={i} className="bg-white rounded-2xl border border-gray-100 p-5">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-gray-200" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
+            <div className="w-10 h-10 rounded-full skeleton" />
             <div className="space-y-2 flex-1">
-              <div className="h-4 w-40 bg-gray-200 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-              <div className="h-3 w-56 bg-gray-200 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
+              <div className="h-4 w-40 skeleton rounded" />
+              <div className="h-3 w-56 skeleton rounded" />
             </div>
           </div>
         </div>
       ))}
-      <style dangerouslySetInnerHTML={{ __html: '@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}' }} />
     </div>
   )
 

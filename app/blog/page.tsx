@@ -178,7 +178,7 @@ export default async function BlogPage({
       ?.label ?? 'All stories'
 
   return (
-    <main className="min-h-screen bg-[#F7FAF8]">
+    <main className="journal min-h-screen">
       <BlogHero />
 
       <CategoryNavigation
@@ -210,62 +210,8 @@ export default async function BlogPage({
   )
 }
 
-function BlogHero() {
-  return (
-    <section
-      className="relative overflow-hidden text-white"
-      style={{
-        background:
-          'linear-gradient(135deg, #053528 0%, #085041 65%, #1D9E75 100%)',
-      }}
-    >
-      <div className="absolute -right-28 -top-40 h-[420px] w-[420px] rounded-full bg-white/5" />
-
-      <div className="absolute -bottom-48 left-1/4 h-[380px] w-[380px] rounded-full bg-[#9FE1CB]/10" />
-
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:28px_28px]" />
-
-      <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24">
-        <div className="max-w-4xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.13em] text-[#C5EBDD] backdrop-blur">
-            <BookOpen size={14} />
-            Markeetee stories
-          </span>
-
-          <h1 className="mt-7 max-w-4xl text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
-            Discover the businesses,
-            <span className="block text-[#9FE1CB]">
-              people, and stories of Africa.
-            </span>
-          </h1>
-
-          <p className="mt-6 max-w-3xl text-base leading-8 text-emerald-50/85 sm:text-lg">
-            Explore city guides, business spotlights, community stories,
-            and useful resources created for the African diaspora across
-            the United States.
-          </p>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/search"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-[#085041] transition hover:-translate-y-0.5 hover:shadow-lg"
-            >
-              <Search size={16} />
-              Explore businesses
-            </Link>
-
-            <Link
-              href="/blog?category=guides"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/15"
-            >
-              Browse city guides
-              <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
+function BlogHero(){
+ return <header className="max-w-7xl mx-auto px-5 pt-12 pb-3"><h1>The Markeetee Journal</h1><p className="mt-3 max-w-3xl text-xl">Stories, guides and neighbourhood picks from the people behind local businesses.</p></header>
 }
 
 function CategoryNavigation({
@@ -274,7 +220,7 @@ function CategoryNavigation({
   activeCategory: string
 }) {
   return (
-    <div className="sticky top-[68px] z-30 border-b border-gray-200/80 bg-white/95 backdrop-blur-xl">
+    <div className="journal-filters">
       <div className="mx-auto max-w-7xl overflow-x-auto px-4 sm:px-6">
         <nav
           aria-label="Blog categories"
@@ -351,7 +297,7 @@ function FeaturedPost({
 
       <Link
         href={`/blog/${post.slug}`}
-        className="group grid overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl lg:grid-cols-[1.1fr_0.9fr]"
+        className="group grid overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl lg:grid-cols-[1.5fr_1fr]"
       >
         <BlogCoverImage
           post={post}
@@ -490,8 +436,8 @@ function BlogCoverImage({
       className={[
         'relative overflow-hidden bg-gray-100',
         featured
-          ? 'min-h-[280px] lg:min-h-[500px]'
-          : 'aspect-[16/10]',
+          ? 'min-h-[280px] lg:min-h-[460px]'
+          : 'aspect-[16/9]',
       ].join(' ')}
     >
       {post.cover_image ? (

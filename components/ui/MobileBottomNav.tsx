@@ -10,13 +10,13 @@ export default function MobileBottomNav() {
 
   // Hide on admin, auth, and dashboard pages
   const hidden = ['/admin', '/auth', '/dashboard'].some(p => pathname.startsWith(p))
-  if (hidden) return null
+  if (hidden || ["/about","/contact","/how-it-works","/faq"].includes(pathname) || /^\/businesses\/[^/]+$/.test(pathname)) return null
 
   const customerNav = [
-    { href:'/',              icon:Home,          label:'Home'    },
-    { href:'/search',        icon:Search,        label:'Explore' },
-    { href:'/map',           icon:MapPin,        label:'Map'     },
-    { href:'/account/saved', icon:Heart,         label:'Saved'   },
+    { href:'/', icon:Home, label:'Explore' },
+    { href:'/account/saved', icon:Heart, label:'Saved' },
+    { href:'/businesses/new', icon:MapPin, label:'Add' },
+    { href:'/account/reviews', icon:Search, label:'Reviews' },
     { href: isLoggedIn
         ? '/account/profile'
         : '/auth/login',     icon:User,          label:'Profile' },
@@ -42,16 +42,16 @@ export default function MobileBottomNav() {
         style={{ paddingBottom:'env(safe-area-inset-bottom)' }}>
         <div className="flex items-center justify-around h-16">
           {navItems.map(({ href, icon:Icon, label }) => {
-            const active = pathname === href ||
+            const active = (pathname === "/search" && !isOwner && href === "/") || pathname === href ||
               (href !== '/' && pathname.startsWith(href))
             return (
               <Link
                 key={href}
                 href={href}
                 className="flex flex-col items-center justify-center gap-0.5 flex-1 h-full transition-colors"
-                style={{ color: active ? '#1D9E75' : '#9CA3AF' }}
+                style={{ color: active ? '#1D9E75' : '#50645a' }}
               >
-                <div className="relative">
+                <div className={isOwner ? "relative" : "hidden"}>
                   <Icon
                     size={22}
                     strokeWidth={active ? 2.5 : 1.8}
@@ -65,7 +65,7 @@ export default function MobileBottomNav() {
                     />
                   )}
                 </div>
-                <span className="text-[10px] font-medium leading-none">{label}</span>
+                <span className="text-[13px] font-medium leading-none">{label}</span>
               </Link>
             )
           })}

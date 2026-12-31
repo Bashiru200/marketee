@@ -1,5 +1,8 @@
 'use client'
 
+import Loading from '@/app/admin/loading'
+import { WorkspaceBrand, WorkspaceIdentity } from '@/components/layout/WorkspaceSidebar'
+import Overview from '@/components/admin/Overview'
 import ImportRuns from '@/components/admin/ImportRuns'
 import { useEffect, useMemo, useState } from 'react'
 import { defaults, groupContacts, contactsCSV, eligibleContacts, loadDirectory } from '@/lib/businessContacts'
@@ -8,7 +11,7 @@ import Link from 'next/link'
 import {
   Shield, BadgeCheck, Search, X, Trash2, TrendingUp, Users, Building2,
   MessageSquare, DollarSign, ClipboardList, Loader2, Eye, CheckCircle2,
-  XCircle, Crown, Star, Megaphone, Zap, Mail, Flag, Menu,
+  XCircle, Crown, Megaphone, Zap, Mail, Flag, Menu,
 } from 'lucide-react'
 
 import { createClient } from '@/lib/supabase/client'
@@ -33,6 +36,7 @@ import AdminAgent from '@/components/admin/AdminAgent'
 type Plan = 'starter' | 'growth' | 'pro_store'
 type OldPlan = 'free' | 'premium' | 'storefront'
 type ActiveTab =
+  | 'overview'
   | 'businesses'
   | 'users'
   | 'reviews'
@@ -69,13 +73,6 @@ interface Business {
   sms: string
   owner_id: string | null
   profiles: { name: string | null; email: string | null } | null
-}
-
-interface Stats {
-  totalBusinesses: number
-  verifiedCount: number
-  growthCount: number
-  proStoreCount: number
 }
 
 const GRADIENTS: Record<string, string> = {
@@ -116,7 +113,8 @@ const NAV_TABS: {
   icon: React.ElementType
   permission: AdminPermission | '__super_admin__'
 }[] = [
-  { id: 'businesses', label: 'Businesses', icon: Building2, permission: 'manage_businesses' },
+  { id: 'overview', label: 'Overview', icon: TrendingUp, permission: 'manage_businesses' },
+  { id: 'businesses', label: 'Listings', icon: Building2, permission: 'manage_businesses' },
   { id: 'imports', label: 'Imports', icon: ClipboardList, permission: 'manage_businesses' },
   { id: 'users', label: 'Users', icon: Users, permission: 'manage_users' },
   { id: 'reviews', label: 'Reviews', icon: MessageSquare, permission: 'moderate_reviews' },
@@ -155,6 +153,7 @@ function AdminSidebar({
   open: boolean
   onClose: () => void
 }) {
+  const {profile,user} = useAuth()
   return (
     <>
       {open && (
@@ -163,32 +162,13 @@ function AdminSidebar({
 
       <aside
         className={`
-          fixed lg:sticky top-0 lg:top-[81px] left-0 z-50 lg:z-0
-          h-dvh lg:h-[calc(100dvh-97px)] overflow-y-auto pb-24 lg:pb-5 shrink-0
-          w-72 bg-white border-r lg:border border-gray-100 lg:rounded-3xl
-          p-5 transition-transform duration-300
+          workspace-sidebar flex fixed lg:sticky top-0 left-0 z-50 lg:z-0 h-dvh transition-transform duration-300
+          ${open ? 'visible' : 'invisible lg:visible'}
           ${open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
       >
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-gray-400">
-              Markeetee Admin
-            </p>
-            <h2 className="font-bold text-gray-900">
-              {isSuperAdmin ? 'Super Admin' : 'Admin'}
-            </h2>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="lg:hidden w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
+        <WorkspaceBrand label="Admin"/>
+        <button aria-label="Close navigation" onClick={onClose} className="absolute right-3 top-3 lg:hidden p-2"><X size={18}/></button>
         <nav className="space-y-1">
           {NAV_TABS.filter(canSeeTab).map(({ id, label, icon: Icon }) => {
             const active = activeTab === id
@@ -202,8 +182,7 @@ function AdminSidebar({
                   window.scrollTo(0, 0)
                   onClose()
                 }}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all"
-                style={active ? { background: '#085041', color: 'white' } : { color: '#6B7280' }}
+                aria-current={active ? 'page' : undefined}
               >
                 <Icon size={17} />
                 {label}
@@ -212,11 +191,7 @@ function AdminSidebar({
           })}
         </nav>
 
-        <div className="absolute bottom-5 left-5 right-5">
-          <Link href="/" className="block text-center text-sm font-medium text-gray-500 hover:text-green-700">
-            ← Back to site
-          </Link>
-        </div>
+        <WorkspaceIdentity name={profile?.name || user?.email || 'Admin'} role={isSuperAdmin ? 'Super admin' : 'Admin'}/>
       </aside>
     </>
   )
@@ -243,7 +218,12 @@ export default function AdminPage() {
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
-  const [activeTab, setActiveTab] = useState<ActiveTab>('businesses')
+  const [activeTab, setActiveTab] = useState<ActiveTab>('overview')
+  const [claimName,setClaimName] = useState('')
+  const [flaggedOnly,setFlaggedOnly] = useState(false)
+  const [searchTarget,setSearchTarget] = useState<ActiveTab>('businesses')
+  const [searchText,setSearchText] = useState('')
+  const [searchVersion,setSearchVersion] = useState(0)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [updating, setUpdating] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
@@ -283,13 +263,6 @@ export default function AdminPage() {
     return hasPermission(tab.permission)
   }
 
-  const stats = useMemo<Stats>(() => ({
-    totalBusinesses: businesses.length,
-    verifiedCount: businesses.filter(b => b.verified).length,
-    growthCount: businesses.filter(b => normalizePlan(b.plan) === 'growth').length,
-    proStoreCount: businesses.filter(b => normalizePlan(b.plan) === 'pro_store').length,
-  }), [businesses])
-
   async function loadAll() {
     setLoading(true)
     try {
@@ -305,7 +278,7 @@ export default function AdminPage() {
   const groups = useMemo(() => groupContacts(businesses, filters, query, b => normalizePlan(b.plan)),
     [businesses, filters, query])
   const filtered = groups[filters.phone as keyof typeof groups]
-  const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / 50) - 1))
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / 9) - 1))
   const selected = new Set(filtered.filter(b => selection.has(b.id)).map(b => b.id))
   const targets = eligibleContacts(filtered.filter(b => !selected.size || selected.has(b.id)))
 
@@ -506,7 +479,18 @@ export default function AdminPage() {
     setDeleting(null)
   }
 
-  const section = NAV_TABS.find(tab => tab.id === activeTab)?.label
+  const permitted = NAV_TABS.filter(canSeeTab)
+  const current = permitted.find(tab => tab.id === activeTab) ?? permitted[0]
+  const section = current?.label ?? 'Admin'
+  const searchable = permitted.filter(tab => ['businesses','reviews','users'].includes(tab.id))
+  const target = searchable.find(tab => tab.id === searchTarget) ?? searchable[0]
+  function navigate(tab:ActiveTab) {
+    setActiveTab(tab)
+    setFlaggedOnly(false)
+    setClaimName('')
+    setSearchText('')
+    window.scrollTo(0,0)
+  }
 
   function updateFilters(search: string, next = filters) {
     setQuery(search)
@@ -516,26 +500,17 @@ export default function AdminPage() {
     setBulkAction('')
   }
 
-  if (authLoading || !isAdmin || (allowed && loading)) {
-    return (
-      <div className="min-h-screen bg-[#FBF7EF] px-4 py-8">
-        <div className="max-w-7xl mx-auto flex items-center gap-3 text-gray-500">
-          <Loader2 size={18} className="animate-spin" />
-          Loading admin dashboard...
-        </div>
-      </div>
-    )
-  }
+  if (authLoading || !isAdmin || (allowed && loading)) return <Loading />
 
   return (
-    <div className="min-h-screen bg-[#FBF7EF]">
+    <div className="min-h-screen bg-[#f3f7f5]">
       {toast && (
         <div className="fixed bottom-6 right-6 z-50 bg-gray-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg">
           {toast}
         </div>
       )}
 
-      <div className="lg:hidden sticky top-[65px] h-16 z-30 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
+      <div className="lg:hidden sticky top-0 h-16 z-30 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
         <button
           type="button"
           aria-label="Open admin navigation"
@@ -552,72 +527,64 @@ export default function AdminPage() {
         </Link>
       </div>
 
-      <div className="max-w-7xl mx-auto lg:flex lg:gap-6 px-4 py-6">
+      <div className="lg:flex">
         <AdminSidebar
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
+          activeTab={current?.id ?? activeTab}
+          setActiveTab={navigate}
           isSuperAdmin={isSuperAdmin}
           canSeeTab={canSeeTab}
           open={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
         />
 
-        <main className="flex-1 min-w-0">
-          <div className="hidden lg:flex sticky top-[65px] z-30 h-20 bg-[#FBF7EF] border-b border-gray-200 items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: '#085041' }}>
-                <Shield size={20} className="text-white" />
-              </div>
-
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">{section}</h1>
-                <p className="text-sm text-gray-400">
-                  {isSuperAdmin ? 'Super admin · Full access' : 'Admin · Limited access'}
-                </p>
-              </div>
-            </div>
-
-            <Link href="/" className="text-sm text-gray-500 hover:text-green-700 transition-colors">
-              ← Back to site
-            </Link>
+        <main className="workspace flex-1 min-w-0 px-4 lg:px-8 xl:px-10 pb-10 text-[#132820]">
+          <div className="hidden lg:flex sticky top-0 z-30 h-24 bg-white border-b border-[#cddbd4] items-center gap-5 mb-4 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
+            <h1 className="text-3xl font-bold tracking-tight mr-auto">{section}</h1>
+            {target && <form className="flex min-w-0 items-center gap-2 bg-[#f3f7f5] rounded-full px-5 h-12" onSubmit={e=>{
+              e.preventDefault()
+              const text = String(new FormData(e.currentTarget).get('term') ?? '').trim()
+              navigate(target.id)
+              setSearchText(text)
+              setSearchVersion(n=>n+1)
+              if(target.id==='businesses') updateFilters(text,defaults)
+            }}>
+              <select className="text-sm" aria-label="Search in" value={target.id} onChange={e=>setSearchTarget(e.target.value as ActiveTab)}>
+                {searchable.map(tab=><option key={tab.id} value={tab.id}>{tab.label}</option>)}
+              </select>
+              <input type="search" name="term" aria-label="Search" className="min-w-0 w-40 xl:w-56" placeholder={'Search '+target.label.toLowerCase()}/>
+              <button aria-label="Run search"><Search size={17}/></button>
+            </form>}
+            {allowed && <Link href="/businesses/new" className="shrink-0 bg-[#099f79] rounded-full text-white font-semibold px-5 py-3">+ Add listing</Link>}
           </div>
+          {!current && <p>No dashboard permissions assigned.</p>}
+          {current?.id === 'overview' && allowed && (failed
+            ? <button onClick={loadAll}>Listings unavailable. Retry</button>
+            : <Overview businesses={businesses} analytics={isSuperAdmin || hasPermission('view_analytics')}
+                moderate={isSuperAdmin || hasPermission('moderate_reviews')}
+                review={name=>{navigate('claims'); setClaimName(name)}}
+                listings={()=>{navigate('businesses'); updateFilters('',defaults)}}
+                flagged={()=>{navigate('reviews');setFlaggedOnly(true)}}/>)}
+          {current?.id === 'businesses' && !allowed && <p>Select an authorised section from the admin menu.</p>}
+          {current?.id === 'users' && <UserManagement key={searchVersion} initialQuery={searchText} />}
+          {current?.id === 'reviews' && <ReviewModeration key={searchVersion} initialQuery={searchText} flaggedOnly={flaggedOnly} />}
+          {current?.id === 'analytics' && <PlatformAnalytics />}
+          {current?.id === 'imports' && <ImportRuns />}
+          {current?.id === 'revenue' && <RevenueDashboard />}
+          {current?.id === 'audit' && <AuditLog />}
+          {current?.id === 'admins' && isSuperAdmin && <AdminManagement />}
+          {current?.id === 'announcements' && isSuperAdmin && <AnnouncementManager />}
+          {current?.id === 'flags' && isSuperAdmin && <FeatureFlagsManager />}
+          {current?.id === 'broadcast' && isSuperAdmin && <BroadcastEmail />}
+          {current?.id === 'claims' && <BusinessClaimsManager initialQuery={claimName} />}
+          {current?.id === 'reports' && <ReportsQueue />}
+          {current?.id === 'beta' && <BetaList />}
+          {current?.id === 'agents' && <AdminAgent />}
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            {[
-              { icon: Building2, label: 'Total businesses', value: stats.totalBusinesses, color: '#1D9E75' },
-              { icon: BadgeCheck, label: 'Verified', value: stats.verifiedCount, color: '#085041' },
-              { icon: Crown, label: 'Growth', value: stats.growthCount, color: '#F59E0B' },
-              { icon: Star, label: 'Pro Store', value: stats.proStoreCount, color: '#8B5CF6' },
-            ].map(({ icon: Icon, label, value, color }) => (
-              <div key={label} className="bg-white rounded-2xl p-5 border border-gray-100">
-                <Icon size={17} className="mb-3" style={{ color }} />
-                <p className="text-2xl font-bold text-gray-900">{value}</p>
-                <p className="text-xs text-gray-400 mt-1">{label}</p>
-              </div>
-            ))}
-          </div>
-
-          {activeTab === 'businesses' && !allowed && <p>Select an authorised section from the admin menu.</p>}
-          {activeTab === 'users' && <UserManagement />}
-          {activeTab === 'reviews' && <ReviewModeration />}
-          {activeTab === 'analytics' && <PlatformAnalytics />}
-          {activeTab === 'imports' && <ImportRuns />}
-          {activeTab === 'revenue' && <RevenueDashboard />}
-          {activeTab === 'audit' && <AuditLog />}
-          {activeTab === 'admins' && isSuperAdmin && <AdminManagement />}
-          {activeTab === 'announcements' && isSuperAdmin && <AnnouncementManager />}
-          {activeTab === 'flags' && isSuperAdmin && <FeatureFlagsManager />}
-          {activeTab === 'broadcast' && isSuperAdmin && <BroadcastEmail />}
-          {activeTab === 'claims' && <BusinessClaimsManager />}
-          {activeTab === 'reports' && <ReportsQueue />}
-          {activeTab === 'beta' && <BetaList />}
-          {activeTab === 'agents' && <AdminAgent />}
-
-          {activeTab === 'businesses' && allowed && (
-            <div className="bg-white rounded-2xl border border-gray-100 overflow-clip">
-              <div className="sticky top-[129px] lg:top-[145px] max-h-[45dvh] overflow-y-auto z-20 bg-white">
+          {current?.id === 'businesses' && allowed && (
+            <div className="listings bg-white overflow-clip">
+              <div className="sticky top-16 lg:top-24 max-h-[45dvh] overflow-y-auto z-20 bg-white">
                 {selected.size > 0 && (
-                  <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-amber-200" style={{ background: '#FFFBEB' }}>
+                  <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-amber-200" style={{ background: '#d6eee5' }}>
                     <span className="text-sm font-semibold text-amber-800">
                       {selected.size} selected
                     </span>
@@ -726,6 +693,7 @@ export default function AdminPage() {
                 )}
 
               </div>
+              <div className="chips p-4">{['All verification','Verified','Unverified'].map(v=><button key={v} aria-pressed={filters.verification===v} onClick={()=>updateFilters(query,{...filters,verification:v})}>{v==='All verification'?'All':v}</button>)}</div>
               {filtered.length === 0 ? (
                 <div className="text-center py-16 text-gray-400">
                   <Building2 size={32} className="mx-auto mb-3 opacity-30" />
@@ -737,13 +705,14 @@ export default function AdminPage() {
                   )}
                 </div>
               ) : (
-                <div className="divide-y divide-gray-50">
-                  {filtered.slice(currentPage * 50, currentPage * 50 + 50).map((business) => {
+                <div className="divide-y divide-[#cbdad4]">
+                  <div className="listing-row hidden xl:grid bg-[#f3f7f5] font-semibold p-4"><span/><span>Business</span><span>Category</span><span>Owner</span><span>City</span><span>Status</span><span>Action</span></div>
+                  {filtered.slice(currentPage * 9, currentPage * 9 + 9).map((business) => {
                     const plan = normalizePlan(business.plan)
                     const config = PLAN_CONFIG[plan]
 
                     return (
-                      <div key={business.id} className="flex flex-wrap items-center gap-3 p-4 hover:bg-gray-50 transition-colors" style={{ background: selected.has(business.id) ? '#f0faf6' : undefined }}>
+                      <div key={business.id} className="listing-row flex flex-wrap items-center gap-3 p-4 hover:bg-gray-50 transition-colors" style={{ background: selected.has(business.id) ? '#f0faf6' : undefined }}>
                         <input
                           type="checkbox"
                           aria-label={`Select ${business.name}`} checked={selected.has(business.id)}
@@ -752,7 +721,7 @@ export default function AdminPage() {
                           className="rounded accent-green-600 cursor-pointer flex-shrink-0"
                         />
 
-                        <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0">
+                        <div className="xl:hidden w-12 h-12 rounded-xl overflow-hidden flex-shrink-0">
                           {business.cover_image ? (
                             <img src={business.cover_image} alt={business.name} className="w-full h-full object-cover" />
                           ) : (
@@ -802,6 +771,10 @@ export default function AdminPage() {
                           </div>
                         </div>
 
+                        <span className="hidden xl:block">{business.category}</span>
+                        <span className="hidden xl:block">{business.profiles?.name||'Unclaimed'}</span>
+                        <span className="hidden xl:block">{business.city}</span>
+                        <span className="hidden xl:block">{business.verified?'Verified':'Unverified'}</span>
                         <div className="flex items-center gap-1.5 w-full sm:w-auto justify-end">
                           <Link href={`/businesses/${business.id}`} target="_blank" title="View listing" className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:border-green-300 hover:text-green-600 transition-colors">
                             <Eye size={14} />
@@ -861,10 +834,10 @@ export default function AdminPage() {
               <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
                 <p className="text-xs text-gray-400">
                   {filtered.length} matches of {businesses.length} businesses
-                  {filtered.length > 50 && <>
+                  {filtered.length > 9 && <>
                     <button className="mx-3 text-green-800 disabled:opacity-40" disabled={!currentPage} onClick={() => setPage(currentPage - 1)}>Previous</button>
-                    {currentPage + 1} / {Math.ceil(filtered.length / 50)}
-                    <button className="mx-3 text-green-800 disabled:opacity-40" disabled={(currentPage + 1) * 50 >= filtered.length} onClick={() => setPage(currentPage + 1)}>Next</button>
+                    {currentPage + 1} / {Math.ceil(filtered.length / 9)}
+                    <button className="mx-3 text-green-800 disabled:opacity-40" disabled={(currentPage + 1) * 9 >= filtered.length} onClick={() => setPage(currentPage + 1)}>Next</button>
                   </>}
                 </p>
               </div>

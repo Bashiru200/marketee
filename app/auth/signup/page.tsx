@@ -5,26 +5,22 @@ import {
   useState,
   type FormEvent,
 } from 'react'
+import AccessLayout from '../AccessLayout'
+import s from '../access.module.css'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import {
   ArrowRight,
-  Building2,
   Check,
   ChevronLeft,
   Eye,
   EyeOff,
-  Heart,
   Loader2,
   Lock,
   Mail,
   MapPin,
-  Search,
   ShieldCheck,
-  Sparkles,
-  Store,
   User,
-  Users,
 } from 'lucide-react'
 
 import { createClient } from '@/lib/supabase/client'
@@ -37,13 +33,12 @@ import BusinessDetailsForm, {
 } from '@/components/business/BusinessDetailsForm'
 
 type Role = 'customer' | 'owner'
-type Step = 0 | 1 | 2 | 3
+type Step = 1 | 2 | 3
 
 type AccountForm = {
   name: string
   email: string
   password: string
-  confirmPassword: string
   gender: string
   origin: string
   country: string
@@ -53,7 +48,7 @@ type AccountForm = {
 
 type FieldErrors = Partial<
   Record<
-    'name' | 'email' | 'password' | 'confirmPassword',
+    'name' | 'email' | 'password',
     string
   >
 >
@@ -70,7 +65,6 @@ const INITIAL_FORM: AccountForm = {
   name: '',
   email: '',
   password: '',
-  confirmPassword: '',
   gender: '',
   origin: '',
   country: '',
@@ -113,88 +107,15 @@ const INTERESTS = [
   },
 ]
 
-const ROLE_OPTIONS = [
-  {
-    value: 'customer' as const,
-    icon: User,
-    title: 'Customer',
-    description:
-      'Discover, save, and review African-owned businesses.',
-  },
-  {
-    value: 'owner' as const,
-    icon: Building2,
-    title: 'Business owner',
-    description:
-      'List your business and reach more customers.',
-  },
-]
-
-const PANEL_CONTENT = {
-  customer: {
-    eyebrow: 'Discover your community',
-    title: 'Find the businesses that feel like home.',
-    description:
-      'Explore African-owned restaurants, markets, fashion, beauty, wellness, and services across the United States.',
-    benefits: [
-      {
-        icon: Search,
-        title: 'Discover nearby businesses',
-        description:
-          'Search by city, category, product, or service.',
-      },
-      {
-        icon: Heart,
-        title: 'Save your favorites',
-        description:
-          'Keep the businesses you love in one place.',
-      },
-      {
-        icon: Users,
-        title: 'Support the community',
-        description:
-          'Leave reviews and help trusted businesses grow.',
-      },
-    ],
-  },
-
-  owner: {
-    eyebrow: 'Grow your visibility',
-    title: 'Help more customers discover your business.',
-    description:
-      'Create your Markeetee business profile and showcase your products, services, location, photos, and reviews.',
-    benefits: [
-      {
-        icon: Store,
-        title: 'Create your business profile',
-        description:
-          'Add your business details, photos, products, and hours.',
-      },
-      {
-        icon: MapPin,
-        title: 'Appear in map searches',
-        description:
-          'Help nearby customers find and navigate to you.',
-      },
-      {
-        icon: Sparkles,
-        title: 'Build customer trust',
-        description:
-          'Collect reviews and strengthen your online presence.',
-      },
-    ],
-  },
-}
-
 export default function SignupPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const supabase = useMemo(() => createClient(), [])
-  const initialRole = searchParams.get('role') === 'owner' ? 'owner' : null
+  const initialRole = searchParams.get('role') === 'owner' ? 'owner' : 'customer'
   const claimBusinessId = searchParams.get('claimBusinessId')
 
-  const [role, setRole] = useState<Role | null>(initialRole)
-  const [step, setStep] = useState<Step>(initialRole ? 1 : 0)
+  const [role, setRole] = useState<Role>(initialRole)
+  const [step, setStep] = useState<Step>(1)
 
   const [form, setForm] =
     useState<AccountForm>(INITIAL_FORM)
@@ -206,20 +127,10 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] =
     useState(false)
 
-  const [showConfirmPassword, setShowConfirmPassword] =
-    useState(false)
-
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [confirmationSent, setConfirmationSent] =
     useState(false)
-
-  const selectedPanel =
-    role === 'owner'
-      ? PANEL_CONTENT.owner
-      : PANEL_CONTENT.customer
-
-  const totalSteps = role === 'owner' ? 3 : 3
 
   function updateForm<K extends keyof AccountForm>(
     key: K,
@@ -235,8 +146,7 @@ export default function SignupPage() {
     if (
       key === 'name' ||
       key === 'email' ||
-      key === 'password' ||
-      key === 'confirmPassword'
+      key === 'password'
     ) {
       clearFieldError(key)
     }
@@ -313,24 +223,6 @@ export default function SignupPage() {
       }
     }
 
-    if (field === 'confirmPassword') {
-      if (!value) {
-        setFieldError(
-          'confirmPassword',
-          'Confirm your password.',
-        )
-        return false
-      }
-
-      if (value !== form.password) {
-        setFieldError(
-          'confirmPassword',
-          'The passwords do not match.',
-        )
-        return false
-      }
-    }
-
     clearFieldError(field)
     return true
   }
@@ -340,10 +232,6 @@ export default function SignupPage() {
       validateField('name', form.name),
       validateField('email', form.email),
       validateField('password', form.password),
-      validateField(
-        'confirmPassword',
-        form.confirmPassword,
-      ),
     ]
 
     return results.every(Boolean)
@@ -693,33 +581,7 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FBF7EF] p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-6xl overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-xl shadow-[#053528]/5 lg:grid-cols-[410px_minmax(0,1fr)]">
-        <BrandPanel
-          role={role}
-          content={selectedPanel}
-        />
-
-        <section className="flex min-w-0 flex-col">
-          <MobileHeader />
-
-          <div className="flex flex-1 items-center justify-center px-5 py-8 sm:px-9 lg:px-12">
-            <div
-              className={`w-full ${
-                step === 2 &&
-                role === 'owner' &&
-                !confirmationSent
-                  ? 'max-w-3xl'
-                  : 'max-w-lg'
-              }`}
-            >
-              {step < 3 && !confirmationSent ? (
-                <StepIndicator
-                  currentStep={step}
-                  totalSteps={totalSteps}
-                />
-              ) : null}
-
+    <AccessLayout wide={step === 2 && role === 'owner' && !confirmationSent}>
               {error ? (
                 <ErrorAlert
                   message={error}
@@ -727,40 +589,147 @@ export default function SignupPage() {
                 />
               ) : null}
 
-              {step === 0 ? (
-                <RoleSelectionStep
-                  role={role}
-                  onRoleChange={setRole}
-                  onContinue={() => setStep(1)}
-                  onGoogleSignup={handleGoogleSignup}
-                />
-              ) : null}
+      {step === 1 && <>
+        <h1>Create your account</h1>
+        <p className={s.sub}>Already a member? <Link href="/auth/login">Log in</Link></p>
+        <button type="button" className={s.alt} onClick={handleGoogleSignup} disabled={loading}>Sign up with Google</button>
+        <div className={s.divider}>or</div>
+        <form className={s.fields} onSubmit={handleCreateAccount}>
+          <fieldset>
+            <legend className={s.desktop}>I’m joining as</legend>
+            <div className={s.roles}>
+              <button type="button" aria-pressed={role === 'customer'} onClick={() => setRole('customer')}>A customer</button>
+              <button type="button" aria-pressed={role === 'owner'} onClick={() => setRole('owner')}>A business owner</button>
+            </div>
+          </fieldset>
+          <FormField label="Full name" error={fieldErrors.name}>
+            <InputWithIcon icon={User} type="text" value={form.name} placeholder="Jane Smith" autoComplete="name"
+              onChange={value => updateForm('name',value)} onBlur={() => validateField('name',form.name)} />
+          </FormField>
+          <FormField label="Email address" error={fieldErrors.email}>
+            <InputWithIcon icon={Mail} type="email" value={form.email} placeholder="jane@email.com" autoComplete="email"
+              onChange={value => updateForm('email',value)} onBlur={() => validateField('email',form.email)} />
+          </FormField>
+          <FormField label="Password" error={fieldErrors.password}>
+            <PasswordField value={form.password} visible={showPassword} placeholder="At least 8 characters" autoComplete="new-password"
+              onChange={value => updateForm('password',value)} onBlur={() => validateField('password',form.password)}
+              onToggle={() => setShowPassword(current => !current)} />
+          </FormField>
+          <details><summary>Optional profile details</summary>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            label="Country or cultural origin"
+            hint="Optional"
+          >
+            <select
+              value={form.country}
+              onChange={(event) =>
+                updateForm(
+                  'country',
+                  event.target.value,
+                )
+              }
+              className={selectClassName}
+            >
+              <option value="">
+                Select an option
+              </option>
 
-              {step === 1 ? (
-                <AccountDetailsStep
-                  form={form}
-                  fieldErrors={fieldErrors}
-                  role={role}
-                  loading={loading}
-                  showPassword={showPassword}
-                  showConfirmPassword={
-                    showConfirmPassword
-                  }
-                  onBack={() => setStep(0)}
-                  onSubmit={handleCreateAccount}
-                  onUpdate={updateForm}
-                  onValidate={validateField}
-                  onShowPassword={() =>
-                    setShowPassword((current) => !current)
-                  }
-                  onShowConfirmPassword={() =>
-                    setShowConfirmPassword(
-                      (current) => !current,
-                    )
-                  }
-                />
-              ) : null}
+              <option value="pan_african">
+                🌍 Pan-African
+              </option>
 
+              <option value="multiple">
+                Multiple countries
+              </option>
+
+              {Object.entries(AFRICAN_FLAGS).map(
+                ([code, flag]) => (
+                  <option key={code} value={code}>
+                    {flag} {code}
+                  </option>
+                ),
+              )}
+
+              <option value="other">Other</option>
+              <option value="prefer_not_to_say">
+                Prefer not to say
+              </option>
+            </select>
+          </FormField>
+
+          <FormField
+            label="Background"
+            hint="Optional"
+          >
+            <select
+              value={form.origin}
+              onChange={(event) =>
+                updateForm(
+                  'origin',
+                  event.target.value,
+                )
+              }
+              className={selectClassName}
+            >
+              <option value="">
+                Select an option
+              </option>
+
+              <option value="african">
+                African
+              </option>
+
+              <option value="diaspora">
+                African diaspora
+              </option>
+
+              <option value="non_african">
+                Friend of the community
+              </option>
+
+              <option value="prefer_not_to_say">
+                Prefer not to say
+              </option>
+            </select>
+          </FormField>
+        </div>
+
+        <FormField
+          label="Gender"
+          hint="Optional"
+        >
+          <select
+            value={form.gender}
+            onChange={(event) =>
+              updateForm('gender', event.target.value)
+            }
+            className={selectClassName}
+          >
+            <option value="">
+              Prefer not to say
+            </option>
+
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+            <option value="non_binary">
+              Non-binary
+            </option>
+            <option value="self_describe">
+              Prefer to self-describe
+            </option>
+          </select>
+        </FormField>
+
+          </details>
+          <label className={s.check}>
+            <input required type="checkbox"/>
+            <span>I agree to the <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link></span>
+          </label>
+          <button type="submit" className={s.submit} disabled={loading}>{loading ? 'Creating account…' : 'Create account'}</button>
+        </form>
+        <p className={s.note}>Free forever for customers. <span className={s.desktop}>Basic business listings are free too.</span></p>
+      </>}
               {step === 2 &&
               confirmationSent ? (
                 <ConfirmationStep
@@ -811,421 +780,7 @@ export default function SignupPage() {
                   }
                 />
               ) : null}
-            </div>
-          </div>
-        </section>
-      </div>
-    </main>
-  )
-}
-
-function RoleSelectionStep({
-  role,
-  onRoleChange,
-  onContinue,
-  onGoogleSignup,
-}: {
-  role: Role | null
-  onRoleChange: (role: Role) => void
-  onContinue: () => void
-  onGoogleSignup: () => void
-}) {
-  return (
-    <>
-      <FormHeading
-        eyebrow="Create your account"
-        title="How will you use Markeetee?"
-        description="Choose the account type that best matches what you want to do."
-      />
-
-      <div className="mt-7 space-y-3">
-        {ROLE_OPTIONS.map((option) => {
-          const Icon = option.icon
-          const selected = role === option.value
-
-          return (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() =>
-                onRoleChange(option.value)
-              }
-              aria-pressed={selected}
-              className="relative flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition hover:-translate-y-0.5 hover:shadow-sm"
-              style={{
-                borderColor: selected
-                  ? BRAND.green
-                  : '#E5E7EB',
-                backgroundColor: selected
-                  ? BRAND.lightMint
-                  : '#FFFFFF',
-              }}
-            >
-              <div
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
-                style={{
-                  backgroundColor: BRAND.mint,
-                }}
-              >
-                <Icon
-                  size={21}
-                  style={{ color: BRAND.primary }}
-                />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-gray-950">
-                  {option.title}
-                </p>
-
-                <p className="mt-1 text-xs leading-5 text-gray-500">
-                  {option.description}
-                </p>
-              </div>
-
-              <SelectionIndicator
-                selected={selected}
-              />
-            </button>
-          )
-        })}
-      </div>
-
-      <button
-        type="button"
-        disabled={!role}
-        onClick={onContinue}
-        className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-40"
-        style={{ backgroundColor: BRAND.primary }}
-      >
-        Continue
-        <ArrowRight size={16} />
-      </button>
-
-      <Divider />
-
-      <button
-        type="button"
-        onClick={onGoogleSignup}
-        className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white px-5 py-3.5 text-sm font-semibold text-gray-700 transition hover:border-emerald-300 hover:bg-gray-50"
-      >
-        <GoogleIcon />
-
-        {role === 'owner'
-          ? 'Continue with Google as an owner'
-          : 'Continue with Google'}
-      </button>
-
-      <p className="mt-6 text-center text-sm text-gray-500">
-        Already have an account?{' '}
-        <Link
-          href="/auth/login"
-          className="font-bold hover:underline"
-          style={{ color: BRAND.primary }}
-        >
-          Sign in
-        </Link>
-      </p>
-    </>
-  )
-}
-
-interface AccountDetailsStepProps {
-  form: AccountForm
-  fieldErrors: FieldErrors
-  role: Role | null
-  loading: boolean
-  showPassword: boolean
-  showConfirmPassword: boolean
-  onBack: () => void
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void
-  onUpdate: <K extends keyof AccountForm>(
-    key: K,
-    value: AccountForm[K],
-  ) => void
-  onValidate: (
-    field: keyof FieldErrors,
-    value: string,
-  ) => boolean
-  onShowPassword: () => void
-  onShowConfirmPassword: () => void
-}
-
-function AccountDetailsStep({
-  form,
-  fieldErrors,
-  role,
-  loading,
-  showPassword,
-  showConfirmPassword,
-  onBack,
-  onSubmit,
-  onUpdate,
-  onValidate,
-  onShowPassword,
-  onShowConfirmPassword,
-}: AccountDetailsStepProps) {
-  const passwordsMatch =
-    form.confirmPassword.length >= 8 &&
-    form.password === form.confirmPassword
-
-  return (
-    <>
-      <BackButton onClick={onBack} />
-
-      <FormHeading
-        eyebrow={
-          role === 'owner'
-            ? 'Business owner account'
-            : 'Customer account'
-        }
-        title="Create your login details"
-        description="Use this information to sign in and manage your Markeetee account."
-      />
-
-      <form
-        onSubmit={onSubmit}
-        noValidate
-        className="mt-7 space-y-5"
-      >
-        <FormField
-          label="Full name"
-          required
-          error={fieldErrors.name}
-        >
-          <InputWithIcon
-            icon={User}
-            type="text"
-            value={form.name}
-            placeholder="Enter your full name"
-            autoComplete="name"
-            onChange={(value) =>
-              onUpdate('name', value)
-            }
-            onBlur={() =>
-              onValidate('name', form.name)
-            }
-          />
-        </FormField>
-
-        <FormField
-          label="Email address"
-          required
-          error={fieldErrors.email}
-        >
-          <InputWithIcon
-            icon={Mail}
-            type="email"
-            value={form.email}
-            placeholder="you@example.com"
-            autoComplete="email"
-            onChange={(value) =>
-              onUpdate('email', value)
-            }
-            onBlur={() =>
-              onValidate('email', form.email)
-            }
-          />
-        </FormField>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField
-            label="Country or cultural origin"
-            hint="Optional"
-          >
-            <select
-              value={form.country}
-              onChange={(event) =>
-                onUpdate(
-                  'country',
-                  event.target.value,
-                )
-              }
-              className={selectClassName}
-            >
-              <option value="">
-                Select an option
-              </option>
-
-              <option value="pan_african">
-                🌍 Pan-African
-              </option>
-
-              <option value="multiple">
-                Multiple countries
-              </option>
-
-              {Object.entries(AFRICAN_FLAGS).map(
-                ([code, flag]) => (
-                  <option key={code} value={code}>
-                    {flag} {code}
-                  </option>
-                ),
-              )}
-
-              <option value="other">Other</option>
-              <option value="prefer_not_to_say">
-                Prefer not to say
-              </option>
-            </select>
-          </FormField>
-
-          <FormField
-            label="Background"
-            hint="Optional"
-          >
-            <select
-              value={form.origin}
-              onChange={(event) =>
-                onUpdate(
-                  'origin',
-                  event.target.value,
-                )
-              }
-              className={selectClassName}
-            >
-              <option value="">
-                Select an option
-              </option>
-
-              <option value="african">
-                African
-              </option>
-
-              <option value="diaspora">
-                African diaspora
-              </option>
-
-              <option value="non_african">
-                Friend of the community
-              </option>
-
-              <option value="prefer_not_to_say">
-                Prefer not to say
-              </option>
-            </select>
-          </FormField>
-        </div>
-
-        <FormField
-          label="Gender"
-          hint="Optional"
-        >
-          <select
-            value={form.gender}
-            onChange={(event) =>
-              onUpdate('gender', event.target.value)
-            }
-            className={selectClassName}
-          >
-            <option value="">
-              Prefer not to say
-            </option>
-
-            <option value="female">Female</option>
-            <option value="male">Male</option>
-            <option value="non_binary">
-              Non-binary
-            </option>
-            <option value="self_describe">
-              Prefer to self-describe
-            </option>
-          </select>
-        </FormField>
-
-        <FormField
-          label="Password"
-          required
-          error={fieldErrors.password}
-        >
-          <PasswordField
-            value={form.password}
-            visible={showPassword}
-            placeholder="At least 8 characters"
-            autoComplete="new-password"
-            onChange={(value) =>
-              onUpdate('password', value)
-            }
-            onBlur={() =>
-              onValidate(
-                'password',
-                form.password,
-              )
-            }
-            onToggle={onShowPassword}
-          />
-        </FormField>
-
-        <FormField
-          label="Confirm password"
-          required
-          error={fieldErrors.confirmPassword}
-        >
-          <PasswordField
-            value={form.confirmPassword}
-            visible={showConfirmPassword}
-            placeholder="Enter your password again"
-            autoComplete="new-password"
-            onChange={(value) =>
-              onUpdate(
-                'confirmPassword',
-                value,
-              )
-            }
-            onBlur={() =>
-              onValidate(
-                'confirmPassword',
-                form.confirmPassword,
-              )
-            }
-            onToggle={onShowConfirmPassword}
-          />
-
-          {passwordsMatch ? (
-            <p
-              className="mt-2 flex items-center gap-1.5 text-xs font-semibold"
-              style={{ color: BRAND.green }}
-            >
-              <Check size={13} />
-              Passwords match
-            </p>
-          ) : null}
-        </FormField>
-
-        <p className="text-xs leading-5 text-gray-400">
-          By continuing, you agree to Markeetee&apos;s{' '}
-          <Link
-            href="/terms"
-            className="font-semibold underline"
-            style={{ color: BRAND.primary }}
-          >
-            Terms of Service
-          </Link>{' '}
-          and{' '}
-          <Link
-            href="/privacy"
-            className="font-semibold underline"
-            style={{ color: BRAND.primary }}
-          >
-            Privacy Policy
-          </Link>
-          .
-        </p>
-
-        <PrimaryButton
-          loading={loading}
-          disabled={
-            loading ||
-            !form.name.trim() ||
-            !form.email.trim() ||
-            form.password.length < 8 ||
-            form.password !== form.confirmPassword
-          }
-        >
-          Continue
-        </PrimaryButton>
-      </form>
-    </>
+    </AccessLayout>
   )
 }
 
@@ -1561,134 +1116,6 @@ function SuccessStep({
   )
 }
 
-function BrandPanel({
-  role,
-  content,
-}: {
-  role: Role | null
-  content: (typeof PANEL_CONTENT)[keyof typeof PANEL_CONTENT]
-}) {
-  return (
-    <aside
-      className="relative hidden overflow-hidden p-10 text-white lg:flex lg:flex-col"
-      style={{
-        background:
-          'linear-gradient(160deg, #053528 0%, #085041 60%, #1D9E75 100%)',
-      }}
-    >
-      <div className="absolute -right-28 -top-28 h-72 w-72 rounded-full bg-white/5" />
-
-      <div className="absolute -bottom-36 -left-28 h-80 w-80 rounded-full bg-[#9FE1CB]/10" />
-
-      <Link
-        href="/"
-        className="relative inline-flex items-center gap-3"
-      >
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10">
-          <Store size={22} />
-        </div>
-
-        <div>
-          <p className="text-xl font-extrabold">
-            Markeetee
-          </p>
-
-          <p className="mt-1 text-xs text-[#9FE1CB]">
-            Africa is here. Find it.
-          </p>
-        </div>
-      </Link>
-
-      <div className="relative my-auto py-12">
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#9FE1CB]">
-          {content.eyebrow}
-        </p>
-
-        <h2 className="mt-5 text-4xl font-extrabold leading-tight">
-          {content.title}
-        </h2>
-
-        <p className="mt-5 text-sm leading-7 text-emerald-50/75">
-          {content.description}
-        </p>
-
-        <div className="mt-10 space-y-6">
-          {content.benefits.map((benefit) => {
-            const Icon = benefit.icon
-
-            return (
-              <div
-                key={benefit.title}
-                className="flex items-start gap-4"
-              >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10">
-                  <Icon
-                    size={18}
-                    className="text-[#9FE1CB]"
-                  />
-                </div>
-
-                <div>
-                  <p className="text-sm font-bold">
-                    {benefit.title}
-                  </p>
-
-                  <p className="mt-1 text-xs leading-5 text-emerald-50/65">
-                    {benefit.description}
-                  </p>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-
-      <div className="relative rounded-2xl border border-white/10 bg-white/10 p-5 backdrop-blur">
-        <p className="text-sm font-bold">
-          {role === 'owner'
-            ? 'Launch access available'
-            : 'Built for the African diaspora'}
-        </p>
-
-        <p className="mt-2 text-xs leading-5 text-emerald-50/70">
-          {role === 'owner'
-            ? 'Early business owners can access every listing feature during the Markeetee launch period.'
-            : 'One dedicated place to discover and support businesses connected to the community.'}
-        </p>
-      </div>
-
-      <p className="relative mt-7 text-xs text-emerald-50/45">
-        © {new Date().getFullYear()} Markeetee
-      </p>
-    </aside>
-  )
-}
-
-function MobileHeader() {
-  return (
-    <div className="border-b border-gray-100 px-5 py-4 lg:hidden">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2"
-      >
-        <div
-          className="flex h-9 w-9 items-center justify-center rounded-xl"
-          style={{ backgroundColor: BRAND.mint }}
-        >
-          <Store
-            size={18}
-            style={{ color: BRAND.primary }}
-          />
-        </div>
-
-        <span className="text-lg font-extrabold text-gray-950">
-          Markeetee
-        </span>
-      </Link>
-    </div>
-  )
-}
-
 function FormHeading({
   eyebrow,
   title,
@@ -1713,42 +1140,6 @@ function FormHeading({
 
       <p className="mt-3 text-sm leading-7 text-gray-500">
         {description}
-      </p>
-    </div>
-  )
-}
-
-function StepIndicator({
-  currentStep,
-  totalSteps,
-}: {
-  currentStep: number
-  totalSteps: number
-}) {
-  return (
-    <div className="mb-8">
-      <div className="flex items-center gap-2">
-        {Array.from({
-          length: totalSteps,
-        }).map((_, index) => {
-          const active = index <= currentStep
-
-          return (
-            <div
-              key={index}
-              className="h-1.5 flex-1 rounded-full transition-all"
-              style={{
-                backgroundColor: active
-                  ? BRAND.green
-                  : '#E5E7EB',
-              }}
-            />
-          )
-        })}
-      </div>
-
-      <p className="mt-2 text-right text-[11px] font-semibold text-gray-400">
-        Step {currentStep + 1} of {totalSteps}
       </p>
     </div>
   )
@@ -1906,64 +1297,6 @@ function PasswordField({
   )
 }
 
-function PrimaryButton({
-  loading,
-  disabled,
-  children,
-}: {
-  loading: boolean
-  disabled?: boolean
-  children: React.ReactNode
-}) {
-  return (
-    <button
-      type="submit"
-      disabled={disabled}
-      className="flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-      style={{ backgroundColor: BRAND.primary }}
-    >
-      {loading ? (
-        <>
-          <Loader2
-            size={16}
-            className="animate-spin"
-          />
-          Creating account…
-        </>
-      ) : (
-        <>
-          {children}
-          <ArrowRight size={16} />
-        </>
-      )}
-    </button>
-  )
-}
-
-function SelectionIndicator({
-  selected,
-}: {
-  selected: boolean
-}) {
-  return (
-    <div
-      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2"
-      style={{
-        borderColor: selected
-          ? BRAND.green
-          : '#D1D5DB',
-        backgroundColor: selected
-          ? BRAND.green
-          : '#FFFFFF',
-      }}
-    >
-      {selected ? (
-        <Check size={13} className="text-white" />
-      ) : null}
-    </div>
-  )
-}
-
 function ErrorAlert({
   message,
   onDismiss,
@@ -1992,48 +1325,6 @@ function ErrorAlert({
         Dismiss
       </button>
     </div>
-  )
-}
-
-function Divider() {
-  return (
-    <div className="my-6 flex items-center gap-3">
-      <div className="h-px flex-1 bg-gray-200" />
-
-      <span className="text-xs font-medium text-gray-400">
-        or
-      </span>
-
-      <div className="h-px flex-1 bg-gray-200" />
-    </div>
-  )
-}
-
-function GoogleIcon() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      <path
-        fill="#4285F4"
-        d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
-      />
-      <path
-        fill="#34A853"
-        d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.615 24 12.255 24z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.64 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
-      />
-    </svg>
   )
 }
 

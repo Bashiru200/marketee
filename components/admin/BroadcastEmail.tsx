@@ -754,9 +754,9 @@ export default function BroadcastEmail() {
           </div>
         </form>
 
-        <aside className="space-y-4">
+        <aside className="space-y-4 bg-[#122820] p-4 self-start">
           <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white">
-            <div className="border-b border-gray-100 bg-[#085041] px-5 py-4 text-white">
+            <div className="border-b border-gray-100 bg-[#122820] px-5 py-4 text-white">
               <div className="flex items-center gap-2">
                 <Mail size={18} />
                 <p className="font-bold">Email preview</p>
@@ -764,7 +764,7 @@ export default function BroadcastEmail() {
               <p className="mt-1 text-xs text-white/70">Branded template with unsubscribe footer.</p>
             </div>
             <div className="p-5">
-              <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Subject</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-gray-600">Subject</p>
               <h4 className="mt-1 text-lg font-black leading-tight text-gray-950">{subject || 'Subject line'}</h4>
               <div className="mt-5 rounded-2xl border border-gray-100 bg-[#FAFAF9] p-4">
                 <p className="mb-4 text-sm text-gray-600">Hi {profile?.name ?? 'there'},</p>
@@ -782,58 +782,58 @@ export default function BroadcastEmail() {
                       <div key={`${item.url}-${index}`} className="overflow-hidden rounded-xl border border-gray-100 bg-white">
                         <PreviewImage src={item.url} alt={item.alt || ''} className="h-24 w-full object-cover" />
                         {item.caption ? (
-                          <p className="p-2 text-[11px] leading-4 text-gray-500">{item.caption}</p>
+                          <p className="p-2 text-[11px] leading-4 text-gray-600">{item.caption}</p>
                         ) : null}
                       </div>
                     ))}
                   </div>
                 )}
-                <div className="mt-5 border-t border-gray-100 pt-3 text-[11px] leading-5 text-gray-400">
+                <div className="mt-5 border-t border-gray-100 pt-3 text-[11px] leading-5 text-gray-600">
                   Footer includes Website, Contact, and a recipient-specific Unsubscribe link.
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-gray-100 bg-white p-5">
-            <h4 className="font-bold text-gray-950">Delivery summary</h4>
+          <div className="border-t border-white/15 p-3 text-white">
+            <h4 className="font-bold text-white">Delivery summary</h4>
             <div className="mt-4 space-y-3 text-sm">
               <div className="flex justify-between gap-3">
-                <span className="text-gray-500">Audience</span>
-                <span className="font-semibold text-gray-900">{selectedAudience.label}</span>
+                <span className="text-[#bed0c9]">Audience</span>
+                <span className="font-semibold text-white">{selectedAudience.label}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-gray-500">Registered emails</span>
-                <span className="font-semibold text-gray-900">{registeredEmailCount}</span>
+                <span className="text-[#bed0c9]">Registered emails</span>
+                <span className="font-semibold text-white">{registeredEmailCount}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-gray-500">Recipients to send</span>
-                <span className="font-semibold text-gray-900">{recipientCount}</span>
+                <span className="text-[#bed0c9]">Recipients to send</span>
+                <span className="font-semibold text-white">{recipientCount}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-gray-500">Skipped by preferences</span>
-                <span className="font-semibold text-gray-900">{skippedCount}</span>
+                <span className="text-[#bed0c9]">Skipped by preferences</span>
+                <span className="font-semibold text-white">{skippedCount}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-gray-500">Type</span>
-                <span className="font-semibold text-gray-900">{selectedType.label}</span>
+                <span className="text-[#bed0c9]">Type</span>
+                <span className="font-semibold text-white">{selectedType.label}</span>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-gray-100 bg-white p-5">
+          <div className="border-t border-white/15 p-3 text-white">
             <div className="mb-4 flex items-center gap-2">
               <Clock size={16} className="text-[#1D9E75]" />
-              <h4 className="font-bold text-gray-950">Recent sends</h4>
+              <h4 className="font-bold text-white">Recent sends</h4>
             </div>
             {history.length === 0 ? (
-              <p className="text-sm text-gray-400">No broadcast emails recorded yet.</p>
+              <p className="text-sm text-[#bed0c9]">No broadcast emails recorded yet.</p>
             ) : (
               <div className="space-y-3">
                 {history.map((email) => (
                   <div key={email.id} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
-                    <p className="line-clamp-1 text-sm font-semibold text-gray-900">{email.subject}</p>
-                    <p className="mt-1 text-xs text-gray-400">
+                    <p className="line-clamp-1 text-sm font-semibold text-white">{email.subject}</p>
+                    <p className="mt-1 text-xs text-[#bed0c9]">
                       {email.sent_count} sent to {email.audience} on{' '}
                       {new Date(email.created_at).toLocaleDateString('en-US', {
                         month: 'short',

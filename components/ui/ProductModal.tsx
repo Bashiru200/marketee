@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import {
   X, ChevronLeft, ChevronRight, Star,
   MessageCircle, Heart, Loader2,
-  ShoppingCart, Send, LogIn, CheckCircle2,
+  Send, LogIn, CheckCircle2,
   Share2, ZoomIn
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -231,7 +231,7 @@ function PhotoGallery({
 
   return (
     <>
-      <div className="relative select-none overflow-hidden"
+      <div className="product-photo relative select-none overflow-hidden"
         style={{ height: 280, touchAction: 'pan-y' }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
@@ -354,19 +354,19 @@ function PhotoGallery({
 // ── Review skeleton ───────────────────────────────────────────────────────
 function ReviewSkeleton() {
   return (
-    <div className="space-y-3">
+    <div role="status" aria-label="Loading reviews" className="space-y-3">
       {[1, 2].map(i => (
-        <div key={i} className="p-4 rounded-xl border border-gray-100 animate-pulse">
+        <div key={i} className="p-4 rounded-xl border border-gray-100">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-gray-200" />
-              <div className="h-3 w-20 bg-gray-200 rounded" />
+              <div className="w-7 h-7 rounded-full skeleton" />
+              <div className="h-3 w-20 skeleton rounded" />
             </div>
-            <div className="h-3 w-16 bg-gray-200 rounded" />
+            <div className="h-3 w-16 skeleton rounded" />
           </div>
           <div className="space-y-1.5">
-            <div className="h-3 bg-gray-200 rounded w-full" />
-            <div className="h-3 bg-gray-200 rounded w-3/4" />
+            <div className="h-3 skeleton rounded w-full" />
+            <div className="h-3 skeleton rounded w-3/4" />
           </div>
         </div>
       ))}
@@ -576,12 +576,13 @@ export default function ProductModal({ product, businessName, businessPhone, bus
     }
   }
 
+  const [quantity,setQuantity]=useState(1)
   const discount = product.sale_active && product.sale_price
     ? Math.round(((product.price - product.sale_price) / product.price) * 100) : 0
 
   const waMsg = encodeURIComponent(
     product.available
-      ? `Hi ${businessName}! I'm interested in "${product.name}" — is it available?`
+      ? `Hi ${businessName}! I'm interested in ${quantity} × "${product.name}". Is that available for pickup?`
       : `Hi ${businessName}! Is "${product.name}" back in stock? I'd love to order one.`
   )
   const waUrl = businessPhone
@@ -599,7 +600,7 @@ export default function ProductModal({ product, businessName, businessPhone, bus
         {/* Sheet */}
         <div
           ref={sheetRef}
-          className="w-full sm:max-w-lg bg-white sm:rounded-2xl overflow-hidden"
+          className="product-sheet w-full max-w-[1060px] bg-white overflow-hidden"
           style={{
             maxHeight:    '92vh',
             borderRadius: '24px 24px 0 0',
@@ -715,24 +716,16 @@ export default function ProductModal({ product, businessName, businessPhone, bus
               </div>
             </div>
 
-            {/* CTAs */}
-            <div className="flex flex-col gap-2.5">
-              {waUrl && (
-                <a href={waUrl} target="_blank" rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 text-sm font-bold text-white py-3.5 rounded-2xl hover:opacity-90 active:scale-95 transition-all"
-                  style={{ background: '#25D366' }}>
-                  <MessageCircle size={16} />
-                  {product.available ? 'Enquire on WhatsApp' : 'Ask about availability'}
-                </a>
-              )}
-              <button
-                onClick={() => waUrl && window.open(waUrl, '_blank')}
-                className="w-full flex items-center justify-center gap-2 text-sm font-bold text-white py-3.5 rounded-2xl hover:opacity-90 active:scale-95 transition-all"
-                style={{ background: product.available ? '#1D9E75' : '#9CA3AF' }}>
-                <ShoppingCart size={16} />
-                {product.available ? 'Add to enquiry' : 'Ask about restock'}
-              </button>
-            </div>
+            {waUrl&&<div className="space-y-5">
+              {product.available&&<div><strong>Quantity</strong><div className="flex items-center gap-5 rounded-full border w-fit mt-2">
+                <button className="p-3" aria-label="Decrease quantity" disabled={quantity<=1} onClick={()=>setQuantity(quantity-1)}>−</button>
+                <output>{quantity}</output>
+                <button className="p-3" aria-label="Increase quantity" disabled={quantity>=99} onClick={()=>setQuantity(quantity+1)}>+</button>
+              </div></div>}
+              <a href={waUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 font-bold text-white py-4 rounded-full bg-[#099f79]">
+                <MessageCircle size={16}/>{product.available?'Ask about pickup on WhatsApp':'Ask about availability'}
+              </a>
+            </div>}
 
             {/* Reviews */}
             <div>

@@ -174,13 +174,12 @@ export default function PlatformAnalytics() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[1,2,3,4,5,6,7,8].map(i => (
           <div key={i} className="bg-white rounded-2xl p-5 border border-gray-100">
-            <div className="h-5 w-5 bg-gray-200 rounded mb-3" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-            <div className="h-7 w-12 bg-gray-200 rounded mb-2" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-            <div className="h-3 w-20 bg-gray-200 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
+            <div className="h-5 w-5 skeleton rounded mb-3" />
+            <div className="h-7 w-12 skeleton rounded mb-2" />
+            <div className="h-3 w-20 skeleton rounded" />
           </div>
         ))}
       </div>
-      <style dangerouslySetInnerHTML={{ __html: '@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}' }} />
     </div>
   )
 

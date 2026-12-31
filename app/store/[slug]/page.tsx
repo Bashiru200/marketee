@@ -84,7 +84,7 @@ export default async function StorePage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-[#FBF7EF]">
-      <BusinessDetailClient id={biz.id} offers={offers} />
+      <BusinessDetailClient storefront id={biz.id} offers={offers} />
     </div>
   )
 }

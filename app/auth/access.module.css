@@ -1,0 +1,44 @@
+.page{background:#f3f7f5;color:#132820;min-height:100dvh;padding:48px 20px;display:grid;align-items:center;--paper:white;--muted:#50645a;--line:#b9cdc4}
+:global(.dark) .page{background:#081913;color:#edf7f2;--paper:#102820;--muted:#b8cec5;--line:#446459}
+.box{margin:auto;width:min(100%,520px);min-width:0}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-.03em;margin-bottom:30px}
+.box h1{font-size:40px;font-weight:750;letter-spacing:-.035em;line-height:1.1}
+.sub{color:var(--muted);font-size:18px;margin:8px 0 26px}
+.box a:hover,.box summary:hover{text-decoration:underline}
+.alt,.submit,.roles button{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:999px;background:var(--paper);border:2px solid var(--line);font-size:18px;font-weight:600;cursor:pointer}
+.alt+.alt{margin-top:14px}
+.alt:hover,.roles button:hover{border-color:#099f79}
+.roles{display:flex;gap:12px;margin:8px 0 16px}
+.roles button{font-size:16px;min-height:52px}
+.roles button[aria-pressed=true],.box button[type=submit]{background:#099f79!important;border:0;color:white;border-radius:999px}
+.box button[type=submit]{min-height:60px;font-weight:650;font-size:20px;margin-top:24px}
+.box button[type=submit]:hover{background:#087d61!important}
+.box button:disabled{opacity:.6;cursor:wait}
+.divider{display:flex;align-items:center;gap:18px;margin:16px 0;color:var(--muted)}
+.divider::before,.divider::after{content:"";height:1px;background:var(--line);flex:1}
+.fields>div{margin-bottom:12px}
+.fields label,.fields legend{color:inherit;font-size:16px;font-weight:600}
+.fields input:not([type=checkbox]),.fields select{background:var(--paper);color:inherit;border:2px solid var(--line);border-radius:12px;height:56px;padding-left:18px;font-size:16px}
+.fields input:focus{border-color:#099f79}
+.fields input::placeholder{color:var(--muted)}
+.fields :global(.relative)>svg,.fields button[type=submit] svg:not(:global(.animate-spin)){display:none}
+.fields .check{display:flex;align-items:center;gap:12px;margin-top:20px;font-weight:400;color:var(--muted)}
+.check input{width:24px;height:24px;accent-color:#099f79;flex-shrink:0}
+.fields summary{font-size:14px;cursor:pointer;color:var(--muted)}
+.note{text-align:center;color:var(--muted);font-size:14px;margin-top:22px}
+@media(min-width:768px){.brand,.mobile{display:none}}
+@media(max-width:767px){
+.page{display:block;padding:28px 20px 40px}
+.desktop{display:none}
+.box h1{font-size:clamp(25px,7.7vw,32px)}
+.box .welcome{font-size:34px}
+.sub{font-size:16px;margin:8px 0 20px}
+.alt{font-size:16px;min-height:52px}
+.roles{gap:8px}
+.roles button{font-size:14px;min-height:46px}
+.fields input:not([type=checkbox]){height:51px}
+.fields>div{margin-bottom:8px}
+.fields .check{font-size:15px}
+.box button[type=submit]{min-height:56px;font-size:18px}
+.note{font-size:13px}
+}

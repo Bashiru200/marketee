@@ -26,7 +26,7 @@ const STATUS_STYLES = {
   rejected: { label:'Rejected', color:'#EF4444', bg:'#FEE2E2' },
 }
 
-export default function BusinessClaimsManager() {
+export default function BusinessClaimsManager({initialQuery = ''}: {initialQuery?: string}) {
   const supabase = useMemo(() => createClient(), [])
   const { log }  = useAuditLog()
 
@@ -35,7 +35,7 @@ export default function BusinessClaimsManager() {
   const [updating, setUpdating] = useState<string | null>(null)
   const [toast,    setToast]    = useState<string | null>(null)
   const [filter,   setFilter]   = useState<'all' | 'pending' | 'approved' | 'rejected'>('pending')
-  const [query,    setQuery]    = useState('')
+  const [query,    setQuery]    = useState(initialQuery)
   const [expanded, setExpanded] = useState<string | null>(null)
 
   function showToast(msg: string) {
@@ -138,15 +138,14 @@ export default function BusinessClaimsManager() {
       {[1,2,3].map(i => (
         <div key={i} className="bg-white rounded-2xl border border-gray-100 p-5">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-gray-200 rounded-xl" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
+            <div className="w-12 h-12 skeleton rounded-xl" />
             <div className="flex-1 space-y-2">
-              <div className="h-4 w-48 bg-gray-200 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
-              <div className="h-3 w-64 bg-gray-200 rounded" style={{ animation:'shimmer 1.8s ease-in-out infinite' }} />
+              <div className="h-4 w-48 skeleton rounded" />
+              <div className="h-3 w-64 skeleton rounded" />
             </div>
           </div>
         </div>
       ))}
-      <style dangerouslySetInnerHTML={{ __html:'@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}' }} />
     </div>
   )
 

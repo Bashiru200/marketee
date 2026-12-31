@@ -1,4 +1,5 @@
 'use client'
+import Loading from '@/app/account/profile/loading'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -27,6 +28,7 @@ export default function ProfilePage() {
   const [saved,     setSaved]     = useState(false)
   const [error,     setError]     = useState('')
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
+  const [recent,setRecent]=useState<{id:string;rating:number;body:string|null;business_id:string;businesses:{name:string;cover_image:string|null}|null}[]>([])
   const [stats,     setStats]     = useState<Stats>({ reviews: 0, saved: 0, rating: 0 })
 
   useEffect(() => {
@@ -40,10 +42,11 @@ export default function ProfilePage() {
 
   async function loadStats() {
     const [reviewRes, savedRes] = await Promise.all([
-      supabase.from('reviews').select('rating').eq('user_id', user!.id),
+      supabase.from('reviews').select('id,rating,body,business_id,businesses(name,cover_image)').eq('user_id', user!.id).order('created_at',{ascending:false}),
       supabase.from('saved_businesses').select('id').eq('user_id', user!.id),
     ])
     const reviews = reviewRes.data ?? []
+    setRecent(reviews.slice(0,5) as unknown as typeof recent)
     const avgRating = reviews.length
       ? reviews.reduce((s: number, r: { rating: number }) => s + r.rating, 0) / reviews.length
       : 0
@@ -72,58 +75,13 @@ export default function ProfilePage() {
     await refreshProfile()
   }
 
-  if (authLoading) return (
-    <div className="max-w-2xl mx-auto px-4 py-10">
-      <div className="flex items-center justify-between mb-8">
-        <div className="h-7 w-28 bg-gray-200 rounded-lg" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-        <div className="h-5 w-20 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-      </div>
-      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden mb-4">
-        <div className="h-24 bg-gray-200" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-        <div className="px-6 pb-6">
-          <div className="flex items-end justify-between -mt-10 mb-5">
-            <div className="w-20 h-20 rounded-full bg-gray-200 border-4 border-white" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-            <div className="h-9 w-28 bg-gray-200 rounded-xl" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-          </div>
-          <div className="space-y-2">
-            <div className="h-6 w-40 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-            <div className="h-4 w-52 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-            <div className="h-6 w-20 bg-gray-200 rounded-full" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-          </div>
-        </div>
-      </div>
-      <div className="grid grid-cols-3 gap-3 mb-4">
-        {[1,2,3].map(i => (
-          <div key={i} className="bg-white rounded-2xl border border-gray-100 p-4 text-center space-y-2">
-            <div className="w-5 h-5 bg-gray-200 rounded mx-auto" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-            <div className="h-6 w-10 bg-gray-200 rounded mx-auto" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-            <div className="h-3 w-14 bg-gray-200 rounded mx-auto" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-          </div>
-        ))}
-      </div>
-      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="h-3 w-24 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-        </div>
-        {[1,2,3].map(i => (
-          <div key={i} className="flex items-center gap-3 px-5 py-4 border-b border-gray-50">
-            <div className="w-8 h-8 bg-gray-200 rounded-lg flex-shrink-0" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-            <div className="flex-1 space-y-1.5">
-              <div className="h-4 w-36 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-              <div className="h-3 w-52 bg-gray-200 rounded" style={{ animation: 'shimmer 1.8s ease-in-out infinite' }} />
-            </div>
-          </div>
-        ))}
-      </div>
-      <style dangerouslySetInnerHTML={{ __html: '@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}' }} />
-    </div>
-  )
+  if (authLoading) return <Loading />
 
   const initials = (profile?.name ?? user?.email ?? '?')
     .split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-10">
+    <div className="paper profile">
 
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
@@ -143,7 +101,7 @@ export default function ProfilePage() {
       {/* Profile card */}
       <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden mb-4">
         {/* Cover banner */}
-        <div className="h-24 w-full" style={{ background: 'linear-gradient(135deg,#085041,#1D9E75)' }} />
+        <div className="h-24 w-full" style={{ background: '#d6eee5' }} />
 
         <div className="px-6 pb-6">
           {/* Avatar + edit toggle */}
@@ -216,7 +174,7 @@ export default function ProfilePage() {
           ) : (
             /* View mode */
             <div>
-              <h2 className="text-xl font-bold text-gray-900">{profile?.name ?? 'Your name'}</h2>
+              <h2 className="text-4xl font-bold text-gray-900">{profile?.name ?? 'Your name'}</h2>
               <div className="flex items-center gap-1.5 mt-1 mb-3">
                 <Mail size={13} className="text-gray-400" />
                 <span className="text-sm text-gray-400">{user?.email}</span>
@@ -246,7 +204,12 @@ export default function ProfilePage() {
         ))}
       </div>
 
-      {/* Quick links */}
+      <nav className="flex gap-8 border-b border-[#cbdad4] mb-8 py-4 font-semibold"><span className="text-emerald-700">Activity</span><Link href="/account/reviews">Reviews</Link><Link href="/account/saved">Saved</Link></nav>
+      <section className="lg:float-left lg:w-[62%] lg:mr-[4%]"><h2 className="mb-5">Recent activity</h2>
+      {recent.length===0&&<Link href="/search">Explore businesses to write your first review →</Link>}
+      {recent.map(item=><Link className="flex bg-white mb-5" key={item.id} href={'/businesses/'+item.business_id}>
+      {item.businesses?.cover_image&&<img src={item.businesses.cover_image} className="w-1/4 object-cover" alt=""/>}
+      <div className="p-5 min-w-0"><b>Reviewed {item.businesses?.name}</b><p className="my-2 text-emerald-700">{item.rating} ★</p><p className="line-clamp-3">{item.body}</p></div></Link>)}</section>
       <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
         <div className="px-5 py-4 border-b border-gray-100">
           <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Quick access</p>

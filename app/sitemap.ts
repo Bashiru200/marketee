@@ -28,7 +28,6 @@ function staticPages(now = new Date()): MetadataRoute.Sitemap {
     { url: `${APP_URL}/`, lastModified: now, changeFrequency: 'daily', priority: 1 },
     { url: `${APP_URL}/search`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     { url: `${APP_URL}/map`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
-    { url: `${APP_URL}/lunch`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${APP_URL}/blog`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
     { url: `${APP_URL}/about`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${APP_URL}/faq`, lastModified: now, changeFrequency: 'monthly', priority: 0.4 },

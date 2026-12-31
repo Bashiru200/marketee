@@ -1,28 +1,25 @@
 'use client'
 
 import {
+  useEffect,
   useMemo,
   useState,
   type FormEvent,
 } from 'react'
+import { sessionFlag } from '@/lib/supabase/sessionPreference'
+import AccessLayout from '../AccessLayout'
+import s from '../access.module.css'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
   ArrowRight,
   BadgeCheck,
-  Building2,
-  Check,
   Eye,
   EyeOff,
-  Heart,
   Loader2,
   Lock,
   Mail,
-  MapPin,
-  Search,
-  ShieldCheck,
   Sparkles,
-  Store,
 } from 'lucide-react'
 
 import { createClient } from '@/lib/supabase/client'
@@ -41,33 +38,6 @@ const BRAND = {
   mint: '#E1F5EE',
   lightMint: '#F4FBF8',
 }
-
-const BENEFITS = [
-  {
-    icon: Search,
-    title: 'Discover African businesses',
-    description:
-      'Find restaurants, grocery stores, fashion, beauty, wellness, and services.',
-  },
-  {
-    icon: MapPin,
-    title: 'Find businesses near you',
-    description:
-      'Search by city, category, product, or service and get directions.',
-  },
-  {
-    icon: Heart,
-    title: 'Save and support favorites',
-    description:
-      'Keep your favorite businesses together and share trusted reviews.',
-  },
-  {
-    icon: Building2,
-    title: 'Manage your business',
-    description:
-      'Update your listing, products, photos, reviews, and business details.',
-  },
-]
 
 export default function LoginPage() {
   const router = useRouter()
@@ -102,8 +72,18 @@ export default function LoginPage() {
   const [magicError, setMagicError] = useState('')
 
   const [loading, setLoading] = useState(false)
-  const [googleLoading, setGoogleLoading] =
-    useState(false)
+  const [providerLoading, setProviderLoading] = useState<'google' | 'apple' | null>(null)
+  const [appleEnabled, setAppleEnabled] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY! },
+      signal: controller.signal,
+    }).then(response => response.json()).then(settings => {
+      if (!controller.signal.aborted) setAppleEnabled(settings.external?.apple === true)
+    }).catch(() => {})
+    return () => controller.abort()
+  }, [])
   const [magicLoading, setMagicLoading] =
     useState(false)
 
@@ -195,6 +175,8 @@ export default function LoginPage() {
       return
     }
 
+    const remember = new FormData(event.currentTarget).has('remember')
+    document.cookie = sessionFlag + (remember ? '=; Max-Age=0' : '=1') + '; Path=/; SameSite=Lax'
     setLoading(true)
 
     try {
@@ -248,12 +230,12 @@ export default function LoginPage() {
     }
   }
 
-  async function handleGoogleLogin() {
-    if (googleLoading) {
+  async function handleOAuth(provider: 'google' | 'apple') {
+    if (providerLoading) {
       return
     }
 
-    setGoogleLoading(true)
+    setProviderLoading(provider)
     setError('')
     setMagicError('')
 
@@ -272,7 +254,7 @@ export default function LoginPage() {
 
       const { error: oauthError } =
         await supabase.auth.signInWithOAuth({
-          provider: 'google',
+          provider,
           options: {
             redirectTo: callbackUrl.toString(),
           },
@@ -282,8 +264,9 @@ export default function LoginPage() {
         throw oauthError
       }
     } catch (oauthError) {
-      setError(getFriendlyAuthError(oauthError))
-      setGoogleLoading(false)
+      if (mode === 'magic') setMagicError(getFriendlyAuthError(oauthError))
+      else setError(getFriendlyAuthError(oauthError))
+      setProviderLoading(null)
     }
   }
 
@@ -351,64 +334,23 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FBF7EF] p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-6xl overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-xl shadow-[#053528]/5 lg:grid-cols-[410px_minmax(0,1fr)]">
-        <BrandPanel />
-
-        <section className="flex min-w-0 flex-col">
-          <MobileHeader />
-
-          <div className="flex flex-1 items-center justify-center px-5 py-8 sm:px-9 lg:px-14">
-            <div className="w-full max-w-md">
-              <div>
-                <p
-                  className="text-xs font-bold uppercase tracking-[0.14em]"
-                  style={{ color: BRAND.green }}
-                >
-                  Welcome back
-                </p>
-
-                <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-gray-950">
-                  Sign in to Markeetee
-                </h1>
-
-                <p className="mt-3 text-sm leading-7 text-gray-500">
-                  Access your saved businesses,
-                  reviews, recommendations, or
-                  business dashboard.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleGoogleLogin}
-                disabled={googleLoading}
-                className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white px-5 py-3.5 text-sm font-bold text-gray-700 transition hover:border-emerald-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {googleLoading ? (
-                  <Loader2
-                    size={17}
-                    className="animate-spin"
-                    style={{
-                      color: BRAND.green,
-                    }}
-                  />
-                ) : (
-                  <GoogleIcon />
-                )}
-
-                {googleLoading
-                  ? 'Connecting to Google…'
-                  : 'Continue with Google'}
-              </button>
-
-              <Divider />
-
-              <LoginModeSwitcher
-                mode={mode}
-                onChange={changeMode}
-              />
-
+    <AccessLayout>
+      <h1 className={s.welcome}><span className={s.desktop}>Log in</span><span className={s.mobile}>Welcome back</span></h1>
+      <p className={s.sub}>
+        <span className={s.desktop}>New here? <Link href="/auth/signup">Create an account</Link></span>
+        <span className={s.mobile}>Log in to see your saved places and reviews.</span>
+      </p>
+      <button type="button" className={s.alt} disabled={!!providerLoading} onClick={() => handleOAuth('google')}>
+        {providerLoading === 'google' ? 'Connecting…' : 'Continue with Google'}
+      </button>
+      {appleEnabled && <button type="button" className={s.alt} disabled={!!providerLoading} onClick={() => handleOAuth('apple')}>
+        {providerLoading === 'apple' ? 'Connecting…' : 'Continue with Apple'}
+      </button>}
+      <button type="button" className={s.alt} onClick={() => changeMode(mode === 'magic' ? 'password' : 'magic')}>
+        {mode === 'magic' ? 'Use a password' : 'Email me a sign-in link'}
+      </button>
+      <div className={s.divider}>or</div>
+      <div className={s.fields}>
               {mode === 'password' ? (
                 <PasswordLoginForm
                   email={email}
@@ -480,32 +422,10 @@ export default function LoginPage() {
                 />
               )}
 
-              <p className="mt-7 text-center text-sm text-gray-500">
-                New to Markeetee?{' '}
-                <Link
-                  href="/auth/signup"
-                  className="font-bold hover:underline"
-                  style={{
-                    color: BRAND.primary,
-                  }}
-                >
-                  Create a free account
-                </Link>
-              </p>
-
-              <div className="mt-7 flex items-center justify-center gap-2 text-xs text-gray-400">
-                <ShieldCheck size={14} />
-
-                <span>
-                  Secure authentication powered
-                  by Supabase
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
       </div>
-    </main>
+      <div className={s.mobile}><p className="mt-6 text-center font-semibold">New here? <Link href="/auth/signup">Create an account</Link></p></div>
+      <p className={s.note}>By logging in you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
+    </AccessLayout>
   )
 }
 
@@ -582,25 +502,10 @@ function PasswordLoginForm({
           />
         </FormField>
 
-        <div className="flex items-center justify-between gap-4">
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-500">
-            <input
-              type="checkbox"
-              name="remember"
-              className="h-4 w-4 rounded border-gray-300 accent-emerald-700"
-            />
-
-            Keep me signed in
-          </label>
-
-          <Link
-            href="/auth/forgot-password"
-            className="text-xs font-bold hover:underline"
-            style={{ color: BRAND.primary }}
-          >
-            Forgot password?
-          </Link>
-        </div>
+        <label className={s.check}>
+          <input type="checkbox" name="remember" defaultChecked />
+          Keep me logged in
+        </label>
 
         <button
           type="submit"
@@ -620,7 +525,7 @@ function PasswordLoginForm({
             </>
           ) : (
             <>
-              Sign in
+              Log in
               <ArrowRight size={16} />
             </>
           )}
@@ -797,214 +702,6 @@ function MagicLinkForm({
   )
 }
 
-function LoginModeSwitcher({
-  mode,
-  onChange,
-}: {
-  mode: LoginMode
-  onChange: (mode: LoginMode) => void
-}) {
-  return (
-    <div
-      role="tablist"
-      aria-label="Login method"
-      className="grid grid-cols-2 rounded-xl bg-gray-100 p-1"
-    >
-      <button
-        type="button"
-        role="tab"
-        aria-selected={mode === 'password'}
-        onClick={() => onChange('password')}
-        className="flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-bold transition"
-        style={
-          mode === 'password'
-            ? {
-                backgroundColor: '#FFFFFF',
-                color: BRAND.primary,
-                boxShadow:
-                  '0 1px 3px rgba(0,0,0,0.08)',
-              }
-            : {
-                color: '#9CA3AF',
-              }
-        }
-      >
-        <Lock size={13} />
-        Password
-      </button>
-
-      <button
-        type="button"
-        role="tab"
-        aria-selected={mode === 'magic'}
-        onClick={() => onChange('magic')}
-        className="flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-bold transition"
-        style={
-          mode === 'magic'
-            ? {
-                backgroundColor: '#FFFFFF',
-                color: BRAND.primary,
-                boxShadow:
-                  '0 1px 3px rgba(0,0,0,0.08)',
-              }
-            : {
-                color: '#9CA3AF',
-              }
-        }
-      >
-        <Sparkles size={13} />
-        Magic link
-      </button>
-    </div>
-  )
-}
-
-function BrandPanel() {
-  return (
-    <aside
-      className="relative hidden overflow-hidden p-10 text-white lg:flex lg:flex-col"
-      style={{
-        background:
-          'linear-gradient(160deg, #053528 0%, #085041 62%, #1D9E75 100%)',
-      }}
-    >
-      <div className="absolute -right-28 -top-28 h-72 w-72 rounded-full bg-white/5" />
-
-      <div className="absolute -bottom-40 -left-28 h-80 w-80 rounded-full bg-[#9FE1CB]/10" />
-
-      <Link
-        href="/"
-        className="relative inline-flex items-center gap-3"
-      >
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10">
-          <Store size={22} />
-        </div>
-
-        <div>
-          <p className="text-xl font-extrabold">
-            Markeetee
-          </p>
-
-          <p className="mt-1 text-xs text-[#9FE1CB]">
-            Africa is here. Find it.
-          </p>
-        </div>
-      </Link>
-
-      <div className="relative my-auto py-12">
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#9FE1CB]">
-          Your community marketplace
-        </p>
-
-        <h2 className="mt-5 text-4xl font-extrabold leading-tight">
-          Welcome back to the African diaspora
-          marketplace.
-        </h2>
-
-        <p className="mt-5 text-sm leading-7 text-emerald-50/75">
-          Discover community businesses, support
-          local owners, and manage your Markeetee
-          account in one place.
-        </p>
-
-        <div className="mt-10 space-y-6">
-          {BENEFITS.map((benefit) => {
-            const Icon = benefit.icon
-
-            return (
-              <div
-                key={benefit.title}
-                className="flex items-start gap-4"
-              >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10">
-                  <Icon
-                    size={18}
-                    className="text-[#9FE1CB]"
-                  />
-                </div>
-
-                <div>
-                  <p className="text-sm font-bold">
-                    {benefit.title}
-                  </p>
-
-                  <p className="mt-1 text-xs leading-5 text-emerald-50/65">
-                    {benefit.description}
-                  </p>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-
-      <div className="relative rounded-2xl border border-white/10 bg-white/10 p-5 backdrop-blur">
-        <div className="flex items-start gap-3">
-          <ShieldCheck
-            size={20}
-            className="mt-0.5 shrink-0 text-[#9FE1CB]"
-          />
-
-          <div>
-            <p className="text-sm font-bold">
-              Secure account access
-            </p>
-
-            <p className="mt-2 text-xs leading-5 text-emerald-50/70">
-              Choose password, Google, or a secure
-              email link to access your account.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <p className="relative mt-7 text-xs text-emerald-50/45">
-        © {new Date().getFullYear()} Markeetee
-      </p>
-    </aside>
-  )
-}
-
-function MobileHeader() {
-  return (
-    <div className="border-b border-gray-100 px-5 py-4 lg:hidden">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2.5"
-      >
-        <div
-          className="flex h-9 w-9 items-center justify-center rounded-xl"
-          style={{
-            backgroundColor: BRAND.mint,
-          }}
-        >
-          <Store
-            size={18}
-            style={{
-              color: BRAND.primary,
-            }}
-          />
-        </div>
-
-        <div>
-          <p className="text-lg font-extrabold text-gray-950">
-            Markeetee
-          </p>
-
-          <p
-            className="mt-0.5 text-[10px] font-semibold"
-            style={{
-              color: BRAND.green,
-            }}
-          >
-            Africa is here. Find it.
-          </p>
-        </div>
-      </Link>
-    </div>
-  )
-}
-
 function FormField({
   label,
   error,
@@ -1018,6 +715,7 @@ function FormField({
     <div>
       <label className="mb-2 block text-sm font-bold text-gray-800">
         {label}
+        {label === 'Password' && <Link className="float-right text-[#008566] text-sm" href="/auth/forgot-password">Forgot?</Link>}
       </label>
 
       {children}
@@ -1091,7 +789,7 @@ function PasswordField({
       <input
         type={visible ? 'text' : 'password'}
         value={value}
-        placeholder="Enter your password"
+        placeholder="••••••••"
         autoComplete="current-password"
         onChange={(event) =>
           onChange(event.target.value)
@@ -1148,48 +846,6 @@ function ErrorAlert({
         Dismiss
       </button>
     </div>
-  )
-}
-
-function Divider() {
-  return (
-    <div className="my-6 flex items-center gap-3">
-      <div className="h-px flex-1 bg-gray-200" />
-
-      <span className="text-xs font-medium text-gray-400">
-        or sign in with email
-      </span>
-
-      <div className="h-px flex-1 bg-gray-200" />
-    </div>
-  )
-}
-
-function GoogleIcon() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      <path
-        fill="#4285F4"
-        d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
-      />
-      <path
-        fill="#34A853"
-        d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.615 24 12.255 24z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.64 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
-      />
-    </svg>
   )
 }
 
